@@ -29,9 +29,12 @@ export function getLastSuccessfulModel(): string | null {
 }
 
 export function getChatModelChain(primaryModel?: string): string[] {
+  // STABLE first by default: production showed gemini-4-hydrogen (DEFAULT)
+  // repeatedly returning 503 HIGH_DEMAND while flash models timed out late.
+  // Every slot is overridable via its GEMINI_MODEL_* env var.
   const candidatePool = [
-    primaryModel || DEFAULT_GEMINI_MODEL,
     STABLE_GEMINI_MODEL,
+    primaryModel || DEFAULT_GEMINI_MODEL,
     BACKUP_GEMINI_MODEL,
     FAST_GEMINI_MODEL,
     LITE_GEMINI_MODEL,
@@ -43,9 +46,13 @@ export function getChatModelChain(primaryModel?: string): string[] {
 // Runtime blacklist for models encountering daily quota exhaustion (429) or deprecation (404)
 export const exhaustedModels = new Set<string>();
 
-const OVERALL_TIMEOUT_MS = 40_000;
-const ATTEMPT_TIMEOUT_MS = 18_000;
+// Keep the whole chain comfortably inside Vercel's maxDuration (60s):
+// the chain budget must leave room for cold start + auth + voucher matching.
+const OVERALL_TIMEOUT_MS = 25_000;
+const ATTEMPT_TIMEOUT_MS = 6_000;
 const MAX_RETRIES_PER_CANDIDATE = 2;
+// Only ONE immediate retry for 503 HIGH_DEMAND; then move to the next model.
+const MAX_503_RETRIES = 1;
 
 export interface ProviderTurn {
   role: "user" | "assistant";
@@ -323,6 +330,7 @@ export class GeminiChatProvider implements ServerChatProvider {
 
     const overallStart = Date.now();
     let lastClassification: ClassifiedError | null = null;
+    const attempt503Counts = new Map<string, number>();
 
     for (const targetModel of candidateModels) {
       if (Date.now() - overallStart > OVERALL_TIMEOUT_MS) {
@@ -352,6 +360,7 @@ export class GeminiChatProvider implements ServerChatProvider {
           }, attemptTimeout);
         });
 
+        let attemptStart = Date.now();
         try {
           const response = await Promise.race([
             ai.models.generateContent({
@@ -367,6 +376,9 @@ export class GeminiChatProvider implements ServerChatProvider {
 
           const replyText = response.text?.trim();
           if (replyText && replyText.length > 0) {
+            console.warn(
+              `[ONY /api/chat] Candidate ${targetModel} attempt ${attempt} succeeded in ${Date.now() - attemptStart}ms`,
+            );
             lastSuccessfulModel = response.modelVersion || targetModel;
             return {
               reply: replyText,
@@ -378,7 +390,7 @@ export class GeminiChatProvider implements ServerChatProvider {
           lastClassification = classification;
 
           console.warn(
-            `[ONY /api/chat] Candidate ${targetModel} attempt ${attempt}/${MAX_RETRIES_PER_CANDIDATE} status=${classification.status} (${classification.sanitizedReason})`,
+            `[ONY /api/chat] Candidate ${targetModel} attempt ${attempt}/${MAX_RETRIES_PER_CANDIDATE} status=${classification.status} (${classification.sanitizedReason}) after ${Date.now() - attemptStart}ms`,
           );
 
           if (classification.isDailyQuotaExhausted || classification.status === 429 || classification.status === 404) {
@@ -402,10 +414,21 @@ export class GeminiChatProvider implements ServerChatProvider {
             break;
           }
 
+          // 503 HIGH_DEMAND on a specific model rarely resolves by retrying it:
+          // do at most one immediate retry (no backoff sleep), then move on.
+          if (classification.status === 503) {
+            const retries503 = (attempt503Counts.get(targetModel) || 0) + 1;
+            attempt503Counts.set(targetModel, retries503);
+            if (retries503 <= MAX_503_RETRIES) {
+              continue;
+            }
+            break;
+          }
+
           if (classification.isTransient && attempt < MAX_RETRIES_PER_CANDIDATE) {
             const baseDelay = classification.retryAfterMs ?? Math.min(2_000, 500 * Math.pow(1.6, attempt - 1));
             const jitter = Math.floor(Math.random() * 200) + 50;
-            const backoffDelay = Math.min(3_000, baseDelay + jitter);
+            const backoffDelay = Math.min(1_000, baseDelay + jitter);
 
             if (Date.now() - overallStart + backoffDelay < OVERALL_TIMEOUT_MS) {
               await new Promise((resolve) => setTimeout(resolve, backoffDelay));

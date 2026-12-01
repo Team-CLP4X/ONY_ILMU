@@ -22,8 +22,8 @@ function getLastSuccessfulModel() {
 }
 function getChatModelChain(primaryModel) {
   const candidatePool = [
-    primaryModel || DEFAULT_GEMINI_MODEL,
     STABLE_GEMINI_MODEL,
+    primaryModel || DEFAULT_GEMINI_MODEL,
     BACKUP_GEMINI_MODEL,
     FAST_GEMINI_MODEL,
     LITE_GEMINI_MODEL
@@ -32,9 +32,10 @@ function getChatModelChain(primaryModel) {
   return chain.length > 0 ? chain : [DEFAULT_GEMINI_MODEL];
 }
 var exhaustedModels = /* @__PURE__ */ new Set();
-var OVERALL_TIMEOUT_MS = 4e4;
-var ATTEMPT_TIMEOUT_MS = 18e3;
+var OVERALL_TIMEOUT_MS = 25e3;
+var ATTEMPT_TIMEOUT_MS = 6e3;
 var MAX_RETRIES_PER_CANDIDATE = 2;
+var MAX_503_RETRIES = 1;
 var ProviderGenerationError = class extends Error {
   status;
   code;
@@ -194,6 +195,7 @@ var GeminiChatProvider = class {
     const candidateModels = getChatModelChain(primaryModel);
     const overallStart = Date.now();
     let lastClassification = null;
+    const attempt503Counts = /* @__PURE__ */ new Map();
     for (const targetModel of candidateModels) {
       if (Date.now() - overallStart > OVERALL_TIMEOUT_MS) {
         break;
@@ -218,6 +220,7 @@ var GeminiChatProvider = class {
             );
           }, attemptTimeout);
         });
+        let attemptStart = Date.now();
         try {
           const response = await Promise.race([
             ai.models.generateContent({
@@ -232,6 +235,9 @@ var GeminiChatProvider = class {
           ]);
           const replyText = response.text?.trim();
           if (replyText && replyText.length > 0) {
+            console.warn(
+              `[ONY /api/chat] Candidate ${targetModel} attempt ${attempt} succeeded in ${Date.now() - attemptStart}ms`
+            );
             lastSuccessfulModel = response.modelVersion || targetModel;
             return {
               reply: replyText,
@@ -242,7 +248,7 @@ var GeminiChatProvider = class {
           const classification = classifyGeminiError(err);
           lastClassification = classification;
           console.warn(
-            `[ONY /api/chat] Candidate ${targetModel} attempt ${attempt}/${MAX_RETRIES_PER_CANDIDATE} status=${classification.status} (${classification.sanitizedReason})`
+            `[ONY /api/chat] Candidate ${targetModel} attempt ${attempt}/${MAX_RETRIES_PER_CANDIDATE} status=${classification.status} (${classification.sanitizedReason}) after ${Date.now() - attemptStart}ms`
           );
           if (classification.isDailyQuotaExhausted || classification.status === 429 || classification.status === 404) {
             exhaustedModels.add(targetModel);
@@ -261,10 +267,18 @@ var GeminiChatProvider = class {
           if (classification.status === 504 || classification.sanitizedReason === "TIMEOUT_504") {
             break;
           }
+          if (classification.status === 503) {
+            const retries503 = (attempt503Counts.get(targetModel) || 0) + 1;
+            attempt503Counts.set(targetModel, retries503);
+            if (retries503 <= MAX_503_RETRIES) {
+              continue;
+            }
+            break;
+          }
           if (classification.isTransient && attempt < MAX_RETRIES_PER_CANDIDATE) {
             const baseDelay = classification.retryAfterMs ?? Math.min(2e3, 500 * Math.pow(1.6, attempt - 1));
             const jitter = Math.floor(Math.random() * 200) + 50;
-            const backoffDelay = Math.min(3e3, baseDelay + jitter);
+            const backoffDelay = Math.min(1e3, baseDelay + jitter);
             if (Date.now() - overallStart + backoffDelay < OVERALL_TIMEOUT_MS) {
               await new Promise((resolve) => setTimeout(resolve, backoffDelay));
               continue;
