@@ -2085,6 +2085,95 @@ function buildCrisisHelplineBlock(language) {
   return CRISIS_HELPLINE_IDS.map((id) => formatHelplineLine(id, language)).join("\n");
 }
 
+// src/server/ilmuProvider.ts
+var ILMU_DEFAULT_MODEL = "ilmu-v3.1";
+var ILMU_TIMEOUT_MS = 8e3;
+function getIlmuApiKey() {
+  const key = process.env.ILMU_API_KEY?.trim();
+  return key && key.startsWith("sk-") ? key : void 0;
+}
+function getIlmuBaseUrl() {
+  const base = process.env.ILMU_BASE_URL?.trim();
+  return base || "https://api.ilmu.ai/v1";
+}
+function getIlmuModel() {
+  const model = process.env.ILMU_MODEL?.trim();
+  return model && !model.startsWith("sk-") ? model : ILMU_DEFAULT_MODEL;
+}
+var IlmuChatProvider = class {
+  providerName = "ILMU API";
+  isConfigured() {
+    return Boolean(getIlmuApiKey());
+  }
+  getModel() {
+    return getIlmuModel();
+  }
+  async generateReply(input) {
+    const apiKey = getIlmuApiKey();
+    if (!apiKey) {
+      throw new Error("ILMU_API_KEY is not configured on the server.");
+    }
+    const messages = [
+      { role: "system", content: input.systemInstruction },
+      ...input.history.map((turn) => ({
+        role: turn.role === "assistant" ? "assistant" : "user",
+        content: turn.content
+      })),
+      { role: "user", content: input.message }
+    ];
+    const controller = new AbortController();
+    const timeoutHandle = setTimeout(() => controller.abort(), ILMU_TIMEOUT_MS);
+    try {
+      const response = await fetch(`${getIlmuBaseUrl()}/chat/completions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: getIlmuModel(),
+          messages,
+          // Single-turn supportive reply; the system instruction sets length.
+          max_tokens: 1024,
+          temperature: 0.8
+        }),
+        signal: controller.signal
+      });
+      if (!response.ok) {
+        const billingCode = response.headers.get("x-ilmu-error-code");
+        let code = "ILMU_ERROR";
+        let message = "ILMU API request failed.";
+        try {
+          const body2 = await response.json();
+          message = body2.error?.message || message;
+          code = body2.error?.code || code;
+        } catch {
+        }
+        console.warn(
+          `[ONY /api/chat] ILMU request failed: status=${response.status} code=${code} billing=${billingCode || "-"} \u2014 falling back to Gemini`
+        );
+        throw new Error(`ILMU_API_ERROR_${response.status}`);
+      }
+      const body = await response.json();
+      const reply = body.choices?.[0]?.message?.content?.trim();
+      if (!reply) {
+        console.warn("[ONY /api/chat] ILMU returned an empty reply \u2014 falling back to Gemini");
+        throw new Error("ILMU_API_EMPTY_REPLY");
+      }
+      return { reply, model: `${getIlmuModel()} (ILMU)` };
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") {
+        console.warn(`[ONY /api/chat] ILMU timed out after ${ILMU_TIMEOUT_MS}ms \u2014 falling back to Gemini`);
+        throw new Error("ILMU_API_TIMEOUT");
+      }
+      throw err;
+    } finally {
+      clearTimeout(timeoutHandle);
+    }
+  }
+};
+var ilmuProvider = new IlmuChatProvider();
+
 // src/server/app.ts
 var origConsoleError = console.error;
 console.error = (...args) => {
@@ -2217,6 +2306,8 @@ function createApiApp() {
     res.json({
       ok: true,
       geminiKeyConfigured: geminiProvider.isConfigured(),
+      ilmuKeyConfigured: ilmuProvider.isConfigured(),
+      aiProvider: process.env.AI_PROVIDER || "ilmu,gemini",
       model: geminiProvider.getModel(),
       workingModel,
       modelChain: getChatModelChain(geminiProvider.getModel()),
@@ -2386,7 +2477,9 @@ function createApiApp() {
       const { safetyAction, citedResourceIds } = finalRisk;
       const validLanguages = ["English", "Bahasa Melayu", "\u4E2D\u6587"];
       const language = typeof body.language === "string" && validLanguages.includes(body.language) ? body.language : "English";
-      if (!geminiProvider.isConfigured()) {
+      const ilmuEnabled = (process.env.AI_PROVIDER || "ilmu,gemini").toLowerCase().includes("ilmu");
+      const geminiUsable = geminiProvider.isConfigured();
+      if (!ilmuProvider.isConfigured() && !geminiUsable) {
         if (safetyAction === "urgent_safety_flow") {
           return res.json(buildProtectiveCrisisResponse(language, citedResourceIds));
         }
@@ -2394,7 +2487,7 @@ function createApiApp() {
           res,
           503,
           "MISSING_API_KEY",
-          "ONY's AI service is not connected yet because GEMINI_API_KEY is not set in the server environment.",
+          "ONY's AI service is not connected yet because neither ILMU_API_KEY nor GEMINI_API_KEY is set in the server environment.",
           safetyAction
         );
       }
@@ -2417,14 +2510,32 @@ function createApiApp() {
       });
       const recentSuggestionIds = Array.isArray(body.recentSuggestionIds) ? body.recentSuggestionIds.filter((id) => typeof id === "string").slice(0, 10) : [];
       try {
-        const result = await geminiProvider.generateReply({
-          message: rawMessage,
-          history: sanitizedHistory,
-          systemInstruction,
-          language,
-          persona,
-          memories: approvedMemories
-        });
+        const generate = async () => {
+          if (ilmuEnabled && ilmuProvider.isConfigured()) {
+            try {
+              return await ilmuProvider.generateReply({
+                message: rawMessage,
+                history: sanitizedHistory,
+                systemInstruction
+              });
+            } catch (ilmuErr) {
+              console.warn(
+                "[ONY /api/chat] ILMU unavailable, falling back to Gemini:",
+                ilmuErr instanceof Error ? ilmuErr.message : String(ilmuErr)
+              );
+            }
+          }
+          const result2 = await geminiProvider.generateReply({
+            message: rawMessage,
+            history: sanitizedHistory,
+            systemInstruction,
+            language,
+            persona,
+            memories: approvedMemories
+          });
+          return { reply: result2.reply, model: result2.model };
+        };
+        const result = await generate();
         const { cleanReply, aiSuggestions } = parseAiSuggestionsFromReply(result.reply);
         let finalReply = cleanReply || result.reply;
         if (finalRisk.riskLevel === "low") {

@@ -36,6 +36,7 @@ import {
 } from "./crisisDetection.ts";
 import { riskClassifier, shouldRunSecondPass } from "./riskClassifier.ts";
 import { buildCrisisHelplineBlock } from "../data/helplines.ts";
+import { ilmuProvider } from "./ilmuProvider.ts";
 
 const origConsoleError = console.error;
 console.error = (...args: unknown[]) => {
@@ -223,6 +224,8 @@ export function createApiApp() {
     res.json({
       ok: true,
       geminiKeyConfigured: geminiProvider.isConfigured(),
+      ilmuKeyConfigured: ilmuProvider.isConfigured(),
+      aiProvider: (process.env.AI_PROVIDER || "ilmu,gemini"),
       model: geminiProvider.getModel(),
       workingModel,
       modelChain: getChatModelChain(geminiProvider.getModel()),
@@ -427,7 +430,12 @@ export function createApiApp() {
           ? body.language
           : "English";
 
-      if (!geminiProvider.isConfigured()) {
+      // Provider selection: ILMU first when configured and AI_PROVIDER allows
+      // it, Gemini chain as the fallback. Crisis detection has already run and
+      // does NOT depend on which provider replies.
+      const ilmuEnabled = (process.env.AI_PROVIDER || "ilmu,gemini").toLowerCase().includes("ilmu");
+      const geminiUsable = geminiProvider.isConfigured();
+      if (!ilmuProvider.isConfigured() && !geminiUsable) {
         if (safetyAction === "urgent_safety_flow") {
           return res.json(buildProtectiveCrisisResponse(language, citedResourceIds));
         }
@@ -435,7 +443,7 @@ export function createApiApp() {
           res,
           503,
           "MISSING_API_KEY",
-          "ONY's AI service is not connected yet because GEMINI_API_KEY is not set in the server environment.",
+          "ONY's AI service is not connected yet because neither ILMU_API_KEY nor GEMINI_API_KEY is set in the server environment.",
           safetyAction,
         );
       }
@@ -482,14 +490,35 @@ export function createApiApp() {
         : [];
 
       try {
-        const result = await geminiProvider.generateReply({
-          message: rawMessage,
-          history: sanitizedHistory,
-          systemInstruction,
-          language,
-          persona,
-          memories: approvedMemories,
-        });
+        // ILMU first (fast 8s cap), Gemini chain second — both inside the same
+        // overall /api/chat budget. generateReplyToResult normalizes the shape.
+        const generate = async (): Promise<{ reply: string; model: string }> => {
+          if (ilmuEnabled && ilmuProvider.isConfigured()) {
+            try {
+              return await ilmuProvider.generateReply({
+                message: rawMessage,
+                history: sanitizedHistory,
+                systemInstruction,
+              });
+            } catch (ilmuErr) {
+              console.warn(
+                "[ONY /api/chat] ILMU unavailable, falling back to Gemini:",
+                ilmuErr instanceof Error ? ilmuErr.message : String(ilmuErr),
+              );
+            }
+          }
+          const result = await geminiProvider.generateReply({
+            message: rawMessage,
+            history: sanitizedHistory,
+            systemInstruction,
+            language,
+            persona,
+            memories: approvedMemories,
+          });
+          return { reply: result.reply, model: result.model };
+        };
+
+        const result = await generate();
 
         const { cleanReply, aiSuggestions } = parseAiSuggestionsFromReply(result.reply);
         let finalReply = cleanReply || result.reply;
