@@ -287,7 +287,7 @@ export const TOOLKIT_GUIDES: ToolkitGuide[] = [
     summaryBm: "Kecilkan tugasan besar kepada satu langkah paling mudah yang boleh dimulakan hari ini.",
     summaryZh: "将庞大重压拆解为‘小到不可思议’的第一步微行动，告别拖延瘫痪。",
     intro:
-      "When we feel overwhelmed, our brain treats a giant to-do list like a physical threat. Shrinking our focus to one tiny 2-minute action dissolves paralysis and rebuilds self-trust.",
+      "When we feel overwhelmed, our brain reacts to a giant to-do list like a physical threat. Shrinking our focus to one tiny 2-minute action dissolves paralysis and rebuilds self-trust.",
     introBm:
       "Apabila kita rasa tertekan, otak menganggap senarai tugas yang panjang seperti ancaman fizikal. Memfokuskan hanya kepada satu tindakan kecil memulihkan keyakinan kendiri tanpa keletihan.",
     introZh:
@@ -575,3 +575,37 @@ export const TOOLKIT_GUIDES: ToolkitGuide[] = [
     ],
   },
 ];
+// ============================================================================
+// TOOLKIT UPGRADE: mood-to-tool recommendation mapping
+// ============================================================================
+// Each feeling maps to 2-3 guide ids. Order = recommendation priority.
+// This table is the single place a reviewer edits to change recommendations.
+export type ToolkitFeeling = FeelingTag | "Numb";
+
+export const FEELING_TOOL_MAP: Record<ToolkitFeeling, string[]> = {
+  Anxious: ["breathing_long_exhale", "grounding_54321", "stop_skill"],
+  Overwhelmed: ["stop_skill", "grounding_54321", "brain_dump"],
+  "Low mood": ["small_step_activity", "self_compassion_loneliness", "thought_check"],
+  "Can't sleep": ["sleep_winddown", "breathing_long_exhale", "body_scan"],
+  Angry: ["calming_anger", "breathing_long_exhale", "stop_skill"],
+  Lonely: ["self_compassion_loneliness", "small_step_activity", "thought_check"],
+  Numb: ["body_scan", "small_step_activity", "grounding_54321"],
+};
+
+// "Not sure? Try this" default recommendation.
+export const DEFAULT_TOOL_IDS = ["grounding_54321", "breathing_long_exhale"];
+
+
+// Footer shown on every tool screen. One string per language.
+export const TOOLKIT_FOOTER = {
+  en: "These tools are for everyday stress and are not a substitute for professional care. If you feel unsafe, use Crisis.",
+  bm: "Alat-alat ini adalah untuk stres harian dan bukan pengganti penjagaan profesional. Jika anda berasa tidak selamat, gunakan Krisis.",
+  zh: "这些工具用于日常压力，不能替代专业帮助。如果您感到不安全，请使用“危机”功能。",
+};
+
+// Safety note shown inside the paced-breathing tool only.
+export const BREATHING_SAFETY_NOTE = {
+  en: "If you feel dizzy or short of breath, stop and breathe normally. Never force the breath.",
+  bm: "Jika anda rasa pening atau sesak nafas, berhenti dan bernafas seperti biasa. Jangan paksa pernafasan.",
+  zh: "如果感到头晕或呼吸急促，请停止并恢复正常呼吸。切勿用力呼吸。",
+};

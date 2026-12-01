@@ -1,0 +1,363 @@
+import type { ToolkitGuide } from "./toolkitContent.ts";
+
+// ============================================================================
+// NEW GUIDES (toolkit upgrade). Same shape as existing guides.
+// Sources named for clinician review; see docs/TOOLKIT_CLINICAL_REVIEW.md.
+// Machine-translated BM/ZH strings are marked in docs/TOOLKIT_CLINICAL_REVIEW.md.
+// ============================================================================
+export const TOOLKIT_GUIDES_V2: ToolkitGuide[] = [
+  {
+    id: "breathing_long_exhale",
+    title: "Paced Breathing (4 in, 6 out)",
+    titleBm: "Pernafasan Berirama (4 masuk, 6 keluar)",
+    titleZh: "节奏呼吸（吸4秒，呼6秒）",
+    duration: "2 min",
+    durationMinutes: 2,
+    icon: "wind",
+    feelings: ["Anxious", "Overwhelmed", "Angry", "Can't sleep"],
+    tags: ["calm body", "slow exhale", "no breath holding"],
+    tagsBm: ["tenangkan badan", "hembusan perlahan", "tanpa tahan nafas"],
+    tagsZh: ["安抚身体", "延长呼气", "无需屏息"],
+    summary: "Breathe in for 4, out for 6. The longer exhale helps your body settle. No breath-holding.",
+    summaryBm: "Tarik nafas 4 saat, hembus 6 saat. Hembusan yang lebih panjang membantu badan bertenang. Tanpa menahan nafas.",
+    summaryZh: "吸气4秒，呼气6秒。更长的呼气帮助身体平静下来，全程无需屏息。",
+    intro:
+      "When you are stressed, your exhale tends to be shorter than your inhale. Making the exhale a little longer is a gentle way to tell your body it can settle. There is no breath-holding in this exercise, and you can stop at any time.",
+    introBm:
+      "Apabila anda berasa tertekan, hembusan anda biasanya lebih pendek daripada tarikan. Memanjangkan hembusan sedikit ialah cara lembut untuk memberitahu badan supaya bertenang. Tiada menahan nafas dalam latihan ini, dan anda boleh berhenti pada bila-bila masa.",
+    introZh:
+      "压力大时，呼气往往比吸气短。稍稍延长呼气，是在温柔地告诉身体可以放松下来。这个练习不需要屏息，您随时可以停止。",
+    attribution: "Paced breathing with extended exhale; consistent with general relaxation breathing guidance (source to confirm).",
+    type: "breathing",
+    steps: [
+      {
+        number: 1,
+        title: "Get comfortable",
+        instruction: "Sit or lie down somewhere you can relax your shoulders. Let your hands rest loosely.",
+        tip: "You can close your eyes or keep a soft gaze.",
+      },
+      {
+        number: 2,
+        title: "Breathe in for 4",
+        instruction: "Breathe in gently through your nose for a count of 4.",
+        tip: "Gentle and smooth — no need to fill your lungs completely.",
+      },
+      {
+        number: 3,
+        title: "Breathe out for 6",
+        instruction: "Breathe out slowly for a count of 6, as if sighing softly.",
+        tip: "The out-breath is longer than the in-breath. That is the whole exercise.",
+      },
+      {
+        number: 4,
+        title: "Keep going if it feels okay",
+        instruction: "Continue at your own pace for a minute or two. Stop whenever you like.",
+        tip: "If you feel dizzy, stop and breathe normally.",
+      },
+    ],
+  },
+  {
+    id: "stop_skill",
+    title: "STOP: Pause for a moment",
+    titleBm: "STOP: Berhenti Sejenak",
+    titleZh: "STOP：暂停一下",
+    duration: "2 min",
+    durationMinutes: 2,
+    icon: "hand",
+    feelings: ["Overwhelmed", "Angry", "Anxious"],
+    tags: ["pause", "react less", "choose next step"],
+    tagsBm: ["berhenti", "kurang reaksi", "pilih langkah seterusnya"],
+    tagsZh: ["暂停", "减少冲动反应", "选择下一步"],
+    summary: "Stop, Take a breath, Observe, Proceed — a short pause before you act.",
+    summaryBm: "Berhenti, Tarik nafas, Perhatikan, Teruskan — jeda singkat sebelum anda bertindak.",
+    summaryZh: "停下、呼吸、观察、继续——在行动前给自己一个短暂的停顿。",
+    intro:
+      "When feelings are strong, the first reaction is not always the one you want. STOP gives you a short pause so you can choose what happens next.",
+    introBm:
+      "Apabila perasaan sangat kuat, reaksi pertama bukan selalu yang anda mahukan. STOP memberi anda jeda singkat untuk memilih apa yang berlaku seterusnya.",
+    introZh:
+      "情绪强烈时，第一反应未必是你想要的。STOP 帮助你稍作停顿，再选择接下来怎么做。",
+    attribution: "STOP skill, from Dialectical Behavior Therapy (DBT) distress tolerance skills (source to confirm).",
+    type: "steps",
+    steps: [
+      {
+        number: 1,
+        title: "S — Stop",
+        instruction: "Pause for a moment. Don't act yet. Just stop what you were about to do.",
+        tip: "You can put your phone down or step back for a second.",
+      },
+      {
+        number: 2,
+        title: "T — Take a breath",
+        instruction: "Take one slow breath. In through your nose, out through your mouth.",
+        tip: "One breath is enough to start.",
+      },
+      {
+        number: 3,
+        title: "O — Observe",
+        instruction: "Notice what is happening: what are you feeling in your body, what thoughts are passing, what is actually around you?",
+        tip: "Facts first, interpretations later.",
+      },
+      {
+        number: 4,
+        title: "P — Proceed mindfully",
+        instruction: "Choose your next step with awareness — act in a way you would respect tomorrow.",
+        tip: "If you're not sure, the smallest safe step is a good step.",
+      },
+    ],
+  },
+  {
+    id: "thought_check",
+    title: "Thought check",
+    titleBm: "Semakan Pemikiran",
+    titleZh: "想法检查",
+    duration: "5 min",
+    durationMinutes: 5,
+    icon: "brain",
+    feelings: ["Low mood", "Anxious", "Lonely"],
+    tags: ["self talk", "another view", "gentle questioning"],
+    tagsBm: ["perbualan diri", "perspektif lain", "soalan lembut"],
+    tagsZh: ["自我对话", "换个角度", "温和提问"],
+    summary: "What am I telling myself? Is there another way to see it? Write both down.",
+    summaryBm: "Apa yang saya katakan pada diri sendiri? Adakah ada cara lain untuk melihatnya? Tulis kedua-duanya.",
+    summaryZh: "我在对自己说什么？有没有另一种看法？把两者都写下来。",
+    intro:
+      "Strong feelings often come with a strong thought attached. This is not about forcing positive thinking — it is about seeing the thought clearly and asking whether another view is also possible.",
+    introBm:
+      "Perasaan yang kuat sering disertai pemikiran yang kuat. Ini bukan untuk memaksa pemikiran positif — ia tentang melihat pemikiran itu dengan jelas dan bertanya sama ada pandangan lain juga munasabah.",
+    introZh:
+      "强烈的情绪往往伴随着强烈的想法。这不是强迫自己积极思考——而是看清这个想法，并问问自己：是否还存在另一种同样合理的看法。",
+    attribution: "CBT thought record, simplified; consistent with cognitive restructuring as described by NHS self-help (source to confirm).",
+    type: "journaling",
+    steps: [
+      {
+        number: 1,
+        title: "What happened?",
+        instruction: "Briefly note the situation — just the facts.",
+        tip: "One or two sentences is enough.",
+      },
+      {
+        number: 2,
+        title: "What am I telling myself?",
+        instruction: "Write the thought that came with the feeling, in your own words.",
+        tip: "It might sound harsh. Write it as it is.",
+      },
+      {
+        number: 3,
+        title: "What is another way to see it?",
+        instruction: "If a good friend told you this exact thought, what might you gently ask them? Write one alternative view.",
+        tip: "It doesn't have to be positive — just fair.",
+      },
+    ],
+    journalPrompts: [
+      {
+        id: "prompt_thought",
+        question: "The thought I keep having is…",
+        questionBm: "Pemikiran yang berulang dalam fikiran saya ialah…",
+        questionZh: "我一直反复出现的想法是……",
+        placeholder: "I keep thinking that…",
+      },
+      {
+        id: "prompt_alt",
+        question: "Another way to see it is…",
+        questionBm: "Cara lain untuk melihatnya ialah…",
+        questionZh: "另一种看待它的方式是……",
+        placeholder: "Another possibility is…",
+      },
+    ],
+  },
+  {
+    id: "self_compassion_break_v2",
+    title: "Self-compassion break",
+    titleBm: "Rehat Belas Kasih Diri",
+    titleZh: "自我关怀暂停",
+    duration: "3 min",
+    durationMinutes: 3,
+    icon: "heart",
+    feelings: ["Lonely", "Low mood", "Overwhelmed"],
+    tags: ["kindness", "not alone", "three steps"],
+    tagsBm: ["kebaikan", "tidak sendirian", "tiga langkah"],
+    tagsZh: ["善待自己", "你并不孤单", "三个步骤"],
+    summary: "Three steps: notice this is hard, remember you're not alone, offer yourself kindness.",
+    summaryBm: "Tiga langkah: perhatikan ini sukar, ingat anda tidak sendirian, berikan kelembutan pada diri.",
+    summaryZh: "三个步骤：承认此刻很难，记得你并不孤单，给自己一点善意。",
+    intro:
+      "A short practice for moments when you are being hard on yourself.",
+    introBm:
+      "Amalan singkat untuk detik-detik apabila anda terlalu keras pada diri sendiri.",
+    introZh: "当你对自己过于苛刻时，这是一个简短的练习。",
+    attribution: "Self-Compassion Break, from Dr. Kristin Neff's Mindful Self-Compassion program (self-compassion.org).",
+    type: "steps",
+    steps: [
+      {
+        number: 1,
+        title: "Notice this is hard",
+        instruction: "Say to yourself: \"This is a moment of difficulty. It makes sense that I feel this way.\"",
+        tip: "Naming it softly, without judging.",
+      },
+      {
+        number: 2,
+        title: "You are not alone",
+        instruction: "Remind yourself: \"Many people feel this way at some point. I am not the only one.\"",
+        tip: "Difficulty is part of being human, not proof of failure.",
+      },
+      {
+        number: 3,
+        title: "Offer yourself kindness",
+        instruction: "Place a hand where it feels comforting and say: \"May I be kind to myself in this moment.\"",
+        tip: "If words feel strange, even a slow breath with a hand on your chest counts.",
+      },
+    ],
+  },
+  {
+    id: "small_step_activity",
+    title: "One tiny step",
+    titleBm: "Satu Langkah Kecil",
+    titleZh: "一小步行动",
+    duration: "5 min",
+    durationMinutes: 5,
+    icon: "footprints",
+    feelings: ["Low mood", "Lonely"],
+    tags: ["behavioural activation", "tiny action", "low energy"],
+    tagsBm: ["pengaktifan tingkah laku", "tindakan kecil", "tenaga rendah"],
+    tagsZh: ["行为激活", "微小行动", "低能量时刻"],
+    summary: "When everything feels heavy, pick one very small action and do only that.",
+    summaryBm: "Apabila segalanya terasa berat, pilih satu tindakan kecil dan lakukan itu sahaja.",
+    summaryZh: "当一切都很沉重时，只选一件很小的事去做。",
+    intro:
+      "Low mood shrinks what feels possible. Doing one small action — not a list, just one — can gently loosen that. Motivation usually follows action, not the other way around.",
+    introBm:
+      "Mood rendah mengecilkan apa yang terasa mungkin. Melakukan satu tindakan kecil — bukan senarai, hanya satu — boleh melonggarkannya sedikit. Motivasi biasanya datang selepas bertindak, bukan sebelum.",
+    introZh:
+      "情绪低落会让一切显得难以启动。只做一件小事——不是一张清单——就能轻轻松动它。动力往往在行动之后到来，而不是之前。",
+    attribution: "Behavioural activation, simplified; consistent with CBT activity scheduling (source to confirm).",
+    type: "steps",
+    steps: [
+      {
+        number: 1,
+        title: "Name one tiny action",
+        instruction: "Something under 5 minutes: open a window, drink a glass of water, send one message, wash one cup.",
+        tip: "If it feels too big, cut it in half.",
+      },
+      {
+        number: 2,
+        title: "Do only that",
+        instruction: "Do the one thing. Nothing else needs to happen today.",
+        tip: "Notice you did it. That is the whole point.",
+      },
+      {
+        number: 3,
+        title: "Check in afterwards",
+        instruction: "How did it feel to finish something small? There's no right answer.",
+        tip: "You can stop here for today.",
+      },
+    ],
+  },
+  {
+    id: "brain_dump",
+    title: "Worry time / brain dump",
+    titleBm: "Masa Risau / Curahan Fikiran",
+    titleZh: "忧虑时间 / 清空大脑",
+    duration: "5 min",
+    durationMinutes: 5,
+    icon: "list",
+    feelings: ["Overwhelmed", "Anxious", "Can't sleep"],
+    tags: ["worry", "write it down", "park it"],
+    tagsBm: ["risau", "tulis turun", "letak sebelah"],
+    tagsZh: ["忧虑", "写下来", "暂且放下"],
+    summary: "Write every worry down, then choose: act on it now, or park it for later.",
+    summaryBm: "Tulis semua risau anda, kemudian pilih: tangani sekarang, atau letak untuk nanti.",
+    summaryZh: "把所有担心的事写下来，然后选择：现在处理，还是先放到以后。",
+    intro:
+      "Worries loop louder when they live only in your head. Writing them down gets them out where you can look at them one by one.",
+    introBm:
+      "Kerisauan lebih kuat berulang apabila ia hanya berada di kepala. Menulisnya mengeluarkan ia ke tempat di mana anda dapat memandangnya satu per satu.",
+    introZh: "担心的事只在脑子里打转时往往越来越响。写下来，就能一件一件地看清它们。",
+    attribution: "Worry postponement / worry time; consistent with CBT stimulus-control techniques (source to confirm).",
+    type: "journaling",
+    steps: [
+      {
+        number: 1,
+        title: "Dump it all",
+        instruction: "List everything on your mind — big, small, silly. No order needed.",
+        tip: "Messy handwriting is welcome.",
+      },
+      {
+        number: 2,
+        title: "Circle one",
+        instruction: "Which one item could actually be acted on today? Circle it.",
+        tip: "Only one. The rest wait.",
+      },
+      {
+        number: 3,
+        title: "Park the rest until tomorrow",
+        instruction: "Give the other worries a set time later — even 10 minutes tomorrow. Until then, they are parked.",
+        tip: "Parking is not ignoring. It is choosing when.",
+      },
+    ],
+    journalPrompts: [
+      {
+        id: "prompt_dump",
+        question: "Everything on my mind right now…",
+        questionBm: "Semua yang berada dalam fikiran saya sekarang…",
+        questionZh: "现在我脑海里所有的想法……",
+        placeholder: "List anything and everything…",
+      },
+    ],
+  },
+  {
+    id: "body_scan",
+    title: "Body scan (relax, don't tense)",
+    titleBm: "Imbasan Badan (Rehat, Jangan Ketatkan)",
+    titleZh: "身体扫描（放松，不紧绷）",
+    duration: "6 min",
+    durationMinutes: 6,
+    icon: "user",
+    feelings: ["Can't sleep", "Anxious", "Overwhelmed"],
+    tags: ["notice body", "release tension", "gentle attention"],
+    tagsBm: ["perhatikan badan", "lepaskan ketegangan", "perhatian lembut"],
+    tagsZh: ["觉察身体", "释放紧绷", "温和的注意力"],
+    summary: "Move your attention slowly through your body, softening each area as you go.",
+    summaryBm: "Gerakkan perhatian anda secara perlahan melalui badan, longgarkan setiap bahagian.",
+    summaryZh: "让注意力缓慢地扫过身体，逐一放松每个部位。",
+    intro:
+      "This is attention, not effort — you are simply noticing. Skip any area that is painful or injured; you never need to tense anything.",
+    introBm:
+      "Ini tentang perhatian, bukan usaha — anda hanya memberi perhatian. Langkau mana-mana bahagian yang sakit atau cedera; anda tidak perlu mengetatkan apa-apa.",
+    introZh: "这只需要注意力，不需要用力——你只是在觉察。任何疼痛或受伤的部位请直接跳过；全程都不需要绷紧肌肉。",
+    attribution: "Body scan from mindfulness-based stress reduction (MBSR); no-tensing variant (source to confirm).",
+    type: "steps",
+    steps: [
+      {
+        number: 1,
+        title: "Settle",
+        instruction: "Sit or lie down. Let your body be supported. Take one easy breath.",
+        tip: "Eyes open or closed, whichever feels safer.",
+      },
+      {
+        number: 2,
+        title: "Feet and legs",
+        instruction: "Notice your feet, then your legs. Wherever there is tension, imagine it softening as you breathe out.",
+        tip: "Nothing to change — just noticing.",
+      },
+      {
+        number: 3,
+        title: "Hands and arms",
+        instruction: "Bring attention to your hands and arms. Let them be heavy and loose.",
+        tip: "If a part is injured or painful, skip it gently.",
+      },
+      {
+        number: 4,
+        title: "Shoulders, jaw, face",
+        instruction: "Soften your shoulders. Unclench your jaw. Let your forehead be smooth.",
+        tip: "These three hold the most stress for most people.",
+      },
+      {
+        number: 5,
+        title: "Whole body",
+        instruction: "Rest your attention on your whole body breathing by itself, for a few breaths.",
+        tip: "Finish whenever you like.",
+      },
+    ],
+  },
+];

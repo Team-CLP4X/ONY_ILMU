@@ -2,9 +2,15 @@ import React, { useState, useMemo } from "react";
 import {
   TOOLKIT_GUIDES,
   MALAYSIAN_CRISIS_HELPLINES,
+  FEELING_TOOL_MAP,
+  DEFAULT_TOOL_IDS,
+  TOOLKIT_FOOTER,
   type ToolkitGuide,
+  type ToolkitFeeling,
   type FeelingTag,
 } from "../data/toolkitContent";
+import { TOOLKIT_GUIDES_V2 } from "../data/toolkitGuidesV2";
+import { containsCrisisLanguage } from "../utils/communityPostHelpers";
 import {
   ToolCard,
   GuideCard,
@@ -32,14 +38,18 @@ export interface ToolkitPageProps {
   initialGuideId?: string;
 }
 
-const FEELING_OPTIONS: FeelingTag[] = [
+const FEELING_OPTIONS: ToolkitFeeling[] = [
   "Anxious",
   "Overwhelmed",
   "Low mood",
   "Can't sleep",
   "Angry",
   "Lonely",
+  "Numb",
 ];
+
+// All guides: original list + upgraded additions.
+const ALL_GUIDES: ToolkitGuide[] = [...TOOLKIT_GUIDES, ...TOOLKIT_GUIDES_V2];
 
 export function ToolkitPage({
   back,
@@ -58,30 +68,47 @@ export function ToolkitPage({
 
   const isBm = language.includes("Melayu") || language.includes("bm");
   const isZh = language.includes("中文") || language.includes("zh");
+  const footerText = isBm ? TOOLKIT_FOOTER.bm : isZh ? TOOLKIT_FOOTER.zh : TOOLKIT_FOOTER.en;
 
   // State
-  const [selectedFeeling, setSelectedFeeling] = useState<FeelingTag | "All">("All");
+  const [selectedFeeling, setSelectedFeeling] = useState<ToolkitFeeling | "All">("All");
+  const [freeTextFeeling, setFreeTextFeeling] = useState("");
   const [activeGuide, setActiveGuide] = useState<ToolkitGuide | null>(() => {
     if (initialGuideId) {
-      return TOOLKIT_GUIDES.find((g) => g.id === initialGuideId) || null;
+      return ALL_GUIDES.find((g) => g.id === initialGuideId) || null;
     }
     return null;
   });
+  // Optional after-tool check: rating 1-5 or null if skipped. Local-only state;
+  // persisted only when the user records a completion (see onRecordCompletion).
+  const [afterMood, setAfterMood] = useState<number | null>(null);
+  const [afterMoodToolId, setAfterMoodToolId] = useState<string | null>(null);
+
+  // Recommended guide ids for the selected feeling (2-3), or the default.
+  const recommendedIds = useMemo(() => {
+    if (selectedFeeling === "All") return DEFAULT_TOOL_IDS;
+    return FEELING_TOOL_MAP[selectedFeeling] || DEFAULT_TOOL_IDS;
+  }, [selectedFeeling]);
+
+  const recommendedGuides = useMemo(
+    () => recommendedIds.map((id) => ALL_GUIDES.find((g) => g.id === id)).filter(Boolean) as ToolkitGuide[],
+    [recommendedIds],
+  );
 
   // Filtered guides based on selected feeling
   const filteredGuides = useMemo(() => {
-    if (selectedFeeling === "All") return TOOLKIT_GUIDES;
-    return TOOLKIT_GUIDES.filter((g) => g.feelings.includes(selectedFeeling));
+    if (selectedFeeling === "All") return ALL_GUIDES;
+    return ALL_GUIDES.filter((g) => g.feelings.includes(selectedFeeling as FeelingTag));
   }, [selectedFeeling]);
 
   // Handlers for Quick Relief Cards
   const handleOpenBreathe = () => {
-    const breathingGuide = TOOLKIT_GUIDES.find((g) => g.id === "breathing_box");
+    const breathingGuide = ALL_GUIDES.find((g) => g.id === "breathing_long_exhale") || ALL_GUIDES.find((g) => g.id === "breathing_box");
     if (breathingGuide) setActiveGuide(breathingGuide);
   };
 
   const handleOpenGrounding = () => {
-    const groundingGuide = TOOLKIT_GUIDES.find((g) => g.id === "grounding_54321");
+    const groundingGuide = ALL_GUIDES.find((g) => g.id === "grounding_54321");
     if (groundingGuide) setActiveGuide(groundingGuide);
   };
 
@@ -102,6 +129,30 @@ export function ToolkitPage({
     navigate("chat");
   };
 
+  // Free-text feeling input: if it matches crisis language, go to Crisis screen
+  // instead of a tool. Uses the app's existing client-side crisis patterns
+  // (communityPostHelpers.containsCrisisLanguage — mirrors the server rules).
+  const handleFreeTextSubmit = () => {
+    const text = freeTextFeeling.trim();
+    if (!text) return;
+    if (containsCrisisLanguage(text)) {
+      notify(isBm ? "Anda tidak sendirian. Mari lihat halaman Krisis." : isZh ? "你并不孤单。让我们看看危机页面。" : "You're not alone. Let's look at the Crisis page.");
+      navigate("safety");
+      setFreeTextFeeling("");
+      return;
+    }
+    // Non-crisis text: show all tools so they can choose.
+    setSelectedFeeling("All");
+    notify(isBm ? "Lihat senarai alat di bawah — pilih yang paling sesuai." : isZh ? "请查看下方的工具列表——选择最适合你的。" : "See the tools below — pick whichever fits best.");
+  };
+
+  // After-tool check: open a tool and remember which one for the check.
+  const openGuide = (guide: ToolkitGuide) => {
+    setActiveGuide(guide);
+    setAfterMoodToolId(guide.id);
+    setAfterMood(null);
+  };
+
   // If a guide detail view is active, render the GuideDetailScreen
   if (activeGuide) {
     return (
@@ -114,6 +165,15 @@ export function ToolkitPage({
         helplines={MALAYSIAN_CRISIS_HELPLINES}
         notify={notify}
         lang={language}
+        footerText={footerText}
+        afterMood={afterMoodToolId === activeGuide.id ? afterMood : null}
+        onAfterMood={(value: number | null) => {
+          setAfterMood(value);
+          if (value !== null && onRecordCompletion) {
+            const mood: "better" | "same" | "worse" = value >= 4 ? "better" : value === 3 ? "same" : "worse";
+            void onRecordCompletion(activeGuide.id, activeGuide.title, mood);
+          }
+        }}
       />
     );
   }
@@ -181,12 +241,7 @@ export function ToolkitPage({
 
         <button
           type="button"
-          onClick={() => {
-            const crisisElem = document.getElementById("toolkit-crisis-bottom");
-            if (crisisElem) {
-              crisisElem.scrollIntoView({ behavior: "smooth" });
-            }
-          }}
+          onClick={() => navigate("safety")}
           style={{
             border: "1px solid var(--theme-danger-border)",
             borderRadius: "100px",
@@ -362,11 +417,68 @@ export function ToolkitPage({
           </div>
 
           <FeelingFilterChips
-            feelings={FEELING_OPTIONS}
-            selectedFeeling={selectedFeeling}
-            onSelectFeeling={setSelectedFeeling}
+            feelings={FEELING_OPTIONS as FeelingTag[]}
+            selectedFeeling={selectedFeeling as FeelingTag}
+            onSelectFeeling={(f: "All" | FeelingTag) => setSelectedFeeling(f === "All" ? "All" : (f as ToolkitFeeling))}
             lang={language}
           />
+
+          {/* Free-text feeling input with crisis routing */}
+          <div style={{ display: "flex", gap: "8px", marginTop: "12px" }}>
+            <input
+              type="text"
+              value={freeTextFeeling}
+              onChange={(e) => setFreeTextFeeling(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleFreeTextSubmit();
+              }}
+              placeholder={isBm ? "Atau tulis perasaan anda…" : isZh ? "或者写下你的感受……" : "Or write how you feel…"}
+              aria-label={isBm ? "Tulis perasaan anda" : isZh ? "写下你的感受" : "Write how you feel"}
+              style={{
+                flex: 1,
+                minHeight: "44px",
+                padding: "10px 14px",
+                borderRadius: "12px",
+                border: "1px solid var(--theme-border)",
+                background: "var(--theme-surface)",
+                color: "var(--theme-text-primary)",
+                fontSize: "var(--font-body-sm)",
+              }}
+            />
+            <button
+              type="button"
+              onClick={handleFreeTextSubmit}
+              style={{
+                minHeight: "44px",
+                padding: "0 16px",
+                borderRadius: "12px",
+                border: "none",
+                background: "var(--theme-primary)",
+                color: "var(--theme-primary-contrast, #fff)",
+                fontWeight: 800,
+                cursor: "pointer",
+                fontSize: "var(--font-body-sm)",
+              }}
+            >
+              {isBm ? "Cari" : isZh ? "查找" : "Find"}
+            </button>
+          </div>
+
+          {/* Recommended tools for this feeling (2-3 cards, or default) */}
+          {recommendedGuides.length > 0 && (
+            <div style={{ marginTop: "14px" }}>
+              <p style={{ fontSize: "var(--font-body-sm)", fontWeight: 700, margin: "0 0 8px", color: "var(--theme-text-secondary)" }}>
+                {selectedFeeling === "All"
+                  ? isBm ? "Tak pasti? Cuba ini:" : isZh ? "不确定？试试这些：" : "Not sure? Try this:"
+                  : isBm ? "Dicadangkan untuk anda:" : isZh ? "为你推荐：" : "Suggested for you:"}
+              </p>
+              <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                {recommendedGuides.map((guide) => (
+                  <GuideCard key={"rec_" + guide.id} guide={guide} onClick={() => openGuide(guide)} lang={language} />
+                ))}
+              </div>
+            </div>
+          )}
         </section>
 
         {/* 4. Guides List (Consistent card style, no odd selected state) */}

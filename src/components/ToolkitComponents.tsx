@@ -427,7 +427,7 @@ export interface BreathingCircleProps {
 
 export function BreathingCircle({ onCycleComplete, lang = "English" }: BreathingCircleProps) {
   const { settings, isDark } = useTheme();
-  const [phase, setPhase] = useState<"inhale" | "holdIn" | "exhale" | "holdOut">("inhale");
+  const [phase, setPhase] = useState<"inhale" | "exhale">("inhale");
   const [secondsLeft, setSecondsLeft] = useState(4);
   const [cycleCount, setCycleCount] = useState(1);
   const [isRunning, setIsRunning] = useState(true);
@@ -468,13 +468,10 @@ export function BreathingCircle({ onCycleComplete, lang = "English" }: Breathing
         // Transition to next phase
         triggerHaptic();
         if (phase === "inhale") {
-          setPhase("holdIn");
-          return 4;
-        } else if (phase === "holdIn") {
           setPhase("exhale");
-          return 4;
+          return 6;
         } else if (phase === "exhale") {
-          setPhase("holdOut");
+          setPhase("inhale");
           return 4;
         } else {
           setPhase("inhale");
@@ -494,14 +491,14 @@ export function BreathingCircle({ onCycleComplete, lang = "English" }: Breathing
   // Labels
   const getPhaseText = () => {
     if (phase === "inhale") return isBm ? "Tarik Nafas" : isZh ? "吸气" : "Inhale";
-    if (phase === "holdIn") return isBm ? "Tahan Nafas" : isZh ? "屏息" : "Hold";
+
     if (phase === "exhale") return isBm ? "Hembus Nafas" : isZh ? "呼气" : "Exhale";
     return isBm ? "Rehat Sejenak" : isZh ? "平静停顿" : "Pause & Rest";
   };
 
   const getPhaseInstruction = () => {
     if (phase === "inhale") return isBm ? "Melalui hidung secara perlahan..." : isZh ? "用鼻子缓缓吸入清新空气..." : "Slowly through your nose...";
-    if (phase === "holdIn") return isBm ? "Kekalkan ketenangan..." : isZh ? "放松喉咙与肩头，感受静谧..." : "Soft and comfortable hold...";
+
     if (phase === "exhale") return isBm ? "Lepaskan semua ketegangan..." : isZh ? "用嘴唇轻吐出所有疲惫与紧绷..." : "Gently release all tension...";
     return isBm ? "Bersedia untuk kitaran seterusnya..." : isZh ? "胸腔空灵，准备下一组循环..." : "Empty and calm...";
   };
@@ -510,7 +507,7 @@ export function BreathingCircle({ onCycleComplete, lang = "English" }: Breathing
   let circleScale = 1;
   if (!prefersReducedMotion) {
     if (phase === "inhale") circleScale = 1.35;
-    else if (phase === "holdIn") circleScale = 1.35;
+
     else if (phase === "exhale") circleScale = 0.95;
     else circleScale = 0.95;
   }
@@ -1163,6 +1160,12 @@ export interface GuideDetailScreenProps {
   helplines: MalaysianHelpline[];
   notify?: (msg: string) => void;
   lang?: string;
+  /** Safety footer text shown under the tool (localizable). */
+  footerText?: string;
+  /** Optional after-tool mood rating 1-5 (null = not yet answered / skipped). */
+  afterMood?: number | null;
+  /** Called when the user answers or skips the after-tool check. */
+  onAfterMood?: (value: number | null) => void;
 }
 
 export function GuideDetailScreen({
@@ -1174,6 +1177,9 @@ export function GuideDetailScreen({
   helplines,
   notify,
   lang = "English",
+  footerText,
+  afterMood = null,
+  onAfterMood,
 }: GuideDetailScreenProps) {
   const [viewMode, setViewMode] = useState<"interactive" | "overview">("interactive");
   const [feedbackMood, setFeedbackMood] = useState<"better" | "same" | "worse" | null>(null);
@@ -1339,6 +1345,9 @@ export function GuideDetailScreen({
             }}
           >
             <BreathingCircle lang={lang} />
+            <p style={{ fontSize: "calc(11px * var(--font-scale, 1))", color: "var(--theme-text-secondary)", textAlign: "center", margin: "10px 0 0" }}>
+              ⚠️ {isBm ? "Jika anda rasa pening atau sesak nafas, berhenti dan bernafas seperti biasa. Jangan paksa pernafasan." : isZh ? "如果感到头晕或呼吸急促，请停止并恢复正常呼吸。切勿用力呼吸。" : "If you feel dizzy or short of breath, stop and breathe normally. Never force the breath."}
+            </p>
           </div>
         )}
 
@@ -1591,9 +1600,64 @@ export function GuideDetailScreen({
           />
         )}
 
-        {/* Short Disclaimer */}
-        <p style={{ fontSize: "calc(11px * var(--font-scale, 1))", color: "var(--theme-text-secondary)", textAlign: "center", margin: "16px 0 24px" }}>
-          ℹ️ {isBm ? "Alat bantu diri pendidikan, bukan pengganti rawatan perubatan profesional." : isZh ? "日常心理自助支持工具，不替代专业执业医师诊断或临床治疗。" : "Self-help tool, not a substitute for professional healthcare."}
+        {/* After-tool check (optional, skippable) */}
+        {onAfterMood && (
+          <section
+            aria-label={isBm ? "Bagaimana anda rasa sekarang?" : isZh ? "你现在感觉如何？" : "How do you feel now?"}
+            style={{ margin: "0 0 8px", padding: "14px", borderRadius: "16px", background: "var(--theme-surface)", border: "1px solid var(--theme-border)" }}
+          >
+            <p style={{ fontSize: "var(--font-body-sm)", fontWeight: 800, margin: "0 0 6px", color: "var(--theme-text-primary)" }}>
+              {isBm ? "Bagaimana anda rasa sekarang?" : isZh ? "你现在感觉如何？" : "How do you feel now?"}
+            </p>
+            <p style={{ fontSize: "calc(11px * var(--font-scale, 1))", color: "var(--theme-text-secondary)", margin: "0 0 10px" }}>
+              {isBm ? "1 = lebih teruk · 5 = lebih baik. Boleh langkau." : isZh ? "1 = 更糟 · 5 = 更好。可以跳过。" : "1 = worse · 5 = better. Skipping is fine."}
+            </p>
+            <div role="group" aria-label="Mood rating 1 to 5" style={{ display: "flex", gap: "8px" }}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => onAfterMood(n)}
+                  aria-pressed={afterMood === n}
+                  aria-label={String(n)}
+                  style={{
+                    flex: 1,
+                    minHeight: "44px",
+                    borderRadius: "12px",
+                    border: afterMood === n ? "2px solid var(--theme-primary)" : "1px solid var(--theme-border)",
+                    background: afterMood === n ? "var(--theme-primary-soft, var(--theme-surface))" : "var(--theme-bg)",
+                    color: "var(--theme-text-primary)",
+                    fontWeight: 800,
+                    fontSize: "var(--font-body-sm)",
+                    cursor: "pointer",
+                  }}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => onAfterMood(null)}
+              style={{
+                marginTop: "8px",
+                minHeight: "36px",
+                border: "none",
+                background: "transparent",
+                color: "var(--theme-text-secondary)",
+                fontSize: "calc(12px * var(--font-scale, 1))",
+                cursor: "pointer",
+                fontWeight: 700,
+              }}
+            >
+              {isBm ? "Langkau" : isZh ? "跳过" : "Skip"}
+            </button>
+          </section>
+        )}
+
+        {/* Required safety footer */}
+        <p style={{ fontSize: "calc(11px * var(--font-scale, 1))", color: "var(--theme-text-secondary)", textAlign: "center", margin: "16px 0 24px", padding: "0 8px" }}>
+          ℹ️ {footerText || (isBm ? "Alat bantu diri pendidikan, bukan pengganti rawatan perubatan profesional." : isZh ? "日常心理自助支持工具，不替代专业执业医师诊断或临床治疗。" : "Self-help tool, not a substitute for professional healthcare.")}
         </p>
       </div>
 
