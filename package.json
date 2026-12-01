@@ -11,7 +11,8 @@
     "lint": "tsc --noEmit",
     "format": "oxfmt",
     "audit:theme": "node scripts/audit-theme-compliance.mjs",
-    "build:api": "node scripts/build-api.mjs"
+    "build:api": "node scripts/build-api.mjs",
+    "check:api": "node scripts/check-api.mjs"
   },
   "pnpm": {
     "overrides": {

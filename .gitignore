@@ -20,5 +20,4 @@ logs/
 /.plugins/
 /.opencode-skills/
 
-# Generated serverless API bundle (built by scripts/build-api.mjs)
-api/index.js
+.vercel/
