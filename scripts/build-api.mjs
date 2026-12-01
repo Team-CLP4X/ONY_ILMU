@@ -14,7 +14,7 @@ await build({
   outfile: "api/index.js",
   bundle: true,
   platform: "node",
-  target: "node20",
+  target: "node22",
   format: "esm",
   packages: "external",
   // .ts specifiers are fine for esbuild; it resolves and bundles them away.

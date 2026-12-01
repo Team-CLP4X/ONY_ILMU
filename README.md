@@ -22,3 +22,12 @@ committed bundle doesn't match the sources.
 
 Do not add any other `.ts`/`.js` files to `api/` — every file there becomes
 its own serverless function.
+
+## Node version requirement
+
+firebase-admin 14 (via jwks-rsa 4 → jose 6, which is ESM-only) requires
+**Node.js 22 or newer** — `require()` of ES modules is only supported on
+Node 22+. package.json declares `"engines": { "node": "22.x" }`; the Vercel
+function must run on Node 22.x (set in the Vercel project settings, or
+honored from engines on new projects). The esbuild API bundle targets
+`node22` to match.
