@@ -144,3 +144,13 @@
 *.stl                filter=lfs diff=lfs merge=lfs -text
 *.nc                 filter=lfs diff=lfs merge=lfs -text
 *.mat                filter=lfs diff=lfs merge=lfs -text
+
+# ---------------------------------------------------------------------------
+# App images: real bytes in git (NOT LFS) so Vercel/v0 builds get actual pixels.
+# Renamed attributes override the wildcard rules above (last match wins).
+# ---------------------------------------------------------------------------
+src/assets/*.png      -filter -diff -merge text=auto
+src/assets/*.webp     -filter -diff -merge text=auto
+public/*.png          -filter -diff -merge text=auto
+public/*.webp         -filter -diff -merge text=auto
+public/assets/**/*.png -filter -diff -merge text=auto
