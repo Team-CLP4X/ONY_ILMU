@@ -69,6 +69,10 @@ import {
   blockCommunityUser,
   unblockCommunityUser,
   submitModerationReport,
+  listOpenModerationReports,
+  updateModerationReportStatus,
+  isCurrentUserAdmin,
+  type ModerationReportRecord,
   listMerchants,
   listVoucherClaims,
   claimMarketplaceVoucher,
@@ -298,6 +302,7 @@ type Screen =
   | "systemLogs"
   | "language"
   | "editProfile"
+  | "adminReports"
   | "appearance"
   | "soundHaptics"
   | "changePassword"
@@ -2632,18 +2637,57 @@ function AppInner() {
             existing.level !== entry.level ||
             existing.note !== entry.note
           ) {
-            updateMoodEntry(uid, dKey, payload).catch((e) => {
-              console.warn("[ONY] Mood update queued offline:", e);
-              enqueueOfflineMutation(uid, "save_mood_checkin", payload);
-            });
+            updateMoodEntry(uid, dKey, payload)
+              .then(() => {
+                if (existing.reportAllowed !== entry.reportAllowed) {
+                  const included = entry.reportAllowed;
+                  if (typeof notify === "function") {
+                    notify(
+                      included
+                        ? "Check-in will be included in your monthly report."
+                        : "Check-in excluded from your monthly report.",
+                    );
+                  }
+                }
+              })
+              .catch((e) => {
+                console.warn("[ONY] Mood update failed, rolling back:", e);
+                // Roll back the optimistic change so UI matches Firestore.
+                setMoodEntries((current) => {
+                  const reverted = current.map((item) =>
+                    getMoodDateKey(item) === dKey
+                      ? { ...item, reportAllowed: existing.reportAllowed, note: existing.note, level: existing.level }
+                      : item,
+                  );
+                  saveCachedMoodEntries(reverted, uid);
+                  return reverted;
+                });
+                if (typeof notify === "function") {
+                  notify("Couldn't save that change. Reverted — please try again.");
+                }
+              });
           }
         }
 
         for (const [dKey] of prevByDate.entries()) {
           if (!nextByDate.has(dKey)) {
-            deleteMoodEntry(uid, dKey).catch((e) =>
-              console.warn("[ONY] Mood delete error:", e),
-            );
+            deleteMoodEntry(uid, dKey).catch((e) => {
+              console.warn("[ONY] Mood delete failed, restoring entry:", e);
+              // Roll back the optimistic delete so the entry isn't silently lost.
+              const restored = prevByDate.get(dKey);
+              if (restored) {
+                setMoodEntries((current) => {
+                  const restoredList = [restored, ...current].sort((a, b) =>
+                    getMoodDateKey(b).localeCompare(getMoodDateKey(a)),
+                  );
+                  saveCachedMoodEntries(restoredList, uid);
+                  return restoredList;
+                });
+              }
+              if (typeof notify === "function") {
+                notify("Couldn't delete the check-in. Restored — please try again.");
+              }
+            });
           }
         }
       }
@@ -3245,6 +3289,7 @@ function AppInner() {
             {screen === "post" && <CreatePost back={back} notify={notify} displayName={displayName} currentUid={effectiveUid} initialCategory={createPostInitialCategory} onPostCreated={handleCreatePost} />}
             {screen === "privacy" && <Privacy back={back} notify={notify} memoryCount={memories.length} useActiveMemories={useActiveMemories} setUseActiveMemories={setUseActiveMemories} reviewMemories={() => goTab("memory")} clearMemories={handleClearMemories} onDeleteAccount={handleDeleteAccount} navigate={navigate} />}
             {screen === "systemLogs" && <SystemLogsView back={back} notify={notify} currentUser={currentUser} />}
+            {screen === "adminReports" && <AdminReportsView back={back} notify={notify} />}
             {screen === "about" && <About back={back} />}
             {screen === "addMemory" && <AddMemory back={back} memories={memories} setMemories={handleSetMemories} editing={editingMemory} notify={notify} />}
             {screen === "jobPrefs" && <JobPreferences back={back} navigate={navigate} />}
@@ -3961,6 +4006,79 @@ function LegalDocument({ document, back, forceLanguage }: { document: LegalDocum
         <p className="disclaimer">
           <Icon name="info" />
           {language === "Bahasa Melayu" ? "ONY komited terhadap amalan data telus, keselamatan pengguna, dan pematuhan piawaian perkhidmatan digital Malaysia." : language === "中文" ? "ONY 坚定践行透明的数据规范与用户安全准则，严格遵从马来西亚数字服务伦理标准。" : "ONY is committed to transparent data practices, user safety, and adherence to Malaysian digital service standards."}
+        </p>
+      </section>
+    </>
+  );
+}
+
+// Minimal admin-only moderation queue. Requires the `admin: true` custom claim
+// on the user's Firebase Auth token (see firestore.rules). Non-admins see a
+// plain notice; nothing is exposed to regular users or the reported user.
+function AdminReportsView({ back, notify }: { back: () => void; notify: (s: string) => void }) {
+  const { language } = useLanguage();
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const [reports, setReports] = useState<ModerationReportRecord[] | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void isCurrentUserAdmin().then((admin) => {
+      if (cancelled) return;
+      setIsAdmin(admin);
+      if (admin) {
+        void listOpenModerationReports()
+          .then((rows) => { if (!cancelled) setReports(rows); })
+          .catch(() => { if (!cancelled) setReports([]); });
+      }
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+  const handleStatus = async (reportId: string, status: "reviewed" | "actioned") => {
+    setBusyId(reportId);
+    try {
+      await updateModerationReportStatus(reportId, status);
+      setReports((prev) => (prev || []).filter((r) => r.id !== reportId));
+      notify("Report updated.");
+    } catch {
+      notify("Failed to update report. Check your admin permissions.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  return (
+    <>
+      <PageHeader title="Moderation Reports" subtitle="Admin-only queue · open reports" back={back} />
+      <section className="page-pad">
+        {isAdmin === null && <p className="muted">Checking admin permissions…</p>}
+        {isAdmin === false && (
+          <div className="empty">
+            <h3>Admin access required</h3>
+            <p>This screen is only visible to accounts with the admin role.</p>
+          </div>
+        )}
+        {isAdmin === true && reports === null && <p className="muted">Loading reports…</p>}
+        {isAdmin === true && reports !== null && reports.length === 0 && (
+          <div className="empty"><h3>No open reports</h3><p>All clear for now.</p></div>
+        )}
+        {isAdmin === true && reports !== null && reports.map((r) => (
+          <div key={r.id} className="card" style={{ marginBottom: 12 }}>
+            <div className="card-title">
+              <h3>{r.targetType} · {r.targetId.slice(0, 18)}{r.targetId.length > 18 ? "…" : ""}</h3>
+              <span>{new Date(r.createdAt).toLocaleString()}</span>
+            </div>
+            <p>{r.reason}</p>
+            {r.targetAuthorId && <p className="muted" style={{ fontSize: 12 }}>Author: {r.targetAuthorId}</p>}
+            <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+              <Button disabled={busyId === r.id} onClick={() => handleStatus(r.id, "reviewed")}>Mark reviewed</Button>
+              <Button disabled={busyId === r.id} variant="ghost" onClick={() => handleStatus(r.id, "actioned")}>Mark actioned</Button>
+            </div>
+          </div>
+        ))}
+        <p className="disclaimer">
+          Reporters stay anonymous to the reported user. {language === "Bahasa Melayu" ? "Kegunaan admin sahaja." : language === "中文" ? "仅供管理员使用。" : "Admin use only."}
         </p>
       </section>
     </>
@@ -7344,24 +7462,52 @@ function Community({
 
   const handleConfirmReportCommunityPost = useCallback(
     (post: Post, reason: string) => {
-      if (cleanUid) {
-        void submitModerationReport({
-          reporterUid: cleanUid,
-          targetType: "post",
-          targetId: post.id,
-          targetAuthorId: post.authorId,
-          reason,
-        }).catch((e) => console.warn("[ONY] Post report warning:", e));
-      }
-      notify(
-        language === "Bahasa Melayu"
-          ? "Terima kasih. Siaran ditandakan untuk semakan moderasi."
-          : language === "中文"
-            ? "感谢反馈。帖子已提交社区安全团队审核。"
-            : "Thank you. Post flagged for community moderation.",
-      );
+      if (!cleanUid) return;
+      void submitModerationReport({
+        reporterUid: cleanUid,
+        targetType: "post",
+        targetId: post.id,
+        targetAuthorId: post.authorId,
+        reason,
+      })
+        .then((result) => {
+          // Auto-hide the reported post for the reporter immediately ("hide for me").
+          if (onSetHiddenPost) {
+            void onSetHiddenPost(post.id, true);
+          } else {
+            setLocalHiddenPostIds((prev) => {
+              const next = new Set(prev);
+              next.add(post.id);
+              saveHiddenPostIds(next, cleanUid);
+              return next;
+            });
+          }
+          notify(
+            result.duplicate
+              ? language === "Bahasa Melayu"
+                ? "Anda sudah melaporkan siaran ini sebelum ini."
+                : language === "中文"
+                  ? "您之前已举报过这篇帖子。"
+                  : "You've already reported this post."
+              : language === "Bahasa Melayu"
+                ? "Terima kasih. Kami akan menyemak laporan ini."
+                : language === "中文"
+                  ? "谢谢您。我们会审核此举报。"
+                  : "Thanks. We'll review this.",
+          );
+        })
+        .catch((e) => {
+          console.warn("[ONY] Post report failed:", e);
+          notify(
+            language === "Bahasa Melayu"
+              ? "Laporan gagal dihantar. Sila cuba lagi."
+              : language === "中文"
+                ? "举报发送失败，请重试。"
+                : "Couldn't submit your report. Please try again.",
+          );
+        });
     },
-    [cleanUid, language, notify],
+    [onSetHiddenPost, cleanUid, language, notify],
   );
 
   const handleSavePostToVaultClick = useCallback(

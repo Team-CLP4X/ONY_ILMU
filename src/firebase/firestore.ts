@@ -1868,27 +1868,133 @@ export async function unblockCommunityUser(uid: string, blockedUid: string): Pro
   await deleteDoc(doc(db, "users", uid, "blockedUsers", blockedUid));
 }
 
+export interface ModerationReportRecord {
+  id: string;
+  reporterUid: string;
+  targetType: "post" | "comment" | "message" | "node";
+  targetId: string;
+  targetAuthorId?: string;
+  reason: string;
+  note?: string;
+  status: "open" | "reviewed" | "actioned";
+  createdAt: string;
+}
+
+const MODERATION_REPORT_RATE_LIMIT = 10;
+const MODERATION_REPORT_RATE_WINDOW_MS = 60 * 60 * 1000;
+
 export async function submitModerationReport(params: {
   reporterUid: string;
   targetType: "post" | "comment" | "message" | "node";
   targetId: string;
   targetAuthorId?: string;
   reason: string;
-}): Promise<string> {
-  const colRef = collection(db, "moderationReports");
-  const newRef = doc(colRef);
-  await setDoc(
-    newRef,
-    stripUndefinedFields({
-      reporterUid: params.reporterUid,
-      targetType: params.targetType,
-      targetId: params.targetId,
-      targetAuthorId: params.targetAuthorId,
-      reason: params.reason.slice(0, 500),
-      createdAt: new Date().toISOString(),
-    }),
-  );
-  return newRef.id;
+  note?: string;
+}): Promise<{ id: string; duplicate: boolean }> {
+  const path = "moderationReports";
+  try {
+    if (!params.reporterUid || !params.targetId) {
+      throw new Error("Missing reporter or target for moderation report.");
+    }
+
+    // Duplicate check: the same user reporting the same target twice is a no-op.
+    const dupQuery = query(
+      collection(db, "moderationReports"),
+      where("reporterUid", "==", params.reporterUid),
+      where("targetType", "==", params.targetType),
+      where("targetId", "==", params.targetId),
+      limit(1),
+    );
+    const dupSnap = await getDocs(dupQuery).catch(() => null);
+    if (dupSnap && !dupSnap.empty) {
+      const existing = dupSnap.docs[0];
+      return { id: existing.id, duplicate: true };
+    }
+
+    // Rate limit: max 10 reports per hour per reporter (client-side guard;
+    // Firestore rules provide the durable limit on document writes).
+    const recentQuery = query(
+      collection(db, "moderationReports"),
+      where("reporterUid", "==", params.reporterUid),
+      orderBy("createdAt", "desc"),
+      limit(MODERATION_REPORT_RATE_LIMIT + 5),
+    );
+    const recentSnap = await getDocs(recentQuery).catch(() => null);
+    if (recentSnap) {
+      const windowStart = Date.now() - MODERATION_REPORT_RATE_WINDOW_MS;
+      const recentCount = recentSnap.docs.filter(
+        (d) => new Date((d.data() as { createdAt?: string }).createdAt || 0).getTime() > windowStart,
+      ).length;
+      if (recentCount >= MODERATION_REPORT_RATE_LIMIT) {
+        throw new Error("You've submitted several reports recently. Please try again later.");
+      }
+    }
+
+    const colRef = collection(db, "moderationReports");
+    const newRef = doc(colRef);
+    await setDoc(
+      newRef,
+      stripUndefinedFields({
+        reporterUid: params.reporterUid,
+        targetType: params.targetType,
+        targetId: params.targetId,
+        targetAuthorId: params.targetAuthorId,
+        reason: params.reason.slice(0, 500),
+        ...(params.note ? { note: params.note.slice(0, 500) } : {}),
+        status: "open" as const,
+        createdAt: new Date().toISOString(),
+      }),
+    );
+    return { id: newRef.id, duplicate: false };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+/** Admin-only: list open moderation reports (requires admin custom claim). */
+export async function listOpenModerationReports(limitCount = 50): Promise<ModerationReportRecord[]> {
+  const path = "moderationReports";
+  try {
+    const q = query(
+      collection(db, "moderationReports"),
+      where("status", "==", "open"),
+      orderBy("createdAt", "desc"),
+      limit(limitCount),
+    );
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ModerationReportRecord, "id">) }));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+/** Admin-only: update a report's status. */
+export async function updateModerationReportStatus(
+  reportId: string,
+  status: "open" | "reviewed" | "actioned",
+): Promise<void> {
+  const path = `moderationReports/${reportId}`;
+  try {
+    await updateDoc(doc(db, "moderationReports", reportId), {
+      status,
+      updatedAt: new Date().toISOString(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+/** True when the current user has the admin custom claim (decoded from ID token). */
+export async function isCurrentUserAdmin(): Promise<boolean> {
+  try {
+    const { getCurrentIdToken } = await import("./auth");
+    const token = await getCurrentIdToken();
+    if (!token) return false;
+    const payload = JSON.parse(atob(token.split(".")[1] || "")) as { admin?: boolean };
+    return payload.admin === true;
+  } catch {
+    return false;
+  }
 }
 
 export async function submitFeedbackReport(params: {

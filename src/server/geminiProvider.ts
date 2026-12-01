@@ -1,11 +1,44 @@
 import { GoogleGenAI, ThinkingLevel, type Content } from "@google/genai";
 import type { AIServiceErrorPayload } from "../services/contracts.ts";
 
-export const DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen";
-export const STABLE_GEMINI_MODEL = "gemini-4-hydrogen";
-export const BACKUP_GEMINI_MODEL = "gemini-3.5-flash";
-export const FAST_GEMINI_MODEL = "gemini-3.1-flash-lite";
-export const LITE_GEMINI_MODEL = "gemini-3.5-flash-lite";
+// Model names come from environment variables with sane defaults so a retired
+// model can be swapped without a code change. Verified against the Gemini API
+// model list as of 2026-12-01 (see scripts/check-gemini-models.mjs to re-verify).
+function envModel(name: string, fallback: string): string {
+  const value = process.env[name]?.trim();
+  if (!value) return fallback;
+  const lower = value.toLowerCase();
+  const looksLikeKey =
+    value.startsWith("AQ.") ||
+    value.startsWith("AIzaSy") ||
+    (value.length > 35 && !lower.includes("gemini"));
+  if (looksLikeKey || (!lower.includes("gemini") && !lower.startsWith("models/"))) return fallback;
+  return value;
+}
+
+export const DEFAULT_GEMINI_MODEL = envModel("GEMINI_MODEL_DEFAULT", "gemini-4-hydrogen");
+export const STABLE_GEMINI_MODEL = envModel("GEMINI_MODEL_STABLE", "gemini-3.8-flash");
+export const BACKUP_GEMINI_MODEL = envModel("GEMINI_MODEL_BACKUP", "gemini-3.6-flash");
+export const FAST_GEMINI_MODEL = envModel("GEMINI_MODEL_FAST", "gemini-3.5-flash-lite");
+export const LITE_GEMINI_MODEL = envModel("GEMINI_MODEL_LITE", "gemini-3.1-flash-lite");
+
+// Last model that produced a successful reply, for /api/health reporting.
+let lastSuccessfulModel: string | null = null;
+export function getLastSuccessfulModel(): string | null {
+  return lastSuccessfulModel;
+}
+
+export function getChatModelChain(primaryModel?: string): string[] {
+  const candidatePool = [
+    primaryModel || DEFAULT_GEMINI_MODEL,
+    STABLE_GEMINI_MODEL,
+    BACKUP_GEMINI_MODEL,
+    FAST_GEMINI_MODEL,
+    LITE_GEMINI_MODEL,
+  ];
+  const chain = Array.from(new Set(candidatePool)).filter((m) => !exhaustedModels.has(m));
+  return chain.length > 0 ? chain : [DEFAULT_GEMINI_MODEL];
+}
 
 // Runtime blacklist for models encountering daily quota exhaustion (429) or deprecation (404)
 export const exhaustedModels = new Set<string>();
@@ -225,17 +258,7 @@ export class GeminiChatProvider implements ServerChatProvider {
       configuredModel.toLowerCase().includes("gemini") ||
       configuredModel.toLowerCase().startsWith("models/");
 
-    const isDeprecated =
-      configuredModel.includes("2.0") ||
-      configuredModel.includes("1.5") ||
-      configuredModel === "gemini-pro";
-
-    if (
-      isApiKeyPattern ||
-      !isValidModelPattern ||
-      isDeprecated ||
-      exhaustedModels.has(configuredModel)
-    ) {
+    if (isApiKeyPattern || !isValidModelPattern || exhaustedModels.has(configuredModel)) {
       return DEFAULT_GEMINI_MODEL;
     }
 
@@ -296,20 +319,7 @@ export class GeminiChatProvider implements ServerChatProvider {
     }
 
     const primaryModel = this.getModel();
-    const candidatePool = [
-      primaryModel,
-      STABLE_GEMINI_MODEL,
-      BACKUP_GEMINI_MODEL,
-      FAST_GEMINI_MODEL,
-      LITE_GEMINI_MODEL,
-    ];
-
-    let candidateModels = Array.from(new Set(candidatePool)).filter(
-      (m) => !exhaustedModels.has(m),
-    );
-    if (candidateModels.length === 0) {
-      candidateModels = [DEFAULT_GEMINI_MODEL];
-    }
+    const candidateModels = getChatModelChain(primaryModel);
 
     const overallStart = Date.now();
     let lastClassification: ClassifiedError | null = null;
@@ -357,6 +367,7 @@ export class GeminiChatProvider implements ServerChatProvider {
 
           const replyText = response.text?.trim();
           if (replyText && replyText.length > 0) {
+            lastSuccessfulModel = response.modelVersion || targetModel;
             return {
               reply: replyText,
               model: response.modelVersion || targetModel,

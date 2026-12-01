@@ -1,4 +1,9 @@
 import { GoogleGenAI } from "@google/genai";
+import {
+  DEFAULT_GEMINI_MODEL,
+  BACKUP_GEMINI_MODEL,
+  FAST_GEMINI_MODEL,
+} from "./geminiProvider.ts";
 
 export interface TranslateRequest {
   text?: string;
@@ -138,7 +143,7 @@ Original content:
 ${text}
 """`;
 
-  const candidateModels = ["gemini-4-hydrogen", "gemini-3.5-flash"];
+  const candidateModels = [DEFAULT_GEMINI_MODEL, BACKUP_GEMINI_MODEL];
 
   for (const model of candidateModels) {
     try {
@@ -313,7 +318,7 @@ export async function transcribeSupportiveVoice(
 
   const { mimeType, base64Data } = await resolveAudioPayload(audioInput);
 
-  const transcribeModels = ["gemini-3.5-transcribe", "gemini-4-hydrogen"];
+  const transcribeModels = [DEFAULT_GEMINI_MODEL, FAST_GEMINI_MODEL];
   for (const model of transcribeModels) {
     try {
       const response = await ai.models.generateContent({

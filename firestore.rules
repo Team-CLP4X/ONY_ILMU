@@ -207,13 +207,32 @@ service cloud.firestore {
         && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
     }
 
-    // Moderation & safety reports
+    // Moderation & safety reports.
+    // Reporters can create their own report and read ONLY their own reports;
+    // they can never update or delete (no tampering with the moderation queue).
+    // Admins (auth.token.admin == true custom claim) can list all reports and
+    // update status. Admin setup: see docs in firestore.rules comment below.
     match /moderationReports/{reportId} {
-      allow create: if isAuthenticated()
-        && request.resource.data.reporterUid == request.auth.uid
-        && isValidString(request.resource.data.reason, 1, 500);
-      allow read, delete: if isAuthenticated() && resource.data.reporterUid == request.auth.uid;
-      allow update: if false;
+      function isValidModerationReport() {
+        return request.resource.data.keys().hasAll(['reporterUid', 'targetType', 'targetId', 'reason', 'status', 'createdAt'])
+          && request.resource.data.reporterUid == request.auth.uid
+          && request.resource.data.targetType in ['post', 'comment', 'message', 'node']
+          && isValidString(request.resource.data.targetId, 1, 200)
+          && isValidString(request.resource.data.reason, 1, 500)
+          && request.resource.data.status == 'open'
+          && request.resource.data.createdAt is string
+          && (!('note' in request.resource.data) || isValidString(request.resource.data.note, 1, 500))
+          && (!('targetAuthorId' in request.resource.data) || isValidString(request.resource.data.targetAuthorId, 1, 128));
+      }
+
+      allow create: if isAuthenticated() && isValidModerationReport();
+      allow read: if isAuthenticated()
+        && (resource.data.reporterUid == request.auth.uid || request.auth.token.admin == true);
+      // Only admins may change status; reporters may never modify reports.
+      allow update: if isAuthenticated() && request.auth.token.admin == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['open', 'reviewed', 'actioned'];
+      allow delete: if isAuthenticated() && request.auth.token.admin == true;
     }
 
     // App feedback & bug reports
