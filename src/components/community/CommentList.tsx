@@ -390,6 +390,16 @@ export function CommentList({
   commentsEndRef,
 }: CommentListProps) {
   const { t, language } = useLanguage();
+  // Collapsed replies: show first 2, expandable per comment
+  const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
+  const toggleReplies = (commentId: string) => {
+    setExpandedReplies((prev) => {
+      const next = new Set(prev);
+      if (next.has(commentId)) next.delete(commentId);
+      else next.add(commentId);
+      return next;
+    });
+  };
 
   const cleanUid = currentUid.trim();
   const comments: PostCommentRecord[] = Array.isArray(post.comments)
@@ -419,10 +429,10 @@ export function CommentList({
 
   const emptyCommentText =
     language === "Bahasa Melayu"
-      ? "Belum ada komen lagi. Katakan sesuatu yang lembut."
+      ? "Jadilah yang pertama meninggalkan kata-kata baik."
       : language === "中文"
-        ? "还没有评论，来说一句温暖的话吧。"
-        : "No comments yet. Say something kind.";
+        ? "来做第一个留下温暖话语的人吧。"
+        : "Be the first to leave a kind word."
 
   const ownerMenuAria =
     language === "Bahasa Melayu"
@@ -492,7 +502,7 @@ export function CommentList({
             const isVoiceComment = item.kind === "voice" || Boolean(item.audioUrl);
 
             return (
-              <div className="sheet-comment-row" key={item.id}>
+              <div className={"sheet-comment-row" + (isMyComment ? " is-mine" : "")} key={item.id}>
                 <span className="sheet-comment-avatar" aria-hidden="true">
                   {(item.userName[0] || "O").toUpperCase()}
                 </span>
@@ -545,10 +555,10 @@ export function CommentList({
                       aria-pressed={commentLikedByMe}
                     >
                       <span aria-hidden="true">{commentLikedByMe ? "♥" : "♡"}</span>
-                      <span>
-                        {likeLabel}
-                        {commentLikeList.length > 0 ? ` · ${commentLikeList.length}` : ""}
-                      </span>
+                      <span>{likeLabel}</span>
+                      {commentLikeList.length > 0 && (
+                        <span className="sheet-like-count">{commentLikeList.length}</span>
+                      )}
                     </button>
 
                     <button
@@ -570,10 +580,11 @@ export function CommentList({
                     )}
                   </div>
 
-                  {/* Nested Replies */}
+                  {/* Nested Replies — flat thread, collapsed beyond 2 */}
                   {replies.length > 0 && (
-                    <div className="sheet-replies-list">
-                      {replies.map((rep) => {
+                    <>
+                      <div className="sheet-replies-list">
+                        {(expandedReplies.has(item.id) ? replies : replies.slice(0, 2)).map((rep) => {
                         const isMyReply = isOwnedByCurrentUser(rep.userId);
                         const isVoiceReply =
                           rep.kind === "voice" || Boolean(rep.audioUrl);
@@ -621,8 +632,29 @@ export function CommentList({
                             )}
                           </div>
                         );
-                      })}
-                    </div>
+                        })}
+                      </div>
+                      {replies.length > 2 && (
+                        <button
+                          type="button"
+                          className="sheet-replies-toggle"
+                          onClick={() => toggleReplies(item.id)}
+                          aria-expanded={expandedReplies.has(item.id)}
+                        >
+                          {expandedReplies.has(item.id)
+                            ? (language === "Bahasa Melayu"
+                                ? "Tutup balasan"
+                                : language === "中文"
+                                  ? "收起回复"
+                                  : "Hide replies")
+                            : (language === "Bahasa Melayu"
+                                ? "Lihat " + (replies.length - 2) + " balasan lagi"
+                                : language === "中文"
+                                  ? "查看另外 " + (replies.length - 2) + " 条回复"
+                                  : "View " + (replies.length - 2) + " more replies")}
+                        </button>
+                      )}
+                    </>
                   )}
                 </div>
               </div>

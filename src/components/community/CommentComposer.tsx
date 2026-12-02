@@ -374,6 +374,15 @@ export function CommentComposer({
             maxLength={1000}
           />
 
+          {text.length >= 800 && (
+            <span
+              className={"comment-char-counter" + (text.length >= 980 ? " limit" : text.length >= 900 ? " warning" : "")}
+              aria-live="polite"
+            >
+              {1000 - text.length}
+            </span>
+          )}
+
           <div className="comment-bar-actions">
             {!editTarget && (
               <button

@@ -21396,3 +21396,213 @@ input, textarea, select {
 
 
 
+
+/* ==========================================================================
+   Community post detail — UI polish (thread scan, actions, composer safety)
+   Added for the comment-sheet UX upgrade. UI-only, no data logic changes.
+   ========================================================================== */
+
+/* --- 1. Composer: always fully visible (above nav + keyboard) ------------ */
+.comment-sheet-backdrop {
+  /* respect dynamic keyboard via --vvh when present */
+  bottom: var(--active-nav-clearance);
+}
+.comment-sheet {
+  height: min(85dvh, calc(var(--vvh, 100dvh) - 14px));
+  max-height: min(88dvh, calc(var(--vvh, 100dvh) - 8px));
+  /* safe-area for home indicator on the sheet's own bottom edge */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.comment-sheet .comment-composer-wrapper {
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+/* --- 2. Comment cards: lighter, flat, scannable -------------------------- */
+.sheet-comment-card {
+  background: color-mix(in srgb, var(--theme-surface-elevated) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--theme-border) 55%, transparent);
+  box-shadow: none;
+}
+.sheet-comment-row.is-mine .sheet-comment-card {
+  background: color-mix(in srgb, var(--theme-primary) 7%, var(--theme-surface-elevated));
+  border-color: color-mix(in srgb, var(--theme-primary) 28%, var(--theme-border));
+}
+/* replies: flat thread with thin connector, no nested bubbles */
+.sheet-replies-list {
+  border-left: 1.5px solid color-mix(in srgb, var(--theme-primary) 30%, transparent);
+  padding-left: 10px;
+  margin-top: 8px;
+  gap: 6px;
+}
+.sheet-reply-item {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 2px 0 2px 2px;
+}
+.sheet-reply-item + .sheet-reply-item {
+  border-top: 1px solid color-mix(in srgb, var(--theme-border) 45%, transparent);
+  padding-top: 6px;
+}
+.sheet-reply-item .sheet-comment-text {
+  font-size: calc(12.5px * var(--font-scale));
+}
+
+/* collapsed replies toggle */
+.sheet-replies-toggle {
+  margin-top: 6px;
+  border: none;
+  background: transparent;
+  color: var(--theme-primary);
+  font-size: calc(12px * var(--font-scale));
+  font-weight: 800;
+  min-height: 44px;
+  padding: 0 10px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  text-align: left;
+}
+.sheet-replies-toggle:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* --- 3. Action buttons: 44px targets, clear states ----------------------- */
+.sheet-subtle-action {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--theme-text-secondary);
+  font-size: calc(12px * var(--font-scale));
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.sheet-subtle-action:hover,
+.sheet-subtle-action:focus-visible {
+  color: var(--theme-primary);
+  background: color-mix(in srgb, var(--theme-primary) 8%, transparent);
+}
+.sheet-subtle-action:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 1px;
+}
+.sheet-subtle-action.liked {
+  color: var(--theme-primary);
+  font-weight: 800;
+}
+.sheet-subtle-action.liked span:first-child {
+  transform: scale(1.08);
+}
+.sheet-like-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--theme-text-secondary);
+  font-weight: 700;
+}
+
+/* --- 4. Timestamps: quiet relative time ---------------------------------- */
+.sheet-comment-time {
+  color: var(--theme-text-secondary);
+  font-size: calc(11px * var(--font-scale));
+  font-weight: 600;
+}
+
+/* own-comment YOU chip: softer */
+.sheet-comment-row.is-mine .you-badge {
+  background: color-mix(in srgb, var(--theme-primary) 16%, transparent);
+  color: var(--theme-primary);
+}
+
+/* --- 5. Sheet motion: smooth open/close + reduced motion ----------------- */
+.comment-sheet-backdrop {
+  animation: sheet-fade-in 0.22s ease;
+}
+.comment-sheet {
+  animation: sheet-slide-up 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes sheet-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sheet-slide-up {
+  from { transform: translateY(28px); }
+  to { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .comment-sheet-backdrop,
+  .comment-sheet {
+    animation: none;
+  }
+  .sheet-subtle-action,
+  .sheet-comment-card {
+    transition: none;
+  }
+  .sheet-subtle-action.liked span:first-child {
+    transform: none;
+  }
+}
+
+/* --- 6. Press states for cards ------------------------------------------- */
+@media (hover: none) {
+  .sheet-comment-card:active {
+    background: color-mix(in srgb, var(--theme-primary) 5%, var(--theme-surface-elevated));
+  }
+}
+
+/* --- 7. Character counter near the limit --------------------------------- */
+.comment-char-counter {
+  position: absolute;
+  right: 56px;
+  bottom: 12px;
+  font-size: calc(10px * var(--font-scale));
+  color: var(--theme-text-secondary);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.comment-char-counter.warning {
+  color: var(--theme-warning, #b45309);
+  font-weight: 800;
+}
+.comment-char-counter.limit {
+  color: var(--theme-error);
+  font-weight: 800;
+}
+.comment-input-bar {
+  position: relative;
+}
+
+/* --- 8. Narrow screens: no horizontal scroll ----------------------------- */
+@media (max-width: 400px) {
+  .sheet-comment-row {
+    gap: 7px;
+  }
+  .sheet-comment-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: calc(11px * var(--font-scale));
+  }
+  .sheet-comment-actions {
+    gap: 4px;
+  }
+}
+
+/* Screen-reader-only utility (used by comment action labels) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
