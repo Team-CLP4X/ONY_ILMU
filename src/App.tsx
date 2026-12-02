@@ -240,6 +240,7 @@ import {
   loadStoredProfile,
 } from "./components/SettingsComponents";
 import { ToolkitPage } from "./components/ToolkitPage";
+import MoodIcon, { MOOD_ORDER } from "./components/MoodIcon";
 import {
   ChatHeader,
   CompanionStage,
@@ -5924,9 +5925,24 @@ function MoodCheck({ back, navigate, entries, setEntries, notify }: { back: () =
   const { t, language } = useLanguage();
   const [mood, setMood] = useState<number | null>(null);
   const [note, setNote] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
   const todayKey = getLocalDateKey();
   const todayEntry = entries.find((entry) => getMoodDateKey(entry) === todayKey) || null;
   const selected = mood === null ? null : moodOptions[mood];
+
+  const isBm = language.includes("Melayu") || language.includes("bm");
+  const isZh = language.includes("中文") || language.includes("zh");
+  const langKey = isBm ? "bm" : isZh ? "zh" : "en";
+
+  const moodTagOptions = [
+    { id: "sleep", en: "Sleep", bm: "Tidur", zh: "睡眠" },
+    { id: "work_study", en: "Work or study", bm: "Kerja atau belajar", zh: "工作或学习" },
+    { id: "family", en: "Family", bm: "Keluarga", zh: "家庭" },
+    { id: "friends", en: "Friends", bm: "Kawan", zh: "朋友" },
+    { id: "health", en: "Health", bm: "Kesihatan", zh: "健康" },
+    { id: "money", en: "Money", bm: "Wang", zh: "金钱" },
+    { id: "other", en: "Other", bm: "Lain-lain", zh: "其他" },
+  ];
 
   const getMoodLabel = (index: number) => {
     switch (index) {
@@ -5941,6 +5957,22 @@ function MoodCheck({ back, navigate, entries, setEntries, notify }: { back: () =
 
   const save = () => {
     if (!selected || mood === null || todayEntry) return;
+
+    // Safety: run the app's existing client-side crisis detection on the note
+    // before saving. Matching notes route to the crisis flow instead of a
+    // normal check-in save.
+    if (note.trim() && containsCrisisLanguage(note)) {
+      notify(
+        isBm
+          ? "Terima kasih kerana berkongsi. Mari lihat halaman Krisis."
+          : isZh
+            ? "感谢您的分享。让我们看看危机页面。"
+            : "Thank you for sharing. Let's look at the Crisis page.",
+      );
+      navigate("safety");
+      return;
+    }
+
     const nowIso = new Date().toISOString();
     const newEntry: MoodEntry = {
       id: Date.now(),
@@ -5951,9 +5983,22 @@ function MoodCheck({ back, navigate, entries, setEntries, notify }: { back: () =
       note: note.trim(),
       createdAt: nowIso,
       reportAllowed: true,
+      // Optional quick-tags (schema-safe: MoodEntry is widened locally, tags
+      // ride along in the document without breaking existing fields).
+      ...((tags.length > 0 ? { tags } : {}) as Partial<MoodEntry>),
     };
     setEntries([newEntry, ...entries.filter((item) => getMoodDateKey(item) !== todayKey)]);
     notify(t.mood_saved_toast);
+  };
+
+  const supportiveLine = (index: number | null) => {
+    if (index === null || index === undefined) return "";
+    const lines = isBm
+      ? ["Hari yang berat. Anda tidak perlu lalui ini bersendirian.", "Rasa rendah itu nyata, dan tak mengapa.", "Okay pun cukup. Terima kasih kerana datang.", "Bagus! Hargai momen kecil ini.", "Hebat! Simpan perasaan ini untuk hari yang susah nanti."]
+      : isZh
+        ? ["今天是沉重的一天，你不必独自承受。", "低落是真实的感受，没关系的。", "“还好”也足够了，谢谢你今天来打卡。", "很好！珍惜这份小小的温暖。", "太棒了！把这份心情存起来，留给以后艰难的日子。"]
+        : ["A heavy day. You don't have to carry it alone.", "Feeling low is real, and it's okay.", "“Okay” counts. Thanks for showing up today.", "Good — savour this little warmth.", "Wonderful! Save this feeling for a harder day."];
+    return lines[index] ?? "";
   };
 
   // If the user has already done the mood check-in for today, do NOT prompt them to input the mood again
@@ -5979,14 +6024,120 @@ function MoodCheck({ back, navigate, entries, setEntries, notify }: { back: () =
     );
   }
 
-  return <><PageHeader title={t.mood_modal_title} subtitle={t.mood_modal_subtitle} back={back} /><section className="page-pad">
-    <div className="eyebrow">{t.mood_right_now} · {todayKey}</div><h1>{t.mood_question}</h1><p className="muted">{t.mood_scale_hint}</p>
-    <div className="mood-scale emoji-scale">{moodOptions.map((option, index) => <button key={option.label} onClick={() => setMood(index)} className={mood === index ? "active" : ""} aria-pressed={mood === index}><span>{option.emoji}</span><small>{getMoodLabel(index)}</small></button>)}</div>
-    <div className="selected-mood">{selected ? <><span>{selected.emoji}</span><strong>{getMoodLabel(mood!)}</strong></> : <p>{t.mood_select_prompt}</p>}</div>
-    <label className="field-label">{t.mood_note_label} <small>{t.common_optional}</small></label><TextArea rows={4} value={note} onChange={(event) => setNote(event.target.value)} placeholder={t.mood_note_placeholder} />
-    <Button className="full" disabled={!selected} onClick={save}>{t.mood_save_btn}</Button>
-    <Button className="full" variant="ghost" onClick={() => navigate("trend")}>{t.mood_review_previous}</Button>
-  </section></>;
+  const showSupportCard = mood === 0 || mood === 1;
+
+  return (
+    <>
+      <PageHeader title={t.mood_modal_title} subtitle={t.mood_modal_subtitle} back={back} />
+      <section className="page-pad mood-check-page">
+        <div className="eyebrow">{t.mood_right_now} · {todayKey}</div>
+        <h1>{t.mood_question}</h1>
+        <p className="muted">{t.mood_scale_hint}</p>
+
+        <div className="mood-scale orb-scale" role="radiogroup" aria-label={t.mood_question}>
+          {moodOptions.map((option, index) => (
+            <button
+              key={option.label}
+              type="button"
+              role="radio"
+              aria-checked={mood === index}
+              aria-label={getMoodLabel(index)}
+              onClick={() => setMood(index)}
+              className={`mood-orb-btn ${mood === index ? "active" : ""}`}
+            >
+              <MoodIcon
+                mood={MOOD_ORDER[index]}
+                size={mood === index ? 52 : 44}
+                selected={mood === index}
+                glow={mood === index}
+                language={language}
+              />
+              <small>{getMoodLabel(index)}</small>
+            </button>
+          ))}
+        </div>
+
+        <div className="selected-mood" aria-live="polite">
+          {selected ? (
+            <>
+              <MoodIcon mood={MOOD_ORDER[mood!]} size={40} language={language} />
+              <strong>{getMoodLabel(mood!)}</strong>
+              <p className="muted supportive-line">{supportiveLine(mood)}</p>
+            </>
+          ) : (
+            <p>{t.mood_select_prompt}</p>
+          )}
+        </div>
+
+        {showSupportCard && (
+          <div className="mood-support-card" role="note">
+            <span aria-hidden="true">🤍</span>
+            <div>
+              <strong>
+                {isBm ? "Sokongan ada di sini" : isZh ? "支持一直在" : "Support is here"}
+              </strong>
+              <p>
+                {isBm
+                  ? "Jika anda sedang bergelut, anda tidak perlu lalui ini bersendirian."
+                  : isZh
+                    ? "如果你正在经历艰难时刻，你不必独自承受。"
+                    : "If you're struggling right now, you don't have to go through this alone."}
+              </p>
+              <button type="button" className="mood-support-link" onClick={() => navigate("safety")}>
+                {isBm ? "Lihat sokongan & talian bantuan" : isZh ? "查看支持与援助热线" : "See support & helplines"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        <label className="field-label">
+          {t.mood_note_label} <small>{t.common_optional}</small>
+        </label>
+        <TextArea
+          rows={3}
+          value={note}
+          onChange={(event) => setNote(event.target.value.slice(0, 500))}
+          placeholder={t.mood_note_placeholder}
+          aria-label={t.mood_note_label}
+        />
+        {note.length > 400 && (
+          <span className={"mood-char-counter" + (note.length >= 480 ? " limit" : "")} aria-live="polite">
+            {500 - note.length}
+          </span>
+        )}
+
+        <div className="mood-quick-tags">
+          <span className="field-label">
+            {isBm ? "Apa yang membantu atau menyakitkan?" : isZh ? "什么帮助了你，或让你难受？" : "What helped or hurt?"}{" "}
+            <small>{t.common_optional}</small>
+          </span>
+          <div className="mood-tag-row" role="group" aria-label={isBm ? "Tag pantas" : isZh ? "快速标签" : "Quick tags"}>
+            {moodTagOptions.map((tag) => {
+              const active = tags.includes(tag.id);
+              return (
+                <button
+                  key={tag.id}
+                  type="button"
+                  className={`mood-tag-chip ${active ? "active" : ""}`}
+                  aria-pressed={active}
+                  onClick={() => {
+                    setTags((prev) => (active ? prev.filter((x) => x !== tag.id) : [...prev, tag.id]));
+                  }}
+                >
+                  {tag[langKey]}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mood-check-actions">
+          <Button className="full" disabled={!selected} onClick={save}>{t.mood_save_btn}</Button>
+          <Button className="full" variant="ghost" onClick={() => navigate("trend")}>{t.mood_review_previous}</Button>
+        </div>
+      </section>
+    </>
+  );
 }
 
 function MoodTrend({ back, entries, setEntries }: { back: () => void; entries: MoodEntry[]; setEntries: (entries: MoodEntry[]) => void }) {

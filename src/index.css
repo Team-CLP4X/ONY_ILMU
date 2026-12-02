@@ -22151,3 +22151,176 @@ input, textarea, select {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   MoodIcon: custom mood orbs (Community, My Node, Daily Check-in, legend)
+   ========================================================================== */
+.ony-mood-icon {
+  display: block;
+  border-radius: 50%;
+}
+.ony-mood-icon .mood-orb.selected {
+  animation: mood-breathe 3.6s ease-in-out infinite;
+}
+@keyframes mood-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ony-mood-icon .mood-orb.selected {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Daily Check-in redesign: orb moods, quick tags, support card, sticky save
+   ========================================================================== */
+.mood-check-page {
+  display: flex;
+  flex-direction: column;
+}
+.mood-scale.orb-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  max-width: 100%;
+}
+.mood-orb-btn {
+  flex: 1;
+  min-width: 0;
+  min-height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 2px 8px;
+  border: none;
+  border-radius: 16px;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.mood-orb-btn small {
+  font-size: calc(10px * var(--font-scale, 1));
+  font-weight: 700;
+  color: var(--theme-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.mood-orb-btn.active {
+  background: color-mix(in srgb, var(--theme-primary) 9%, transparent);
+}
+.mood-orb-btn:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
+}
+.mood-orb-btn:active .ony-mood-icon {
+  transform: scale(0.94);
+}
+.selected-mood {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.selected-mood .supportive-line {
+  width: 100%;
+  margin: 2px 0 0;
+  font-size: calc(12px * var(--font-scale, 1));
+}
+.mood-support-card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 4px 0 8px;
+  padding: 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--theme-primary) 8%, var(--theme-surface));
+  border: 1px solid color-mix(in srgb, var(--theme-primary) 22%, var(--theme-border));
+}
+.mood-support-card > span {
+  font-size: 20px;
+  flex: none;
+}
+.mood-support-card strong {
+  font-size: calc(13px * var(--font-scale, 1));
+  color: var(--theme-text-primary);
+}
+.mood-support-card p {
+  margin: 4px 0;
+  font-size: calc(12px * var(--font-scale, 1));
+  color: var(--theme-text-secondary);
+  line-height: 1.5;
+}
+.mood-support-link {
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--theme-primary);
+  font-weight: 800;
+  font-size: calc(12.5px * var(--font-scale, 1));
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+}
+.mood-support-link:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.mood-char-counter {
+  align-self: flex-end;
+  font-size: calc(10.5px * var(--font-scale, 1));
+  color: var(--theme-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.mood-char-counter.limit {
+  color: var(--theme-error);
+  font-weight: 800;
+}
+.mood-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 6px;
+}
+.mood-tag-chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--theme-border);
+  background: var(--theme-surface);
+  color: var(--theme-text-secondary);
+  font-size: calc(12px * var(--font-scale, 1));
+  font-weight: 700;
+  cursor: pointer;
+}
+.mood-tag-chip.active {
+  background: color-mix(in srgb, var(--theme-primary) 14%, var(--theme-surface));
+  border-color: var(--theme-primary);
+  color: var(--theme-primary);
+}
+.mood-tag-chip:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 1px;
+}
+.mood-check-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, var(--theme-bg) 70%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mood-orb-btn,
+  .mood-orb-btn:active .ony-mood-icon {
+    transition: none;
+  }
+}
