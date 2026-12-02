@@ -1425,9 +1425,11 @@ function AppInner() {
 
   useEffect(() => {
     if (typeof document === "undefined") return;
+    // Root-cause fix: sheets/backdrops key off the same variable the nav uses,
+    // so a stale-clearance frame can never leave a sheet behind the nav.
     document.documentElement.style.setProperty(
       "--active-nav-clearance",
-      isBottomNavVisible ? "calc(64px + env(safe-area-inset-bottom, 0px))" : "0px",
+      isBottomNavVisible ? "var(--nav-height)" : "0px",
     );
     return () => {
       document.documentElement.style.setProperty("--active-nav-clearance", "0px");

@@ -210,6 +210,9 @@ p { line-height: 1.55; font-size: var(--font-body); color: var(--theme-text-prim
 .environment-peach i, .environment-minimal i { background: color-mix(in srgb, var(--theme-primary) 12%, transparent); }
 .phone {
   --safe-top: max(env(safe-area-inset-top), 62px);
+  /* Single source of truth for bottom-nav reservation (root-cause fix:
+     screens reserve this space instead of content colliding with the nav). */
+  --nav-height: calc(64px + env(safe-area-inset-bottom, 0px));
   width: 100%;
   max-width: 430px;
   height: 100vh;
@@ -229,7 +232,7 @@ p { line-height: 1.55; font-size: var(--font-body); color: var(--theme-text-prim
 .main-content, .overlay-page { flex: 1 1 0%; min-height: 0; width: 100%; height: auto; overflow-y: auto; overscroll-behavior: contain; position: relative; z-index: 2; box-sizing: border-box; }
 .overlay-page { position: relative; z-index: 2; }
 .main-content { position: relative; z-index: 2; }
-.page-pad { padding: 12px 14px calc(24px + env(safe-area-inset-bottom)); }
+.page-pad { padding: 12px 14px calc(24px + env(safe-area-inset-bottom, 0px) + var(--nav-height, 0px)); }
 .topless { padding-top: 6px; }
 .page-header {
   min-height: auto;
@@ -662,8 +665,8 @@ p { line-height: 1.55; font-size: var(--font-body); color: var(--theme-text-prim
 .bottom-nav {
   flex: 0 0 auto;
   width: 100%;
-  height: calc(64px + env(safe-area-inset-bottom, 0px));
-  min-height: calc(64px + env(safe-area-inset-bottom, 0px));
+  height: var(--nav-height);
+  min-height: var(--nav-height);
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   background: color-mix(in srgb, var(--theme-nav-bg) 96%, transparent);
