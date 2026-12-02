@@ -218,12 +218,25 @@ export default function GlobeView({
     }
 
     const nextLabels: LabelProjection[] = [];
+    // Simple collision avoidance: reserved zone for the status card at the
+    // bottom; country labels outrank state labels; no two labels overlap.
+    const occupied: { x0: number; y0: number; x1: number; y1: number }[] = [];
+    const cardZone = { x0: 0, y0: height - 190, x1: width, y1: height };
+    const overlaps = (x: number, y: number) => {
+      const box = { x0: x - 70, y0: y - 14, x1: x + 70, y1: y + 14 };
+      for (const r of [cardZone, ...occupied]) {
+        if (box.x0 < r.x1 && box.x1 > r.x0 && box.y0 < r.y1 && box.y1 > r.y0) return true;
+      }
+      occupied.push(box);
+      return false;
+    };
     if (zoom < 4.9) {
       for (const c of COUNTRY_CENTROIDS) {
         if (zoom < 2.2 && !FEATURED_COUNTRY_NAMES.has(c.name)) continue;
         if (!isHemisphereFront(c.lon, c.lat, center.lng, center.lat, zoom)) continue;
         const pt = map.project([c.lon, c.lat]);
         if (pt.x < 24 || pt.x > width - 24 || pt.y < 58 || pt.y > height - 56) continue;
+        if (overlaps(pt.x, pt.y)) continue;
         const labelText = c.name === "United States of America" ? "United States" : c.name;
         nextLabels.push({
           key: `lbl_c_${c.id}`,
@@ -240,6 +253,7 @@ export default function GlobeView({
         if (st.hideMapLabel) continue;
         if (!isHemisphereFront(st.lon, st.lat, center.lng, center.lat, zoom)) continue;
         const pt = map.project([st.lon, st.lat]);
+        if (overlaps(pt.x, pt.y)) continue;
         if (pt.x < 24 || pt.x > width - 24 || pt.y < 58 || pt.y > height - 56) continue;
         nextLabels.push({
           key: `lbl_s_${st.id}`,
@@ -354,9 +368,9 @@ export default function GlobeView({
                   ["linear"],
                   ["zoom"],
                   0,
-                  0.85,
+                  0.4,
                   4.5,
-                  0.35,
+                  0.15,
                   7,
                   0,
                 ],
@@ -393,7 +407,8 @@ export default function GlobeView({
                   source: "countries",
                   paint: {
                     "line-color": paletteColors.landGlowStroke,
-                    "line-width": ["interpolate", ["linear"], ["zoom"], 0, 0.8, 5, 1.4],
+                    "line-width": ["interpolate", ["linear"], ["zoom"], 0, 0.4, 5, 0.9],
+                    "line-opacity": 0.55,
                   },
                 },
                 {
@@ -431,7 +446,7 @@ export default function GlobeView({
         map = new maplibregl.Map({
           container: el,
           center: [104.5, 9.5],
-          zoom: 1.55,
+          zoom: 2.4,
           minZoom: 0.7,
           maxZoom: 11,
           attributionControl: false,

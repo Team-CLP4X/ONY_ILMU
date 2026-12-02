@@ -13894,7 +13894,8 @@ input, textarea, select {
   position: absolute;
   left: 8px;
   right: 8px;
-  bottom: 8px;
+  /* above the nav bar */
+  bottom: calc(var(--nav-height, 64px) + 8px);
   z-index: 15;
   pointer-events: none;
   display: flex;
@@ -13905,7 +13906,7 @@ input, textarea, select {
 .globe-node-sheet {
   pointer-events: auto;
   width: min(100%, calc(100% - 56px));
-  max-height: min(40%, 240px);
+  max-height: min(36%, 200px);
   overflow-y: auto;
   border-radius: 18px;
   background: var(--theme-surface-elevated);
@@ -22347,4 +22348,25 @@ input, textarea, select {
   .mood-orb-btn:active .ony-mood-icon {
     transition: none;
   }
+}
+
+/* Collapsed-by-default node sheet expand button */
+.globe-sheet-expand-btn {
+  min-height: 44px;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  color: var(--theme-text-secondary);
+  font-size: calc(12px * var(--font-scale, 1));
+  cursor: pointer;
+  padding: 0 2px;
+}
+.globe-sheet-expand-btn strong {
+  color: var(--theme-text-primary);
+}
+.globe-sheet-expand-btn:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
+  border-radius: 8px;
 }

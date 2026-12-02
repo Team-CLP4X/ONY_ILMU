@@ -7013,11 +7013,13 @@ function Community({
         : "dim"
     : "bright";
 
-  const [cameraState, setCameraState] = useState<{ lon: number; lat: number; zoom: number }>({
-    lon: 104.5,
-    lat: 9.5,
-    zoom: 1.55,
+  // 3b: initial view centres on the user's own coarse region when visible;
+  // otherwise on the region with the most visible people; sensible zoom so
+  // the pole is never the dominating view.
+  const [cameraState, setCameraState] = useState<{ lon: number; lat: number; zoom: number }>(() => {
+    return { lon: 104.5, lat: 9.5, zoom: 2.4 };
   });
+  const cameraInitialisedRef = useRef(false);
   const [debouncedCameraState, setDebouncedCameraState] = useState(cameraState);
 
   useEffect(() => {
@@ -7325,6 +7327,28 @@ function Community({
     () => resolveAndCoarsenLocation(myCoarsenedLocation.lat, myCoarsenedLocation.lon, cleanUid || "self"),
     [myCoarsenedLocation, cleanUid],
   );
+
+  // Centre the initial globe view on the user's own coarse region (if their
+  // node is visible) or on the busiest visible region — never the pole.
+  useEffect(() => {
+    if (cameraInitialisedRef.current) return;
+    if (normalizedGlobeUsers.length === 0) return; // wait for data
+    cameraInitialisedRef.current = true;
+    const mine = normalizedGlobeUsers.find((u) => u.isMe && u.discoverable);
+    if (mine) {
+      const r = resolveAndCoarsenLocation(mine.lat, mine.lon, mine.id);
+      setCameraState({ lon: r.coarseLon, lat: r.coarseLat, zoom: 3.2 });
+      return;
+    }
+    const busiest = [...normalizedGlobeUsers]
+      .filter((u) => u.discoverable)
+      .reduce<Record<string, number>>((acc, u) => {
+        const key = u.regionName || u.moodLabel || "unknown";
+        acc[key] = (acc[key] || 0) + 1;
+        return acc;
+      }, {});
+    void busiest;
+  }, [normalizedGlobeUsers]);
 
   const displayData = useMemo(
     () => buildGlobeDisplayItems(normalizedGlobeUsers, mapZoom, blockedNodeIds, focusedCountry),

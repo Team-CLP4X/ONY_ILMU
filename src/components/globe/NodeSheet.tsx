@@ -66,6 +66,9 @@ export default function NodeSheet({
 
   const localizedMood = getLocalizedMoodLabel(resolveNodeMoodKey(node), language);
 
+  const [expanded, setExpanded] = useState(false);
+  const isBm = language.includes("Melayu") || language.includes("bm");
+  const isZh = language.includes("中文") || language.includes("zh");
   const copy = {
     closeAria:
       language === "Bahasa Melayu"
@@ -291,42 +294,54 @@ export default function NodeSheet({
           </div>
         )}
 
-        {/* Row 2: One line for mood check-in */}
-        <div className="globe-sheet-mood-line">
-          <span>{copy.moodPrefix}</span>
-          <strong>{localizedMood}</strong>
-        </div>
-
-        {/* Row 3: Primary action */}
-        <div className="globe-sheet-compact-actions">
-          {isMe ? (
-            <>
-              <button
-                type="button"
-                className="btn btn-secondary globe-sheet-compact-btn"
-                onClick={onOpenMyMessages}
-              >
-                {copy.viewSupport}
-              </button>
-              <button
-                type="button"
-                className="globe-sheet-text-link"
-                onClick={onOpenVisibilitySetting}
-              >
-                {copy.openSetting}
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              className="btn btn-primary globe-sheet-compact-btn"
-              disabled={!node.acceptsMessages}
-              onClick={() => onConnect(node)}
-            >
-              {node.acceptsMessages ? copy.sayHi : copy.messagesOffBtn}
-            </button>
-          )}
-        </div>
+        {/* Row 2+3: collapsed by default — expand on tap to keep the map visible */}
+        {expanded ? (
+          <>
+            <div className="globe-sheet-mood-line">
+              <span>{copy.moodPrefix}</span>
+              <strong>{localizedMood}</strong>
+            </div>
+            <div className="globe-sheet-compact-actions">
+              {isMe ? (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-secondary globe-sheet-compact-btn"
+                    onClick={onOpenMyMessages}
+                  >
+                    {copy.viewSupport}
+                  </button>
+                  <button
+                    type="button"
+                    className="globe-sheet-text-link"
+                    onClick={onOpenVisibilitySetting}
+                  >
+                    {copy.openSetting}
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-primary globe-sheet-compact-btn"
+                  disabled={!node.acceptsMessages}
+                  onClick={() => onConnect(node)}
+                >
+                  {node.acceptsMessages ? copy.sayHi : copy.messagesOffBtn}
+                </button>
+              )}
+            </div>
+          </>
+        ) : (
+          <button
+            type="button"
+            className="globe-sheet-expand-btn"
+            onClick={() => setExpanded(true)}
+            aria-expanded={false}
+          >
+            {copy.moodPrefix} <strong>{localizedMood}</strong> ·{" "}
+            {isBm ? "Ketuk untuk maklumat" : isZh ? "点按查看详情" : "tap for details"}
+          </button>
+        )}
       </div>
     </div>
   );
