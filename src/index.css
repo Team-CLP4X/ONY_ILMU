@@ -1743,7 +1743,7 @@ p { line-height: 1.55; font-size: var(--font-body); color: var(--theme-text-prim
 .composer-icon-btn.mic-btn:hover { background: var(--peach-soft); color: var(--coral-dark); }
 .composer-icon-btn.send-btn.ready { background: var(--coral); color: var(--theme-on-primary); box-shadow: var(--theme-shadow-primary); }
 .composer-icon-btn.send-btn.ready:hover { background: var(--coral-dark); }
-.chat-input-bar.voice-mode { align-items: center; padding: 6px 8px 6px 10px; background: color-mix(in srgb, var(--peach-soft) 30%, var(--paper)); border-color: color-mix(in srgb, var(--coral) 35%, var(--line)); }
+.chat-input-bar.voice-mode { position: relative; align-items: center; padding: 6px 8px 6px 10px; background: color-mix(in srgb, var(--peach-soft) 30%, var(--paper)); border-color: color-mix(in srgb, var(--coral) 35%, var(--line)); }
 .keyboard-toggle-btn { color: var(--muted); }
 .keyboard-toggle-btn:hover { color: var(--ink); background: var(--paper); }
 .voice-recording-track { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 6px; cursor: pointer; overflow: hidden; }
@@ -22369,4 +22369,36 @@ input, textarea, select {
   outline: 2px solid var(--theme-primary);
   outline-offset: 2px;
   border-radius: 8px;
+}
+
+/* Voice note upload/cooldown states (node chat) */
+.voice-upload-spinner {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.voice-cooldown-hint {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: calc(100% + 4px);
+  font-size: calc(11px * var(--font-scale, 1));
+  color: var(--theme-text-secondary);
+  background: var(--theme-surface-elevated);
+  border: 1px solid var(--theme-border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  text-align: center;
+  pointer-events: none;
+}
+.composer-icon-btn.send-btn.error {
+  background: var(--theme-danger);
+  color: var(--theme-on-primary);
+}
+.composer-icon-btn.send-btn.error:hover {
+  background: var(--theme-danger);
+  opacity: 0.9;
 }

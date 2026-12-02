@@ -12208,6 +12208,21 @@ function CommunityMember({
   const [composerMode, setComposerMode] = useState<"text" | "voice">("text");
   const [voice, setVoice] = useState<"idle" | "recording" | "ready">("idle");
   const [recordedVoice, setRecordedVoice] = useState<{ blob: Blob; dataUrl: string; duration: number } | null>(null);
+  const [voiceUploadState, setVoiceUploadState] = useState<"idle" | "uploading" | "error">("idle");
+  const [lastNoteSentAt, setLastNoteSentAt] = useState<number>(0);
+  const [noteCooldownRemaining, setNoteCooldownRemaining] = useState(0);
+  const NOTE_COOLDOWN_MS = 60_000;
+  useEffect(() => {
+    if (lastNoteSentAt === 0) return;
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((lastNoteSentAt + NOTE_COOLDOWN_MS - Date.now()) / 1000));
+      setNoteCooldownRemaining(left);
+      if (left === 0) window.clearInterval(timer);
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [lastNoteSentAt]);
   const [voiceSeconds, setVoiceSeconds] = useState(0);
   const [voiceVolume, setVoiceVolume] = useState(0.15);
   const [isPlayingPreview, setIsPlayingPreview] = useState(false);
@@ -12350,9 +12365,17 @@ function CommunityMember({
   const handleStopVoice = async () => {
     if (!recorderRef.current || voice !== "recording") return;
     try {
-      setVoice("ready");
       const res = await recorderRef.current.stop();
+      // Ready only when stop() actually produced a usable clip — prevents the
+      // 'Audio ready but Send greyed' state where voice=ready but recordedVoice
+      // was still null (stop() pending/failed, iOS Safari slow stop).
+      if (!res || !res.blob || res.blob.size === 0) {
+        setVoice("idle");
+        notify("Recording didn't save. Please try again.");
+        return;
+      }
       setRecordedVoice({ blob: res.blob, dataUrl: res.dataUrl, duration: res.duration });
+      setVoice("ready");
       notify("Audio recorded · preview or tap Send Audio");
     } catch {
       setVoice("idle");
@@ -12465,6 +12488,7 @@ function CommunityMember({
         toUserMood: user.moodLabel,
       };
       setMessages((prev) => [...prev, newMsg]);
+      setLastNoteSentAt(Date.now());
       scrollToThreadBottom("smooth");
       notify(
         language === "Bahasa Melayu"
@@ -12485,7 +12509,7 @@ function CommunityMember({
     }
   };
 
-  const confirmVoice = async () => {
+  const confirmVoice = async (isRetry = false) => {
     if (!user.acceptsMessages) {
       notify("This person isn't accepting messages right now");
       return;
@@ -12499,7 +12523,22 @@ function CommunityMember({
       return;
     }
     if (!recordedVoice || sending) return;
+
+    // Per-sender note cooldown (60s between ANY notes to this recipient).
+    // Never silently disables: the UI shows the remaining seconds.
+    if (!isRetry && noteCooldownRemaining > 0) {
+      notify(
+        language === "Bahasa Melayu"
+          ? `Anda boleh hantar nota lain dalam ${noteCooldownRemaining}s`
+          : language === "中文"
+            ? `您可以在 ${noteCooldownRemaining} 秒后发送下一条留言`
+            : `You can send another note in ${noteCooldownRemaining}s`,
+      );
+      return;
+    }
+
     setSending(true);
+    setVoiceUploadState("uploading");
     if (previewAudioRef.current) {
       previewAudioRef.current.pause();
       previewAudioRef.current = null;
@@ -12540,6 +12579,8 @@ function CommunityMember({
       setMessages((prev) => [...prev, newMsg]);
       setVoice("idle");
       setRecordedVoice(null);
+      setVoiceUploadState("idle");
+      setLastNoteSentAt(Date.now());
       scrollToThreadBottom("smooth");
       notify(
         language === "Bahasa Melayu"
@@ -12549,8 +12590,17 @@ function CommunityMember({
             : "Audio encouragement sent 🎙️",
       );
     } catch (err) {
+      setVoiceUploadState("error");
       if (err instanceof Error && err.message.startsWith("RECIPIENT_MESSAGES_DISABLED:")) {
         notify("This person isn't accepting messages right now");
+      } else if (
+        err instanceof Error &&
+        (err.message.includes("storage") ||
+          err.message.includes("Storage") ||
+          err.message.includes("unauthorized") ||
+          err.message.includes("Unauthorized"))
+      ) {
+        notify("Upload was blocked. Please try again or send a text note.");
       } else {
         notify("Could not send audio message. Please check your connection and try again.");
       }
@@ -13068,17 +13118,47 @@ function CommunityMember({
                       <Icon name="close" />
                     </button>
                   )}
-                  {voice === "ready" && (
+                  {voice === "ready" && voiceUploadState !== "uploading" && (
                     <button
                       type="button"
-                      className="composer-icon-btn send-btn ready"
-                      onClick={() => void confirmVoice()}
-                      disabled={sending}
-                      title={language === "Bahasa Melayu" ? "Hantar Audio" : language === "中文" ? "发送音频" : "Send Audio"}
-                      aria-label={language === "Bahasa Melayu" ? "Hantar Audio" : language === "中文" ? "发送音频" : "Send Audio"}
+                      className={`composer-icon-btn send-btn ${voiceUploadState === "error" ? "error" : "ready"}`}
+                      onClick={() => void confirmVoice(voiceUploadState === "error")}
+                      disabled={sending || noteCooldownRemaining > 0}
+                      title={
+                        noteCooldownRemaining > 0
+                          ? language === "Bahasa Melayu"
+                            ? `Tunggu ${noteCooldownRemaining}s`
+                            : language === "中文"
+                              ? `等待 ${noteCooldownRemaining} 秒`
+                              : `Wait ${noteCooldownRemaining}s`
+                          : language === "Bahasa Melayu" ? "Hantar Audio" : language === "中文" ? "发送音频" : "Send Audio"
+                      }
+                      aria-label={
+                        noteCooldownRemaining > 0
+                          ? language === "Bahasa Melayu"
+                            ? `Tunggu ${noteCooldownRemaining}s sebelum hantar`
+                            : language === "中文"
+                              ? `等待 ${noteCooldownRemaining} 秒后发送`
+                              : `Wait ${noteCooldownRemaining}s before sending`
+                          : language === "Bahasa Melayu" ? "Hantar Audio" : language === "中文" ? "发送音频" : "Send Audio"
+                      }
                     >
-                      <Icon name="send" />
+                      <Icon name={voiceUploadState === "error" ? "close" : "send"} />
                     </button>
+                  )}
+                  {voice === "ready" && voiceUploadState === "uploading" && (
+                    <span className="voice-upload-spinner" role="status" aria-label={language === "Bahasa Melayu" ? "Memuat naik audio…" : language === "中文" ? "正在上传音频…" : "Uploading audio…"}>
+                      <span className="spinner mini" />
+                    </span>
+                  )}
+                  {voice === "ready" && noteCooldownRemaining > 0 && (
+                    <span className="voice-cooldown-hint" aria-live="polite">
+                      {language === "Bahasa Melayu"
+                        ? `Anda boleh hantar nota lain dalam ${noteCooldownRemaining}s`
+                        : language === "中文"
+                          ? `您可以在 ${noteCooldownRemaining} 秒后发送下一条留言`
+                          : `You can send another note in ${noteCooldownRemaining}s`}
+                    </span>
                   )}
                   {voice === "recording" && (
                     <button
@@ -13131,7 +13211,7 @@ function CommunityMember({
                   <button
                     type="submit"
                     className={`composer-icon-btn send-btn ${text.trim() ? "ready" : ""}`}
-                    disabled={sending || !text.trim()}
+                    disabled={sending || !text.trim() || noteCooldownRemaining > 0}
                     title={language === "Bahasa Melayu" ? "Hantar mesej sokongan" : language === "中文" ? "发送支持留言" : "Send support message"}
                     aria-label={language === "Bahasa Melayu" ? "Hantar mesej sokongan" : language === "中文" ? "发送支持留言" : "Send support message"}
                   >
