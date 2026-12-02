@@ -492,19 +492,49 @@ export function createApiApp() {
       try {
         // ILMU first (fast 8s cap), Gemini chain second — both inside the same
         // overall /api/chat budget. generateReplyToResult normalizes the shape.
-        const generate = async (): Promise<{ reply: string; model: string }> => {
+        const generate = async (): Promise<{
+          reply: string;
+          model: string;
+          provider: "ilmu" | "gemini";
+          fallback: boolean;
+          durationMs: number;
+        }> => {
+          const started = Date.now();
           if (ilmuEnabled && ilmuProvider.isConfigured()) {
             try {
-              return await ilmuProvider.generateReply({
+              const r = await ilmuProvider.generateReply({
                 message: rawMessage,
                 history: sanitizedHistory,
                 systemInstruction,
               });
+              return {
+                reply: r.reply,
+                model: r.model,
+                provider: "ilmu",
+                fallback: false,
+                durationMs: Date.now() - started,
+              };
             } catch (ilmuErr) {
+              // Log the failure reason without secrets: HTTP status or error code only.
+              const reason = ilmuErr instanceof Error ? ilmuErr.message : String(ilmuErr);
               console.warn(
-                "[ONY /api/chat] ILMU unavailable, falling back to Gemini:",
-                ilmuErr instanceof Error ? ilmuErr.message : String(ilmuErr),
+                `[ONY /api/chat] ILMU failed (${reason}) — falling back to Gemini`,
               );
+              const r = await geminiProvider.generateReply({
+                message: rawMessage,
+                history: sanitizedHistory,
+                systemInstruction,
+                language,
+                persona,
+                memories: approvedMemories,
+              });
+              return {
+                reply: r.reply,
+                model: r.model,
+                provider: "gemini",
+                fallback: true,
+                durationMs: Date.now() - started,
+              };
             }
           }
           const result = await geminiProvider.generateReply({
@@ -515,10 +545,19 @@ export function createApiApp() {
             persona,
             memories: approvedMemories,
           });
-          return { reply: result.reply, model: result.model };
+          return {
+            reply: result.reply,
+            model: result.model,
+            provider: "gemini",
+            fallback: false,
+            durationMs: Date.now() - started,
+          };
         };
 
         const result = await generate();
+        console.info(
+          `[ONY /api/chat] provider=${result.provider} model=${result.model} fallback=${result.fallback} duration=${result.durationMs}ms`,
+        );
 
         const { cleanReply, aiSuggestions } = parseAiSuggestionsFromReply(result.reply);
         let finalReply = cleanReply || result.reply;
@@ -560,6 +599,7 @@ export function createApiApp() {
           safetyAction,
           citedResourceIds,
           model: result.model,
+          meta: { provider: result.provider },
           recommendedVoucher: recommendedVouchers[0] || null,
           recommendedVouchers,
           copingActivity: copingActivity || null,

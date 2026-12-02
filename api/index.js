@@ -927,10 +927,74 @@ function readRestBool(fields, key, fallback) {
   const val = fields?.[key]?.booleanValue;
   return typeof val === "boolean" ? val : fallback;
 }
+var adminReadWarned = false;
+var restReadWarned = false;
+async function getAdminApp() {
+  const credJson = process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON?.trim();
+  const projectId = appConfig2.projectId || process.env.FIREBASE_PROJECT_ID;
+  if (!credJson || !projectId) return null;
+  try {
+    const { initializeApp, getApps, cert } = await import("firebase-admin/app");
+    const existing = getApps().find((a) => a.name === "ony-voucher-matcher");
+    if (existing) return existing;
+    return initializeApp(
+      { credential: cert(JSON.parse(credJson)), projectId },
+      "ony-voucher-matcher"
+    );
+  } catch (err) {
+    if (!adminReadWarned) {
+      adminReadWarned = true;
+      console.warn(
+        "[ONY VoucherMatcher] GOOGLE_APPLICATION_CREDENTIALS_JSON is set but invalid \u2014 admin Firestore read disabled for this cold start."
+      );
+    }
+    return null;
+  }
+}
+async function getActiveDatabaseVouchersAdmin() {
+  const app = await getAdminApp();
+  if (!app) return null;
+  try {
+    const { getFirestore } = await import("firebase-admin/firestore");
+    const db = getFirestore(app);
+    const snap = await db.collection("merchants").limit(50).get();
+    const merchants = [];
+    snap.forEach((doc) => {
+      const d = doc.data();
+      const str = (k, fallback) => typeof d[k] === "string" && d[k].trim() ? d[k] : fallback;
+      merchants.push({
+        id: doc.id,
+        name: str("name", doc.id),
+        category: str("category", "Wellness"),
+        offer: str("offer", "Partner Offer"),
+        value: str("value", "Special Value"),
+        description: str("description", ""),
+        image: str("image", ""),
+        validity: str("validity", "Active"),
+        active: d.active !== false,
+        expired: d.expired === true,
+        tags: Array.isArray(d.tags) ? d.tags : []
+      });
+    });
+    return merchants;
+  } catch (err) {
+    if (!adminReadWarned) {
+      adminReadWarned = true;
+      console.warn(
+        `[ONY VoucherMatcher] Admin Firestore read failed (${err instanceof Error ? err.message.slice(0, 80) : "unknown"}) \u2014 falling back to REST/disabled for this cold start.`
+      );
+    }
+    return null;
+  }
+}
 async function getActiveDatabaseVouchers(idToken) {
   const now = Date.now();
   if (cachedMerchants && now - lastCacheTimestamp < CACHE_TTL_MS) {
     return cachedMerchants;
+  }
+  const adminResult = await getActiveDatabaseVouchersAdmin();
+  if (adminResult) {
+    return adminResult;
   }
   const projectId = appConfig2.projectId || process.env.FIREBASE_PROJECT_ID;
   if (!projectId || !idToken) {
@@ -946,7 +1010,10 @@ async function getActiveDatabaseVouchers(idToken) {
       }
     });
     if (!res.ok) {
-      console.warn(`[ONY VoucherMatcher] Firestore REST read returned HTTP ${res.status}`);
+      if (!restReadWarned) {
+        restReadWarned = true;
+        console.warn(`[ONY VoucherMatcher] Firestore REST read returned HTTP ${res.status} (log once per cold start)`);
+      }
       return [];
     }
     const payload = await res.json();
@@ -973,7 +1040,10 @@ async function getActiveDatabaseVouchers(idToken) {
     lastCacheTimestamp = now;
     return liveList;
   } catch (err) {
-    console.warn("[ONY VoucherMatcher] Live Firestore read failed:", err);
+    if (!restReadWarned) {
+      restReadWarned = true;
+      console.warn("[ONY VoucherMatcher] Live Firestore read failed (log once per cold start):", err);
+    }
     return [];
   }
 }
@@ -2272,10 +2342,9 @@ var IlmuChatProvider = class {
           code = body2.error?.code || code;
         } catch {
         }
-        console.warn(
-          `[ONY /api/chat] ILMU request failed: status=${response.status} code=${code} billing=${billingCode || "-"} \u2014 falling back to Gemini`
+        throw new Error(
+          `ILMU_API_ERROR_${response.status}${code && code !== "ILMU_ERROR" ? ` code=${code}` : ""}${billingCode ? ` billing=${billingCode}` : ""}`
         );
-        throw new Error(`ILMU_API_ERROR_${response.status}`);
       }
       const body = await response.json();
       const reply = body.choices?.[0]?.message?.content?.trim();
@@ -2634,18 +2703,41 @@ function createApiApp() {
       const recentSuggestionIds = Array.isArray(body.recentSuggestionIds) ? body.recentSuggestionIds.filter((id) => typeof id === "string").slice(0, 10) : [];
       try {
         const generate = async () => {
+          const started = Date.now();
           if (ilmuEnabled && ilmuProvider.isConfigured()) {
             try {
-              return await ilmuProvider.generateReply({
+              const r = await ilmuProvider.generateReply({
                 message: rawMessage,
                 history: sanitizedHistory,
                 systemInstruction
               });
+              return {
+                reply: r.reply,
+                model: r.model,
+                provider: "ilmu",
+                fallback: false,
+                durationMs: Date.now() - started
+              };
             } catch (ilmuErr) {
+              const reason = ilmuErr instanceof Error ? ilmuErr.message : String(ilmuErr);
               console.warn(
-                "[ONY /api/chat] ILMU unavailable, falling back to Gemini:",
-                ilmuErr instanceof Error ? ilmuErr.message : String(ilmuErr)
+                `[ONY /api/chat] ILMU failed (${reason}) \u2014 falling back to Gemini`
               );
+              const r = await geminiProvider.generateReply({
+                message: rawMessage,
+                history: sanitizedHistory,
+                systemInstruction,
+                language,
+                persona,
+                memories: approvedMemories
+              });
+              return {
+                reply: r.reply,
+                model: r.model,
+                provider: "gemini",
+                fallback: true,
+                durationMs: Date.now() - started
+              };
             }
           }
           const result2 = await geminiProvider.generateReply({
@@ -2656,9 +2748,18 @@ function createApiApp() {
             persona,
             memories: approvedMemories
           });
-          return { reply: result2.reply, model: result2.model };
+          return {
+            reply: result2.reply,
+            model: result2.model,
+            provider: "gemini",
+            fallback: false,
+            durationMs: Date.now() - started
+          };
         };
         const result = await generate();
+        console.info(
+          `[ONY /api/chat] provider=${result.provider} model=${result.model} fallback=${result.fallback} duration=${result.durationMs}ms`
+        );
         const { cleanReply, aiSuggestions } = parseAiSuggestionsFromReply(result.reply);
         let finalReply = cleanReply || result.reply;
         if (finalRisk.riskLevel === "low") {
@@ -2688,6 +2789,7 @@ function createApiApp() {
           safetyAction,
           citedResourceIds,
           model: result.model,
+          meta: { provider: result.provider },
           recommendedVoucher: recommendedVouchers[0] || null,
           recommendedVouchers,
           copingActivity: copingActivity || null,

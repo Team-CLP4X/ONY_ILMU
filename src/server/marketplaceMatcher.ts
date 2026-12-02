@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { MarketplaceRecommendation, SafetyAction } from "../services/contracts.ts";
+import type { App } from "firebase-admin/app";
 import { formatVoucherValidity, isVoucherActiveAndValid, type FirestoreMerchant } from "../data/merchants.ts";
 export { isVoucherActiveAndValid };
 
@@ -60,14 +61,92 @@ function readRestBool(fields: Record<string, FirestoreRestValue> | undefined, ke
   return typeof val === "boolean" ? val : fallback;
 }
 
+// Log-once guards: a broken Firestore path must not warn on every chat request.
+let adminReadWarned = false;
+let restReadWarned = false;
+
+async function getAdminApp(): Promise<App | null> {
+  const credJson = process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON?.trim();
+  const projectId = appConfig.projectId || process.env.FIREBASE_PROJECT_ID;
+  if (!credJson || !projectId) return null;
+  try {
+    const { initializeApp, getApps, cert } = await import("firebase-admin/app");
+    const existing = getApps().find((a) => a.name === "ony-voucher-matcher");
+    if (existing) return existing;
+    return initializeApp(
+      { credential: cert(JSON.parse(credJson)), projectId },
+      "ony-voucher-matcher",
+    );
+  } catch (err) {
+    if (!adminReadWarned) {
+      adminReadWarned = true;
+      console.warn(
+        "[ONY VoucherMatcher] GOOGLE_APPLICATION_CREDENTIALS_JSON is set but invalid — admin Firestore read disabled for this cold start.",
+      );
+    }
+    return null;
+  }
+}
+
 /**
- * Fetches active partner offers from Firestore REST `/merchants` using the caller's Firebase ID token.
- * Returns [] if unavailable or empty (never falls back to mocked merchant data).
+ * Reads active partner offers via firebase-admin Firestore (server credentials).
+ * Requires GOOGLE_APPLICATION_CREDENTIALS_JSON (full service-account JSON) and
+ * FIREBASE_PROJECT_ID (or projectId in firebase-applet-config.json) in the
+ * server environment. Returns null when unavailable so the caller can fall back.
+ */
+async function getActiveDatabaseVouchersAdmin(): Promise<FirestoreMerchant[] | null> {
+  const app = await getAdminApp();
+  if (!app) return null;
+  try {
+    const { getFirestore } = await import("firebase-admin/firestore");
+    const db = getFirestore(app);
+    const snap = await db.collection("merchants").limit(50).get();
+    const merchants: FirestoreMerchant[] = [];
+    snap.forEach((doc) => {
+      const d = doc.data() as Record<string, unknown>;
+      const str = (k: string, fallback: string): string =>
+        typeof d[k] === "string" && (d[k] as string).trim() ? (d[k] as string) : fallback;
+      merchants.push({
+        id: doc.id,
+        name: str("name", doc.id),
+        category: str("category", "Wellness"),
+        offer: str("offer", "Partner Offer"),
+        value: str("value", "Special Value"),
+        description: str("description", ""),
+        image: str("image", ""),
+        validity: str("validity", "Active"),
+        active: d.active !== false,
+        expired: d.expired === true,
+        tags: Array.isArray(d.tags) ? (d.tags as string[]) : [],
+      });
+    });
+    return merchants;
+  } catch (err) {
+    if (!adminReadWarned) {
+      adminReadWarned = true;
+      console.warn(
+        `[ONY VoucherMatcher] Admin Firestore read failed (${err instanceof Error ? err.message.slice(0, 80) : "unknown"}) — falling back to REST/disabled for this cold start.`,
+      );
+    }
+    return null;
+  }
+}
+
+/**
+ * Fetches active partner offers: firebase-admin with server credentials first
+ * (requires GOOGLE_APPLICATION_CREDENTIALS_JSON), Firestore REST with the
+ * caller's ID token as fallback. Returns [] if unavailable or empty (never
+ * falls back to mocked merchant data).
  */
 export async function getActiveDatabaseVouchers(idToken?: string): Promise<FirestoreMerchant[]> {
   const now = Date.now();
   if (cachedMerchants && now - lastCacheTimestamp < CACHE_TTL_MS) {
     return cachedMerchants;
+  }
+
+  const adminResult = await getActiveDatabaseVouchersAdmin();
+  if (adminResult) {
+    return adminResult;
   }
 
   const projectId = appConfig.projectId || process.env.FIREBASE_PROJECT_ID;
@@ -87,7 +166,10 @@ export async function getActiveDatabaseVouchers(idToken?: string): Promise<Fires
     });
 
     if (!res.ok) {
-      console.warn(`[ONY VoucherMatcher] Firestore REST read returned HTTP ${res.status}`);
+      if (!restReadWarned) {
+        restReadWarned = true;
+        console.warn(`[ONY VoucherMatcher] Firestore REST read returned HTTP ${res.status} (log once per cold start)`);
+      }
       return [];
     }
 
@@ -125,7 +207,10 @@ export async function getActiveDatabaseVouchers(idToken?: string): Promise<Fires
     lastCacheTimestamp = now;
     return liveList;
   } catch (err) {
-    console.warn("[ONY VoucherMatcher] Live Firestore read failed:", err);
+    if (!restReadWarned) {
+      restReadWarned = true;
+      console.warn("[ONY VoucherMatcher] Live Firestore read failed (log once per cold start):", err);
+    }
     return [];
   }
 }

@@ -101,10 +101,9 @@ export class IlmuChatProvider implements ServerChatProvider {
         // Any ILMU failure (429 incl. billing, 5xx, 401/402/403/404) falls
         // through to the Gemini fallback chain. Retry-After is deliberately
         // not honored: the /api/chat budget is too small to wait.
-        console.warn(
-          `[ONY /api/chat] ILMU request failed: status=${response.status} code=${code} billing=${billingCode || "-"} — falling back to Gemini`,
+        throw new Error(
+          `ILMU_API_ERROR_${response.status}${code && code !== "ILMU_ERROR" ? ` code=${code}` : ""}${billingCode ? ` billing=${billingCode}` : ""}`,
         );
-        throw new Error(`ILMU_API_ERROR_${response.status}`);
       }
 
       const body = (await response.json()) as IlmuChatResponse;

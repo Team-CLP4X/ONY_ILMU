@@ -74,6 +74,8 @@ export interface AIConversationResponse {
   safetyAction: SafetyAction;
   citedResourceIds: string[];
   model?: string;
+  /** Non-sensitive provider metadata the client may ignore. */
+  meta?: { provider: "ilmu" | "gemini" };
   recommendedVoucher?: MarketplaceRecommendation | null;
   recommendedVouchers?: MarketplaceRecommendation[];
   copingActivity?: string | null;
