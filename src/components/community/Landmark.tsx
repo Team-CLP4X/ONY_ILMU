@@ -47,6 +47,9 @@ export function LandmarkArt({
       {/* 1. CAMPFIRE (Warm Chats / General) */}
       {kind === "campfire" && (
         <g>
+          {/* A warm cup of tea, steam curling */}
+          <path className="anim-prop-sway delay-2" d="M78 30c2-3-2-5 0-8" stroke="color-mix(in srgb, var(--theme-text-primary) 30%, transparent)" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+          <rect x="74" y="32" width="9" height="7" rx="2.5" fill={surface} stroke={strokeSoft} strokeWidth="1.5" />
           {/* Warm fire halo */}
           <circle
             cx="48"
@@ -149,6 +152,13 @@ export function LandmarkArt({
       {/* 4. GARDEN BENCH (Shared Stories / Relationships) */}
       {kind === "garden-bench" && (
         <g>
+          {/* Swaying plant sprigs beside the bench */}
+          <path className="anim-prop-sway" d="M18 66c2-6 1-10-1-14" stroke="color-mix(in srgb, var(--theme-primary) 55%, transparent)" strokeWidth="2" strokeLinecap="round" />
+          <path className="anim-prop-sway delay-1" d="M80 66c-2-6-1-10 1-14" stroke="color-mix(in srgb, var(--theme-primary) 50%, transparent)" strokeWidth="2" strokeLinecap="round" />
+        </g>
+      )}
+      {kind === "garden-bench" && (
+        <g>
           {/* Warm mini lamp behind bench */}
           <path d="M71 27v40" stroke={strokeSoft} strokeWidth="2.2" strokeLinecap="round" />
           <circle cx="71" cy="25" r="9" fill="color-mix(in srgb, var(--theme-accent) 34%, transparent)" className="anim-lantern-glow" />
@@ -194,6 +204,8 @@ export function LandmarkArt({
         <g>
           {/* Ambient twilight glow */}
           <circle cx="48" cy="34" r="26" fill="color-mix(in srgb, var(--theme-primary) 18%, transparent)" className="anim-lantern-glow" />
+          {/* Soft light in the observatory window */}
+          <rect x="42" y="42" width="12" height="10" rx="2.5" className="anim-obs-window" fill="color-mix(in srgb, var(--theme-accent) 70%, var(--theme-primary))" />
           {/* Rounded cozy tower body */}
           <path
             d="M35 69V36h26v33H35Z"

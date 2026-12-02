@@ -187,6 +187,7 @@ import {
 } from "./components/CalmingMusicPlayer";
 import { SupportiveMessageBubble } from "./components/SupportiveMessageBubble";
 import { CommunityWorldScene } from "./components/community/CommunityWorldScene";
+import { LandmarkArt } from "./components/community/Landmark";
 import { CategoryHeader } from "./components/community/CategoryHeader";
 import { PostDetailScreen } from "./components/community/PostDetailScreen";
 import { ReportReasonSheet } from "./components/community/PostMenu";
@@ -209,6 +210,9 @@ import {
   type SubtopicFilterId,
   type SupportiveReactionType,
   containsCrisisLanguage,
+  getLandmarkTitle,
+  getLandmarkSubtitle,
+  prefersReducedMotion
 } from "./utils/communityPostHelpers";
 import {
   clearNodeInboxCaches,
@@ -7930,6 +7934,38 @@ function Community({
               onRefresh={() => void handleRefreshPosts()}
               language={language}
             />
+
+            {/* Room intro panel: themed header for the room the user entered */}
+            {selectedCategory && selectedCategory !== "All" && (() => {
+              const roomInfo = worldCategories.find(
+                (c) => c.category.toLowerCase() === String(selectedCategory).toLowerCase(),
+              );
+              const roomTitle = getLandmarkTitle(String(selectedCategory), language);
+              const roomSub = getLandmarkSubtitle(String(selectedCategory), language);
+              return (
+                <div className="room-intro-panel">
+                  <span className="room-intro-art" aria-hidden="true">
+                    <LandmarkArt
+                      kind={roomInfo?.landmarkKind || "lantern"}
+                      categoryName={String(selectedCategory)}
+                      size="mini"
+                      animated={!prefersReducedMotion()}
+                    />
+                  </span>
+                  <div className="room-intro-copy">
+                    <h3 className="room-intro-name">{roomTitle}</h3>
+                    <p className="room-intro-sub">{roomSub}</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="room-intro-post-btn"
+                    onClick={() => openCreatePostFlow(String(selectedCategory))}
+                  >
+                    + {t.community_create_post}
+                  </button>
+                </div>
+              );
+            })()}
 
             <PostFeed
               posts={shown}
