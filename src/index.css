@@ -14593,6 +14593,9 @@ input, textarea, select {
   gap: 8px;
   box-shadow: var(--theme-shadow-sm);
   transition: padding 0.2s ease, gap 0.2s ease, border-color 0.2s ease;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
 }
 .node-header-compact.is-collapsed {
   padding: 6px 10px;
@@ -14723,12 +14726,18 @@ input, textarea, select {
   gap: 8px;
   padding-top: 2px;
   flex-wrap: wrap;
-  /* nothing may overflow the header card at 360px */
+  /* wrap instead of clip: chips on line 1, Locate pill wraps to line 2 at 360px */
+  min-width: 0;
+}
+.node-header-slim-row > * {
+  min-width: 0;
   max-width: 100%;
-  overflow: hidden;
 }
 .node-header-slim-row .node-header-chips-group {
-  flex: 1 1 180px;
+  flex: 1 1 160px;
+}
+.node-header-locate-pill {
+  margin-left: auto;
 }
 .node-header-chips-group {
   display: flex;
