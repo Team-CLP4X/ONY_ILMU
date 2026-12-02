@@ -8194,7 +8194,7 @@ function Community({
         onSetAcceptMessages={handleSetAcceptMessages}
         autoTranslate={propAutoTranslate}
         onSetAutoTranslate={onSetAutoTranslate}
-        myMoodEmoji={latestMood ? latestMood.emoji : "🌱"}
+        myMoodKey={myMoodKey}
         myMoodLabel={myMoodLabel}
         myMoodGlow={myMoodGlow}
         myRegion={{ state: myNodeResolved.state, country: myNodeResolved.country }}

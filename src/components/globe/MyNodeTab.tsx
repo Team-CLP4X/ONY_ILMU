@@ -38,7 +38,7 @@ export interface MyNodeTabProps {
   onSetAcceptMessages: (v: boolean) => void;
   autoTranslate?: boolean;
   onSetAutoTranslate?: (v: boolean) => void;
-  myMoodEmoji: string;
+  myMoodKey: string;
   myMoodLabel: string;
   myMoodGlow?: string;
   myRegion: { state: string; country: string };
@@ -91,7 +91,7 @@ export default function MyNodeTab({
   onSetAcceptMessages,
   autoTranslate: autoTranslateProp,
   onSetAutoTranslate: onSetAutoTranslateProp,
-  myMoodEmoji,
+  myMoodKey,
   myMoodLabel,
   myMoodGlow = "soft",
   myRegion,
@@ -742,7 +742,7 @@ export default function MyNodeTab({
       {/* 1. Compact Header (always visible, <= 20% viewport height, collapses smoothly on scroll) */}
       <NodeHeader
         discoverable={discoverable}
-        myMoodEmoji={myMoodEmoji}
+        myMoodKey={myMoodKey}
         myMoodLabel={myMoodLabel}
         myMoodGlow={myMoodGlow}
         myRegion={myRegion}

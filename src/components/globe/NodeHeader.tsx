@@ -1,9 +1,10 @@
 import StatusPill from "../common/StatusPill";
+import MoodIcon, { type OnyMood } from "../MoodIcon";
 import { formatMessageCountLabel, getMyNodeStrings } from "../../utils/nodeInboxHelpers";
 
 export interface NodeHeaderProps {
   discoverable: boolean;
-  myMoodEmoji: string;
+  myMoodKey: string;
   myMoodLabel: string;
   myMoodGlow?: "bright" | "soft" | "dim" | "neutral" | string;
   myRegion: { state: string; country: string };
@@ -16,9 +17,18 @@ export interface NodeHeaderProps {
   language?: string;
 }
 
+function normalizeMoodIconKey(key: string): OnyMood {
+  const k = (key || "").toLowerCase();
+  if (k === "great") return "great";
+  if (k === "good") return "good";
+  if (k === "low") return "low";
+  if (k === "difficult") return "difficult";
+  return "okay"; // calm/others map to the neutral orb
+}
+
 export function NodeHeader({
   discoverable,
-  myMoodEmoji,
+  myMoodKey,
   myMoodLabel,
   myMoodGlow = "soft",
   myRegion,
@@ -50,9 +60,7 @@ export function NodeHeader({
           aria-label={strings.updateMoodAria}
           title={onUpdateMood ? strings.updateMoodAria : myMoodLabel}
         >
-          <span className="node-header-mood-emoji" aria-hidden="true">
-            {myMoodEmoji || "🌱"}
-          </span>
+          <MoodIcon mood={normalizeMoodIconKey(myMoodKey)} size={26} language={language} />
         </button>
 
         <div

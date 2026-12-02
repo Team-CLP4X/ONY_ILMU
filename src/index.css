@@ -14723,6 +14723,12 @@ input, textarea, select {
   gap: 8px;
   padding-top: 2px;
   flex-wrap: wrap;
+  /* nothing may overflow the header card at 360px */
+  max-width: 100%;
+  overflow: hidden;
+}
+.node-header-slim-row .node-header-chips-group {
+  flex: 1 1 180px;
 }
 .node-header-chips-group {
   display: flex;
@@ -14800,6 +14806,9 @@ input, textarea, select {
   overflow-x: auto;
   scrollbar-width: none;
   padding: 2px 0;
+  /* fade edge signals more content off-screen */
+  -webkit-mask-image: linear-gradient(to right, var(--theme-text-primary) 0, var(--theme-text-primary) calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(to right, var(--theme-text-primary) 0, var(--theme-text-primary) calc(100% - 22px), transparent 100%);
 }
 .inbox-filter-scroll::-webkit-scrollbar {
   display: none;
@@ -14807,9 +14816,10 @@ input, textarea, select {
 .inbox-filter-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 10px;
+  flex: none;
   border-radius: 9999px;
   background: var(--theme-surface);
   border: 1px solid var(--theme-border);
