@@ -7892,6 +7892,11 @@ function Community({
               setHeroCollapsed(false);
               setSelectedCategory("All");
             }}
+            onCreatePostInRoom={(cat) => openCreatePostFlow(cat)}
+            onOpenPost={(post) => {
+              markPostViewed(post.id);
+              openPost(post);
+            }}
             language={language}
           />
         ) : (

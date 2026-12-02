@@ -1,3 +1,19 @@
+// ============================================================================
+// COMMUNITY GARDEN DIORAMA — interactive floating-island scene.
+//
+// Replaces the flat terrace grid with a layered, pannable diorama:
+//   - scene config from src/content/communityScene.ts (add/move rooms there)
+//   - camera pans vertically; 3 parallax layers (sky / island / foreground)
+//   - each room is a large tappable object with an integrated lantern badge
+//   - tapping glides the camera to the object and opens a themed room sheet
+//   - ambient effects (fireflies, stars, glow) are CSS-only and fully static
+//     under prefers-reduced-motion
+//   - placeholder art is original inline SVG (LandmarkArt); real WebP art can
+//     replace it via imagePath in the scene config with no code changes
+//
+// UI-only: data comes from the same props as before (categories + posts).
+// ============================================================================
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FirestoreCommunityPost } from "../../firebase/firestore";
 import {
@@ -17,8 +33,16 @@ import {
   type MoodChipId,
   type WorldCategoryItem,
 } from "../../utils/communityPostHelpers";
-import { Landmark, LandmarkArt } from "./Landmark";
+import {
+  MASCOT_POSITION,
+  SCENE_HEIGHT_FACTOR,
+  SCENE_ROOMS,
+  isLocalDaytime,
+  type SceneRoomConfig,
+} from "../../content/communityScene";
+import { LandmarkArt } from "./Landmark";
 import { MoodChips } from "./MoodChips";
+import { CompanionAvatar } from "../CompanionAvatar";
 
 export interface CommunityWorldSceneProps {
   categories: WorldCategoryItem[];
@@ -30,6 +54,8 @@ export interface CommunityWorldSceneProps {
   onSelectCategory: (category: string) => void;
   onSelectSearchPost: (post: FirestoreCommunityPost) => void;
   onOpenFeedWithSearch: () => void;
+  onCreatePostInRoom: (category: string) => void;
+  onOpenPost: (post: FirestoreCommunityPost) => void;
   language: AppLanguage;
 }
 
@@ -43,6 +69,8 @@ export function CommunityWorldScene({
   onSelectCategory,
   onSelectSearchPost,
   onOpenFeedWithSearch,
+  onCreatePostInRoom,
+  onOpenPost,
   language,
 }: CommunityWorldSceneProps) {
   const [listMode, setListMode] = useState<boolean>(() => loadDeskListModePref());
@@ -50,12 +78,18 @@ export function CommunityWorldScene({
   const [reducedMotion, setReducedMotion] = useState<boolean>(() =>
     prefersReducedMotion(),
   );
-  const [zoomingCategory, setZoomingCategory] = useState<string | null>(null);
-  const [zoomOrigin, setZoomOrigin] = useState<string>("50% 55%");
+  const [daytime, setDaytime] = useState<boolean>(() => isLocalDaytime());
+  const [openRoom, setOpenRoom] = useState<SceneRoomConfig | null>(null);
+  const [scrollBeforeSheet, setScrollBeforeSheet] = useState(0);
+  const [activeGlide, setActiveGlide] = useState<string | null>(null);
 
-  const stageRef = useRef<HTMLDivElement | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const objectRefs = useRef<Map<string, HTMLButtonElement | null>>(new Map());
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const zoomTimerRef = useRef<number | null>(null);
+  const glideTimerRef = useRef<number | null>(null);
+
+  const isBm = language.includes("Melayu") || language.includes("bm");
+  const isZh = language.includes("中文") || language.includes("zh");
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
@@ -67,6 +101,12 @@ export function CommunityWorldScene({
   }, []);
 
   useEffect(() => {
+    const onVisible = () => setDaytime(isLocalDaytime());
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
+
+  useEffect(() => {
     if (searchOpen) {
       window.setTimeout(() => searchInputRef.current?.focus(), 60);
     }
@@ -74,9 +114,7 @@ export function CommunityWorldScene({
 
   useEffect(() => {
     return () => {
-      if (zoomTimerRef.current !== null) {
-        window.clearTimeout(zoomTimerRef.current);
-      }
+      if (glideTimerRef.current !== null) window.clearTimeout(glideTimerRef.current);
     };
   }, []);
 
@@ -94,6 +132,94 @@ export function CommunityWorldScene({
     });
   }, [allVisiblePosts, trimmedQuery]);
 
+  const categoryInfo = useMemo(() => {
+    const map = new Map<string, WorldCategoryItem>();
+    for (const c of categories) map.set(c.category.toLowerCase(), c);
+    return map;
+  }, [categories]);
+
+  const roomsWithCounts = useMemo(
+    () =>
+      SCENE_ROOMS.map((room) => {
+        const info = categoryInfo.get(room.category.toLowerCase());
+        return {
+          room,
+          postCount: info?.postCount ?? 0,
+          unseenCount: info?.unseenCount ?? 0,
+          isHighlighted:
+            Boolean(highlightedCategory) &&
+            highlightedCategory?.toLowerCase() === room.category.toLowerCase(),
+        };
+      }),
+    [categoryInfo, highlightedCategory],
+  );
+
+  const handleParallax = () => {
+    if (reducedMotion || !scrollRef.current) return;
+    const el = scrollRef.current;
+    const y = el.scrollTop;
+    const sky = el.querySelector<HTMLElement>(".diorama-layer-sky");
+    const foreground = el.querySelector<HTMLElement>(".diorama-layer-foreground");
+    if (sky) sky.style.transform = `translateY(${y * 0.12}px)`;
+    if (foreground) foreground.style.transform = `translateY(${y * -0.55}px)`;
+  };
+
+  const glideCameraToObject = (room: SceneRoomConfig) => {
+    const el = scrollRef.current;
+    if (!el || reducedMotion) return;
+    const targetY =
+      (room.yPercent / 100) * (el.scrollHeight - el.clientHeight) -
+      el.clientHeight * 0.25;
+    el.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
+    setActiveGlide(room.id);
+    if (glideTimerRef.current !== null) window.clearTimeout(glideTimerRef.current);
+    glideTimerRef.current = window.setTimeout(() => setActiveGlide(null), 450);
+  };
+
+  const handleRoomTap = (room: SceneRoomConfig) => {
+    triggerSubtleHaptic(10);
+    glideCameraToObject(room);
+    const delay = reducedMotion ? 0 : 260;
+    window.setTimeout(() => {
+      setScrollBeforeSheet(scrollRef.current?.scrollTop ?? 0);
+      setOpenRoom(room);
+    }, delay);
+  };
+
+  const closeRoomSheet = () => {
+    const restoredRoom = openRoom;
+    setOpenRoom(null);
+    window.setTimeout(() => {
+      if (scrollRef.current) {
+        scrollRef.current.scrollTo({
+          top: scrollBeforeSheet,
+          behavior: reducedMotion ? "auto" : "smooth",
+        });
+      }
+      if (restoredRoom) objectRefs.current.get(restoredRoom.id)?.focus();
+    }, 30);
+  };
+
+  const handleSurpriseMe = () => {
+    triggerSubtleHaptic(10);
+    const populated = roomsWithCounts.filter(
+      (r) => r.postCount > 0 && r.room.category !== "All",
+    );
+    const pool = populated.length > 0 ? populated : roomsWithCounts;
+    if (pool.length === 0) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (reducedMotion) {
+      setScrollBeforeSheet(scrollRef.current?.scrollTop ?? 0);
+      setOpenRoom(pick.room);
+      return;
+    }
+    glideCameraToObject(pick.room);
+    window.setTimeout(() => {
+      setScrollBeforeSheet(scrollRef.current?.scrollTop ?? 0);
+      setOpenRoom(pick.room);
+    }, 300);
+  };
+
   const handleToggleListMode = () => {
     const next = !listMode;
     setListMode(next);
@@ -101,127 +227,54 @@ export function CommunityWorldScene({
     triggerSubtleHaptic(8);
   };
 
-  const handleLandmarkTap = (
-    category: string,
-    buttonEl: HTMLButtonElement | null,
-  ) => {
-    triggerSubtleHaptic(10);
-    if (reducedMotion || !stageRef.current || !buttonEl) {
-      onSelectCategory(category);
-      return;
-    }
+  // --- Copy (existing i18n approach: inline per-language ternaries) ----------
 
-    const stageRect = stageRef.current.getBoundingClientRect();
-    const btnRect = buttonEl.getBoundingClientRect();
-    const ox = Math.max(
-      12,
-      Math.min(
-        88,
-        ((btnRect.left + btnRect.width / 2 - stageRect.left) /
-          Math.max(1, stageRect.width)) *
-          100,
-      ),
-    );
-    const oy = Math.max(
-      14,
-      Math.min(
-        86,
-        ((btnRect.top + btnRect.height / 2 - stageRect.top) /
-          Math.max(1, stageRect.height)) *
-          100,
-      ),
-    );
-
-    setZoomOrigin(`${ox.toFixed(1)}% ${oy.toFixed(1)}%`);
-    setZoomingCategory(category);
-
-    if (zoomTimerRef.current !== null) {
-      window.clearTimeout(zoomTimerRef.current);
-    }
-    zoomTimerRef.current = window.setTimeout(() => {
-      setZoomingCategory(null);
-      onSelectCategory(category);
-    }, 200);
-  };
-
-  const handleSurpriseMe = () => {
-    triggerSubtleHaptic(10);
-    const populated = categories.filter(
-      (c) => c.postCount > 0 && c.category !== "All",
-    );
-    const pool = populated.length > 0 ? populated : categories;
-    if (pool.length === 0) return;
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    onSelectCategory(pick.category);
-  };
-
-  const gardenTitle =
-    language === "Bahasa Melayu"
-      ? "Taman Komuniti"
-      : language === "中文"
-        ? "心灵花园"
-        : "Community Garden";
-
-  const searchPlaceholder =
-    language === "Bahasa Melayu"
-      ? "Cari cerita komuniti…"
-      : language === "中文"
-        ? "搜索社区分享…"
-        : "Search community stories…";
-
-  const bottomPrompt =
-    language === "Bahasa Melayu"
-      ? "Setiap sudut menyimpan satu perbualan."
-      : language === "中文"
-        ? "每一个角落都藏着温暖对话。"
-        : "Every corner holds a conversation.";
-
-  const surpriseLabel =
-    language === "Bahasa Melayu"
-      ? "Kejutkan saya"
-      : language === "中文"
-        ? "随机漫步"
-        : "Surprise me";
-
+  const gardenTitle = isBm ? "Taman Komuniti" : isZh ? "心灵花园" : "Community Garden";
+  const searchPlaceholder = isBm
+    ? "Cari cerita komuniti…"
+    : isZh
+      ? "搜索社区分享…"
+      : "Search community stories…";
+  const bottomPrompt = isBm
+    ? "Setiap sudut menyimpan satu perbualan."
+    : isZh
+      ? "每一个角落都藏着温暖对话。"
+      : "Every corner holds a conversation.";
+  const surpriseLabel = isBm ? "Kejutkan saya" : isZh ? "随机漫步" : "Surprise me";
   const listSwitchLabel = listMode
-    ? language === "Bahasa Melayu"
-      ? "Taman"
-      : language === "中文"
-        ? "花园"
-        : "Garden"
-    : language === "Bahasa Melayu"
-      ? "Senarai tempat"
-      : language === "中文"
-        ? "地点列表"
-        : "List of places";
+    ? isBm ? "Taman" : isZh ? "花园" : "Garden"
+    : isBm ? "Senarai tempat" : isZh ? "地点列表" : "List of places";
+  const postsWord = (n: number) =>
+    isBm ? "siaran" : isZh ? "篇帖子" : n === 1 ? "post" : "posts";
+  const beFirstLabel = isBm
+    ? "Belum ada siaran. Jadilah yang pertama kongsi di sini."
+    : isZh
+      ? "还没有帖子，来做第一个分享的人吧。"
+      : "No posts yet. Be the first to share here.";
+  const newLabel = isBm ? "baru" : isZh ? "新" : "new";
+  const backLabel = isBm ? "Kembali ke taman" : isZh ? "返回花园" : "Back to the garden";
 
-  // Split categories across calm upper terrace (<=3), mid meadow (<=3), and foreground/custom rows
-  const topRow = categories.slice(0, 3);
-  const midRow = categories.slice(3, 6);
-  const bottomRow = categories.slice(6);
+  const roomPosts = useMemo(() => {
+    if (!openRoom) return [];
+    return allVisiblePosts
+      .filter((p) => p.category.toLowerCase() === openRoom.category.toLowerCase())
+      .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  }, [allVisiblePosts, openRoom]);
+
+  // --- Render ---------------------------------------------------------------
 
   return (
     <div className="world-home-shell">
-      {/* Clean Header: Title + Search Icon ONLY (no cluttered segmented pills) */}
       <div className="world-top-header">
         <div className="world-title-group">
           <h2 className="world-scene-title">{gardenTitle}</h2>
         </div>
-
         <button
           type="button"
           className={`world-icon-btn ${searchOpen || trimmedQuery ? "active" : ""}`}
           onClick={onToggleSearch}
           aria-expanded={searchOpen}
-          aria-label={
-            searchOpen
-              ? language === "Bahasa Melayu"
-                ? "Tutup carian"
-                : language === "中文"
-                  ? "关闭搜索"
-                  : "Close search"
-              : searchPlaceholder
-          }
+          aria-label={searchOpen ? (isBm ? "Tutup carian" : isZh ? "关闭搜索" : "Close search") : searchPlaceholder}
         >
           {searchOpen ? (
             <svg viewBox="0 0 24 24" aria-hidden="true" className="world-bar-svg">
@@ -236,7 +289,6 @@ export function CommunityWorldScene({
         </button>
       </div>
 
-      {/* Expandable Search Field */}
       {searchOpen && (
         <div className="desk-search-expandable">
           <div className="posts-search-field">
@@ -277,45 +329,29 @@ export function CommunityWorldScene({
         </div>
       )}
 
-      {/* Search Results View OR World Scene + Mood Chips */}
       {trimmedQuery ? (
         <div className="desk-search-results-panel" role="region" aria-live="polite">
           <div className="desk-search-results-head">
             <span>
               {searchMatches.length}{" "}
-              {language === "Bahasa Melayu"
+              {isBm
                 ? "padanan"
-                : language === "中文"
+                : isZh
                   ? "条匹配分享"
                   : searchMatches.length === 1
                     ? "matching post"
                     : "matching posts"}
             </span>
             {searchMatches.length > 0 && (
-              <button
-                type="button"
-                className="desk-open-feed-link"
-                onClick={onOpenFeedWithSearch}
-              >
-                {language === "Bahasa Melayu"
-                  ? "Buka semua ›"
-                  : language === "中文"
-                    ? "查看全部 ›"
-                    : "See all ›"}
+              <button type="button" className="desk-open-feed-link" onClick={onOpenFeedWithSearch}>
+                {isBm ? "Buka semua ›" : isZh ? "查看全部 ›" : "See all ›"}
               </button>
             )}
           </div>
-
           {searchMatches.length === 0 ? (
             <div className="desk-search-empty">
               <span aria-hidden="true">🌿</span>
-              <p>
-                {language === "Bahasa Melayu"
-                  ? "Tiada siaran sepadan ditemui."
-                  : language === "中文"
-                    ? "没有找到相关分享。"
-                    : "No matching stories found."}
-              </p>
+              <p>{isBm ? "Tiada siaran sepadan ditemui." : isZh ? "没有找到相关分享。" : "No matching stories found."}</p>
             </div>
           ) : (
             <ul className="desk-search-list">
@@ -323,21 +359,14 @@ export function CommunityWorldScene({
                 const author = parseAuthorDisplay(post.author);
                 return (
                   <li key={post.id}>
-                    <button
-                      type="button"
-                      className="desk-search-item-btn"
-                      onClick={() => onSelectSearchPost(post)}
-                    >
+                    <button type="button" className="desk-search-item-btn" onClick={() => onSelectSearchPost(post)}>
                       <div className="desk-search-item-top">
                         <strong>{post.title}</strong>
-                        <span className="desk-search-cat-tag">
-                          {getCategoryLabel(post.category, language)}
-                        </span>
+                        <span className="desk-search-cat-tag">{getCategoryLabel(post.category, language)}</span>
                       </div>
                       <p className="desk-search-item-body">{post.body}</p>
                       <small className="desk-search-item-meta">
-                        {author.displayName} ·{" "}
-                        {formatFriendlyTime(post.createdAt, language)}
+                        {author.displayName} · {formatFriendlyTime(post.createdAt, language)}
                       </small>
                     </button>
                   </li>
@@ -348,61 +377,35 @@ export function CommunityWorldScene({
         </div>
       ) : (
         <>
-          <MoodChips
-            selectedMood={selectedMood}
-            onSelectMood={setSelectedMood}
-            language={language}
-          />
+          <MoodChips selectedMood={selectedMood} onSelectMood={setSelectedMood} language={language} />
 
           {listMode ? (
-            /* Accessible High-Contrast List of Places */
-            <div
-              className="desk-accessible-list"
-              role="list"
-              aria-label={listSwitchLabel}
-            >
-              {categories.map((item) => {
-                const title = getLandmarkTitle(item.category, language);
-                const sub = getLandmarkSubtitle(item.category, language);
-                const isSuggested =
-                  Boolean(highlightedCategory) &&
-                  highlightedCategory?.toLowerCase() ===
-                    item.category.toLowerCase();
-
+            <div className="desk-accessible-list" role="list" aria-label={listSwitchLabel}>
+              {roomsWithCounts.map(({ room, postCount, unseenCount, isHighlighted }) => {
+                const title = getLandmarkTitle(room.category, language);
+                const sub = getLandmarkSubtitle(room.category, language);
                 return (
                   <button
-                    key={item.category}
+                    key={room.id}
                     type="button"
                     role="listitem"
-                    className={`desk-list-row ${isSuggested ? "is-highlighted" : ""}`}
+                    className={`desk-list-row ${isHighlighted ? "is-highlighted" : ""}`}
                     onClick={() => {
                       triggerSubtleHaptic(8);
-                      onSelectCategory(item.category);
+                      onSelectCategory(room.category);
                     }}
                   >
                     <span className="desk-list-thumb" aria-hidden="true">
-                      <LandmarkArt
-                        kind={item.landmarkKind}
-                        categoryName={item.category}
-                        size="mini"
-                        animated={false}
-                      />
+                      <LandmarkArt kind={room.artKind} categoryName={room.category} size="mini" animated={false} />
                     </span>
                     <span className="desk-list-info">
                       <span className="desk-list-name">{title}</span>
                       <small className="desk-list-sub">
-                        {sub} · {item.postCount}{" "}
-                        {language === "Bahasa Melayu"
-                          ? "siaran"
-                          : language === "中文"
-                            ? "篇"
-                            : item.postCount === 1
-                              ? "post"
-                              : "posts"}
+                        {sub} · {postCount} {postsWord(postCount)}
                       </small>
                     </span>
                     <span className="desk-list-right" aria-hidden="true">
-                      {item.unseenCount > 0 && <span className="world-unseen-dot" />}
+                      {unseenCount > 0 && <span className="world-unseen-dot" />}
                       <svg viewBox="0 0 24 24" className="world-bar-svg">
                         <path d="m9 6 6 6-6 6" />
                       </svg>
@@ -412,236 +415,245 @@ export function CommunityWorldScene({
               })}
             </div>
           ) : (
-            /* Illustrated Floating Sanctuary Garden Canvas */
             <div
-              ref={stageRef}
-              className={`world-garden-stage ${zoomingCategory ? "is-zooming" : ""}`}
-              style={{ transformOrigin: zoomOrigin }}
+              ref={scrollRef}
+              className={`diorama-viewport ${activeGlide ? "is-gliding" : ""}`}
+              onScroll={handleParallax}
+              role="region"
+              aria-label={gardenTitle}
             >
-              {/* Atmospheric Light/Dark Sky + Meadow Terraces SVG */}
-              <div className="world-garden-backdrop" aria-hidden="true">
-                <svg
-                  viewBox="0 0 360 400"
-                  preserveAspectRatio="xMidYMid slice"
-                  className="world-garden-svg"
-                  fill="none"
-                >
-                  <defs>
-                    <linearGradient id="onyGardenSky" x1="0" y1="0" x2="0" y2="1">
-                      <stop
-                        offset="0%"
-                        stopColor="color-mix(in srgb, var(--theme-gradient-start) 24%, var(--theme-surface-soft))"
-                      />
-                      <stop
-                        offset="55%"
-                        stopColor="color-mix(in srgb, var(--theme-gradient-end) 15%, var(--theme-surface))"
-                      />
-                      <stop
-                        offset="100%"
-                        stopColor="var(--theme-surface-elevated)"
-                      />
-                    </linearGradient>
-                    <radialGradient id="onyGardenAurora" cx="62%" cy="18%" r="48%">
-                      <stop
-                        offset="0%"
-                        stopColor="var(--theme-companion-glow)"
-                        stopOpacity="0.30"
-                      />
-                      <stop
-                        offset="60%"
-                        stopColor="var(--theme-companion-glow-secondary)"
-                        stopOpacity="0.16"
-                      />
-                      <stop offset="100%" stopColor="transparent" stopOpacity="0" />
-                    </radialGradient>
-                    <linearGradient id="onyIslandGrass" x1="0" y1="0" x2="0" y2="1">
-                      <stop
-                        offset="0%"
-                        stopColor="color-mix(in srgb, var(--theme-primary) 18%, var(--theme-surface))"
-                      />
-                      <stop
-                        offset="100%"
-                        stopColor="color-mix(in srgb, var(--theme-accent) 12%, var(--theme-surface-elevated))"
-                      />
-                    </linearGradient>
-                  </defs>
-
-                  <rect x="0" y="0" width="360" height="400" fill="url(#onyGardenSky)" />
-                  <rect x="0" y="0" width="360" height="220" fill="url(#onyGardenAurora)" />
-
-                  {/* Light-mode clouds & soft sun / Dark-mode moon & twinkling stars */}
-                  <g className="world-sky-day">
-                    <circle
-                      cx="294"
-                      cy="44"
-                      r="18"
-                      fill="color-mix(in srgb, var(--theme-accent) 55%, var(--theme-sun-glow))"
-                      opacity="0.72"
-                    />
-                    <path
-                      d="M42 54c0-7 6-12 13-12 3-7 13-9 19-3 6-1 12 4 12 10 4 1 7 5 7 9H40c-4 0-5-4 2-4Z"
-                      fill="var(--theme-surface)"
-                      opacity="0.78"
-                    />
-                    <path
-                      d="M174 36c0-5 5-9 10-9 2-5 10-7 14-2 5-1 9 3 9 7 3 1 5 4 5 7h-38c-3 0-4-3 0-3Z"
-                      fill="var(--theme-surface)"
-                      opacity="0.62"
-                    />
-                  </g>
-
-                  <g className="world-sky-night">
-                    <path
-                      d="M294 28a13 13 0 1 0 15 17A10.5 10.5 0 0 1 294 28Z"
-                      fill="color-mix(in srgb, var(--theme-accent) 65%, var(--theme-sun-glow))"
-                    />
-                    <circle cx="48" cy="32" r="1.8" fill="var(--theme-accent)" className="anim-twinkle" />
-                    <circle cx="98" cy="48" r="1.4" fill="var(--theme-text-primary)" opacity="0.6" />
-                    <circle cx="148" cy="24" r="1.6" fill="var(--theme-accent)" className="anim-twinkle" />
-                    <circle cx="212" cy="44" r="1.5" fill="var(--theme-text-primary)" opacity="0.65" />
-                    <circle cx="246" cy="20" r="1.7" fill="var(--theme-accent)" className="anim-twinkle" />
-                    <circle cx="328" cy="64" r="1.5" fill="var(--theme-text-primary)" opacity="0.55" />
-                  </g>
-
-                  {/* Rolling misty hills in background */}
-                  <path
-                    d="M-10 150c58-34 114-28 172 0 54-26 118-24 208 4v96H-10v-100Z"
-                    fill="color-mix(in srgb, var(--theme-primary) 10%, var(--theme-surface-soft))"
-                  />
-
-                  {/* Main Floating Garden Sanctuary Island */}
-                  <path
-                    d="M14 148c0-26 32-44 166-44s166 18 166 44v218c0 16-24 26-166 26S14 382 14 366V148Z"
-                    fill="url(#onyIslandGrass)"
-                    stroke="color-mix(in srgb, var(--theme-border) 80%, transparent)"
-                    strokeWidth="2"
-                  />
-
-                  {/* Soft stepping stone winding path */}
-                  <path
-                    d="M84 168c58 26 142 18 190 54s-142 62-186 98 110 38 176 48"
-                    stroke="color-mix(in srgb, var(--theme-surface) 72%, var(--theme-border))"
-                    strokeWidth="18"
-                    strokeLinecap="round"
-                    strokeDasharray="2 22"
-                    opacity="0.7"
-                  />
-
-                  {/* Subtle corner botanical tufts */}
-                  <circle cx="34" cy="198" r="9" fill="color-mix(in srgb, var(--theme-primary) 16%, transparent)" />
-                  <circle cx="326" cy="226" r="10" fill="color-mix(in srgb, var(--theme-accent) 18%, transparent)" />
-                  <circle cx="42" cy="340" r="8" fill="color-mix(in srgb, var(--theme-accent) 16%, transparent)" />
-
-                  {/* Calm floating fireflies */}
-                  <circle cx="118" cy="140" r="2.2" fill="var(--theme-accent)" className="world-firefly f1" />
-                  <circle cx="248" cy="196" r="2" fill="var(--theme-primary)" className="world-firefly f2" />
-                  <circle cx="164" cy="288" r="2.2" fill="var(--theme-accent)" className="world-firefly f3" />
-                </svg>
-              </div>
-
-              {/* Dynamic Terraced Landmarks Layout (no overlap at 360px or high font scale) */}
-              <div className="world-landmarks-scroll">
-                <div className="world-terrace-row">
-                  {topRow.map((item) => {
-                    const isHighlighted =
-                      Boolean(highlightedCategory) &&
-                      highlightedCategory?.toLowerCase() ===
-                        item.category.toLowerCase();
-                    const isDimmed =
-                      Boolean(highlightedCategory) && !isHighlighted;
-                    return (
-                      <Landmark
-                        key={item.category}
-                        item={item}
-                        language={language}
-                        isHighlighted={isHighlighted}
-                        isDimmed={isDimmed}
-                        isZoomingOut={zoomingCategory === item.category}
-                        reducedMotion={reducedMotion}
-                        onSelect={handleLandmarkTap}
-                      />
-                    );
-                  })}
+              <div className="diorama-canvas" style={{ height: `${SCENE_HEIGHT_FACTOR * 100}%` }}>
+                {/* Sky layer (parallax slowest) */}
+                <div className="diorama-layer diorama-layer-sky" aria-hidden="true">
+                  <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" className="diorama-svg" fill="none">
+                    <defs>
+                      <linearGradient id="dioSky" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="color-mix(in srgb, var(--theme-gradient-start) 30%, var(--theme-surface-soft))" />
+                        <stop offset="100%" stopColor="color-mix(in srgb, var(--theme-gradient-end) 18%, var(--theme-surface))" />
+                      </linearGradient>
+                      <radialGradient id="dioMoonGlow" cx="72%" cy="12%" r="30%">
+                        <stop offset="0%" stopColor="var(--theme-companion-glow)" stopOpacity="0.5" />
+                        <stop offset="100%" stopColor="transparent" stopOpacity="0" />
+                      </radialGradient>
+                    </defs>
+                    <rect width="360" height="640" fill="url(#dioSky)" className="dio-sky-tint" data-day={daytime ? "1" : "0"} />
+                    <rect width="360" height="640" fill="url(#dioMoonGlow)" />
+                    <g className={daytime || reducedMotion ? "dio-stars-hidden" : "dio-stars"}>
+                      <circle cx="60" cy="70" r="1.6" fill="var(--theme-text-primary)" opacity="0.7" className="dio-star s1" />
+                      <circle cx="150" cy="40" r="1.3" fill="var(--theme-text-primary)" opacity="0.6" className="dio-star s2" />
+                      <circle cx="240" cy="110" r="1.7" fill="var(--theme-text-primary)" opacity="0.65" className="dio-star s3" />
+                      <circle cx="310" cy="55" r="1.2" fill="var(--theme-text-primary)" opacity="0.6" className="dio-star s4" />
+                      <circle cx="105" cy="160" r="1.4" fill="var(--theme-text-primary)" opacity="0.5" className="dio-star s5" />
+                      <circle cx="290" cy="180" r="1.5" fill="var(--theme-text-primary)" opacity="0.55" className="dio-star s6" />
+                    </g>
+                    <circle cx="260" cy="78" r="22" fill="color-mix(in srgb, var(--theme-companion-glow) 62%, var(--theme-surface))" opacity={daytime ? 0.25 : 0.85} />
+                    <circle cx="268" cy="70" r="18" fill="var(--theme-surface)" opacity={daytime ? 0.28 : 0.92} />
+                    <g className={daytime && !reducedMotion ? "dio-clouds" : "dio-clouds-hidden"} opacity="0.4">
+                      <ellipse cx="90" cy="130" rx="42" ry="12" fill="var(--theme-surface-elevated)" />
+                      <ellipse cx="250" cy="200" rx="52" ry="14" fill="var(--theme-surface-elevated)" />
+                    </g>
+                  </svg>
                 </div>
 
-                {midRow.length > 0 && (
-                  <div className="world-terrace-row is-staggered">
-                    {midRow.map((item) => {
-                      const isHighlighted =
-                        Boolean(highlightedCategory) &&
-                        highlightedCategory?.toLowerCase() ===
-                          item.category.toLowerCase();
-                      const isDimmed =
-                        Boolean(highlightedCategory) && !isHighlighted;
-                      return (
-                        <Landmark
-                          key={item.category}
-                          item={item}
-                          language={language}
-                          isHighlighted={isHighlighted}
-                          isDimmed={isDimmed}
-                          isZoomingOut={zoomingCategory === item.category}
-                          reducedMotion={reducedMotion}
-                          onSelect={handleLandmarkTap}
-                        />
-                      );
-                    })}
-                  </div>
-                )}
+                {/* Island layer: silhouette + objects */}
+                <div className="diorama-layer diorama-layer-island">
+                  <svg viewBox="0 0 360 640" preserveAspectRatio="none" className="diorama-svg" aria-hidden="true" fill="none">
+                    <defs>
+                      <linearGradient id="dioIsland" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="color-mix(in srgb, var(--theme-primary) 26%, var(--theme-surface))" />
+                        <stop offset="100%" stopColor="color-mix(in srgb, var(--theme-accent) 16%, var(--theme-surface-elevated))" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M20 96 C 60 78, 140 66, 190 74 C 250 82, 320 76, 348 96 L 348 148 C 320 168, 250 178, 180 176 C 110 174, 48 164, 20 148 Z"
+                      fill="url(#dioIsland)"
+                      opacity="0.5"
+                    />
+                    <path
+                      d="M20 148 C 48 164, 110 174, 180 176 C 250 178, 320 168, 348 148 L 340 170 C 300 196, 240 208, 180 206 C 120 204, 60 192, 28 170 Z"
+                      fill="color-mix(in srgb, var(--theme-primary-dark, var(--theme-primary)) 22%, var(--theme-surface-soft))"
+                      opacity="0.4"
+                    />
+                    <ellipse cx="52" cy="150" rx="12" ry="3.4" fill="color-mix(in srgb, var(--theme-text-primary) 14%, transparent)" />
+                    <ellipse cx="96" cy="168" rx="11" ry="3.2" fill="color-mix(in srgb, var(--theme-text-primary) 14%, transparent)" />
+                    <ellipse cx="146" cy="186" rx="12" ry="3.4" fill="color-mix(in srgb, var(--theme-text-primary) 14%, transparent)" />
+                    <ellipse cx="200" cy="204" rx="11" ry="3.2" fill="color-mix(in srgb, var(--theme-text-primary) 14%, transparent)" />
+                    <ellipse cx="256" cy="224" rx="12" ry="3.4" fill="color-mix(in srgb, var(--theme-text-primary) 14%, transparent)" />
+                    <ellipse cx="306" cy="244" rx="11" ry="3.2" fill="color-mix(in srgb, var(--theme-text-primary) 14%, transparent)" />
+                  </svg>
 
-                {bottomRow.length > 0 && (
-                  <div className="world-terrace-row">
-                    {bottomRow.map((item) => {
-                      const isHighlighted =
-                        Boolean(highlightedCategory) &&
-                        highlightedCategory?.toLowerCase() ===
-                          item.category.toLowerCase();
-                      const isDimmed =
-                        Boolean(highlightedCategory) && !isHighlighted;
-                      return (
-                        <Landmark
-                          key={item.category}
-                          item={item}
-                          language={language}
-                          isHighlighted={isHighlighted}
-                          isDimmed={isDimmed}
-                          isZoomingOut={zoomingCategory === item.category}
-                          reducedMotion={reducedMotion}
-                          onSelect={handleLandmarkTap}
-                        />
-                      );
-                    })}
+                  {roomsWithCounts.map(({ room, postCount, unseenCount, isHighlighted }) => (
+                    <button
+                      key={room.id}
+                      type="button"
+                      ref={(el) => {
+                        objectRefs.current.set(room.id, el);
+                      }}
+                      className={[
+                        "diorama-object",
+                        `room-${room.id}`,
+                        isHighlighted ? "is-highlighted" : "",
+                        activeGlide === room.id ? "is-gliding" : "",
+                        unseenCount > 0 ? "has-activity" : "",
+                        reducedMotion ? "reduced" : "",
+                      ].join(" ")}
+                      style={{
+                        left: `${room.xPercent}%`,
+                        top: `${room.yPercent}%`,
+                        width: `${room.widthPercent}%`,
+                        zIndex: room.zLayer,
+                        ["--room-glow" as string]: room.glowColor,
+                      }}
+                      onClick={() => handleRoomTap(room)}
+                      aria-label={`${getLandmarkTitle(room.category, language)}, ${postCount} ${postsWord(postCount)}${unseenCount > 0 ? `, ${unseenCount} ${newLabel}` : ""}`}
+                    >
+                      <span className="diorama-object-glow" aria-hidden="true" />
+                      <span className="diorama-object-art" aria-hidden="true">
+                        {room.imagePath ? (
+                          <img
+                            src={room.imagePath}
+                            alt=""
+                            width={room.imageWidth ?? 160}
+                            height={room.imageHeight ?? 140}
+                            loading="lazy"
+                            decoding="async"
+                            style={{ width: "100%", height: "auto" }}
+                          />
+                        ) : (
+                          <LandmarkArt
+                            kind={room.artKind}
+                            categoryName={room.category}
+                            size="scene"
+                            animated={!reducedMotion}
+                          />
+                        )}
+                      </span>
+                      <span className="diorama-lantern-badge" aria-hidden="true">
+                        <span className="diorama-lantern-flame" />
+                        <span className="diorama-lantern-count">{postCount}</span>
+                      </span>
+                      {unseenCount > 0 && <span className="diorama-activity-pulse" aria-hidden="true" />}
+                      <span className="diorama-object-label">
+                        {getLandmarkTitle(room.category, language)}
+                      </span>
+                    </button>
+                  ))}
+
+                  <div
+                    className="diorama-mascot"
+                    aria-hidden="true"
+                    style={{
+                      left: `${MASCOT_POSITION.xPercent}%`,
+                      top: `${MASCOT_POSITION.yPercent}%`,
+                    }}
+                  >
+                    <CompanionAvatar companion="bunny" animal="bunny" size={54} showGlow={!reducedMotion} animated={!reducedMotion} />
                   </div>
-                )}
+                </div>
+
+                {/* Foreground plants (parallax fastest) */}
+                <div className="diorama-layer diorama-layer-foreground" aria-hidden="true">
+                  <svg viewBox="0 0 360 640" preserveAspectRatio="none" className="diorama-svg" fill="none">
+                    <path d="M0 600 C 60 585, 120 596, 180 588 C 250 580, 310 592, 360 584 L 360 640 L 0 640 Z" fill="color-mix(in srgb, var(--theme-primary) 20%, var(--theme-surface-soft))" opacity="0.65" />
+                    <path d="M28 608c3-10 1-16-2-22" stroke="color-mix(in srgb, var(--theme-primary) 45%, transparent)" strokeWidth="2.4" strokeLinecap="round" />
+                    <path d="M84 602c2-8 0-13-2-18" stroke="color-mix(in srgb, var(--theme-primary) 40%, transparent)" strokeWidth="2.2" strokeLinecap="round" />
+                    <path d="M320 600c3-10 1-16-2-22" stroke="color-mix(in srgb, var(--theme-accent) 45%, transparent)" strokeWidth="2.4" strokeLinecap="round" />
+                    <path d="M262 606c2-8 0-13-2-18" stroke="color-mix(in srgb, var(--theme-accent) 40%, transparent)" strokeWidth="2.2" strokeLinecap="round" />
+                  </svg>
+                </div>
               </div>
             </div>
           )}
 
-          {/* Calm Bottom Invitation Strip: Quote + Accessible Places Switch + "Surprise me" */}
-          <div className="world-bottom-cta-card">
-            <div className="world-bottom-cta-copy">
-              <p className="world-bottom-cta-text">{bottomPrompt}</p>
-              <button
-                type="button"
-                className="world-list-switch-link"
-                onClick={handleToggleListMode}
-                aria-pressed={listMode}
-              >
-                {listSwitchLabel}
+          {!openRoom && (
+            <div className="world-bottom-cta-card">
+              <div className="world-bottom-cta-copy">
+                <p className="world-bottom-cta-text">{bottomPrompt}</p>
+                <button type="button" className="world-list-switch-link" onClick={handleToggleListMode} aria-pressed={listMode}>
+                  {listSwitchLabel}
+                </button>
+              </div>
+              <button type="button" className="world-surprise-btn" onClick={handleSurpriseMe}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="world-bar-svg">
+                  <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+                </svg>
+                <span>{surpriseLabel}</span>
               </button>
             </div>
-            <button
-              type="button"
-              className="world-surprise-btn"
-              onClick={handleSurpriseMe}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="world-bar-svg">
-                <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
-              </svg>
-              <span>{surpriseLabel}</span>
-            </button>
-          </div>
+          )}
         </>
+      )}
+
+      {openRoom && (
+        <div className="room-sheet-backdrop" onClick={(e) => { if (e.target === e.currentTarget) closeRoomSheet(); }}>
+          <div
+            className={`room-sheet ${reducedMotion ? "reduced" : ""}`}
+            role="dialog"
+            aria-modal="true"
+            aria-label={getLandmarkTitle(openRoom.category, language)}
+          >
+            <div className="comment-sheet-handle" aria-hidden="true" />
+            <header className="room-sheet-head">
+              <span className="room-sheet-art" aria-hidden="true">
+                <LandmarkArt kind={openRoom.artKind} categoryName={openRoom.category} size="mini" animated={!reducedMotion} />
+              </span>
+              <div className="room-sheet-copy">
+                <h3 className="room-sheet-name">{getLandmarkTitle(openRoom.category, language)}</h3>
+                <p className="room-sheet-sub">{getLandmarkSubtitle(openRoom.category, language)}</p>
+              </div>
+              <button type="button" className="comment-sheet-close-btn" onClick={closeRoomSheet} aria-label={backLabel}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="icon">
+                  <path d="m6 6 12 12M18 6 6 18" />
+                </svg>
+              </button>
+            </header>
+
+            <div className="room-sheet-body">
+              {roomPosts.length === 0 ? (
+                <div className="room-sheet-empty">
+                  <span aria-hidden="true">🌱</span>
+                  <p>{beFirstLabel}</p>
+                </div>
+              ) : (
+                <ul className="room-sheet-posts" role="list">
+                  {roomPosts.map((post) => {
+                    const author = parseAuthorDisplay(post.author);
+                    return (
+                      <li key={post.id}>
+                        <button
+                          type="button"
+                          className="room-sheet-post-card"
+                          onClick={() => {
+                            setOpenRoom(null);
+                            onOpenPost(post);
+                          }}
+                        >
+                          <strong className="room-sheet-post-title">{post.title}</strong>
+                          <p className="room-sheet-post-body">{post.body.length > 140 ? `${post.body.slice(0, 140)}…` : post.body}</p>
+                          <small className="room-sheet-post-meta">
+                            {author.displayName} · {getCategoryLabel(post.category, language)} ·{" "}
+                            {formatFriendlyTime(post.createdAt, language)}
+                            {post.comments.length > 0 ? ` · 💬 ${post.comments.length}` : ""}
+                            {post.likeRecords.length > 0 ? ` · ♥ ${post.likeRecords.length}` : ""}
+                          </small>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+
+            <footer className="room-sheet-footer">
+              <button type="button" className="room-sheet-post-btn" onClick={() => { setOpenRoom(null); onCreatePostInRoom(openRoom.category); }}>
+                + {isBm ? "Kongsi di sini" : isZh ? "在这里分享" : "Post here"}
+              </button>
+              <button type="button" className="room-sheet-back-btn" onClick={closeRoomSheet}>
+                {backLabel}
+              </button>
+            </footer>
+          </div>
+        </div>
       )}
     </div>
   );

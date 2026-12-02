@@ -21751,3 +21751,381 @@ input, textarea, select {
     animation: none;
   }
 }
+/* ==========================================================================
+   Diorama scene: layered floating-island world (Community Globe upgrade)
+   ========================================================================== */
+.diorama-viewport {
+  position: relative;
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--theme-border) 85%, transparent);
+  background: var(--theme-surface);
+  box-shadow: var(--shadow);
+  scrollbar-width: thin;
+}
+.diorama-viewport.is-gliding {
+  pointer-events: none;
+}
+.diorama-canvas {
+  position: relative;
+  min-height: 420px;
+}
+.diorama-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.diorama-layer-island {
+  pointer-events: none;
+}
+.diorama-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.dio-sky-tint[data-day="0"] {
+  filter: saturate(0.85) brightness(0.92);
+}
+.dio-stars-hidden { opacity: 0; }
+.dio-clouds-hidden { opacity: 0; }
+.dio-stars .dio-star { animation: dio-twinkle 4s ease-in-out infinite; }
+.dio-star.s2 { animation-delay: 0.8s; }
+.dio-star.s3 { animation-delay: 1.6s; }
+.dio-star.s4 { animation-delay: 2.4s; }
+.dio-star.s5 { animation-delay: 3.1s; }
+.dio-star.s6 { animation-delay: 0.4s; }
+.dio-clouds { animation: dio-cloud-drift 46s linear infinite; }
+@keyframes dio-twinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.85; }
+}
+@keyframes dio-cloud-drift {
+  from { transform: translateX(-30px); }
+  to { transform: translateX(30px); }
+}
+
+/* Room objects: large tappable scene objects */
+.diorama-object {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 2px;
+  border: none;
+  border-radius: 18px;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: auto;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+.diorama-object:hover,
+.diorama-object:focus-visible {
+  transform: translate(-50%, -50%) translateY(-3px) scale(1.04);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--room-glow, var(--theme-primary)) 45%, transparent));
+  z-index: 5;
+}
+.diorama-object:focus-visible {
+  outline: 2px solid var(--room-glow, var(--theme-primary));
+  outline-offset: 3px;
+  border-radius: 18px;
+}
+.diorama-object:active {
+  transform: translate(-50%, -50%) scale(0.96);
+}
+.diorama-object.is-highlighted {
+  transform: translate(-50%, -50%) translateY(-3px);
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--room-glow, var(--theme-primary)) 55%, transparent));
+}
+.diorama-object.is-highlighted .diorama-object-label {
+  color: var(--theme-primary);
+}
+.diorama-object.is-gliding {
+  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--room-glow, var(--theme-primary)) 70%, transparent));
+}
+.diorama-object-art {
+  display: block;
+  pointer-events: none;
+}
+.diorama-object-art .world-landmark-svg {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--theme-primary-dark, var(--theme-primary)) 28%, transparent));
+}
+.diorama-object-glow {
+  position: absolute;
+  inset: -12% -20%;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--room-glow, var(--theme-primary)) 20%, transparent), transparent 70%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.diorama-object.has-activity .diorama-object-glow {
+  animation: dio-activity-pulse 3.2s ease-in-out infinite;
+}
+@keyframes dio-activity-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.85; }
+}
+.diorama-activity-pulse {
+  position: absolute;
+  top: 4%;
+  right: 6%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--theme-accent);
+  box-shadow: 0 0 8px var(--theme-accent);
+  animation: dio-activity-pulse 3.2s ease-in-out infinite;
+}
+
+/* Integrated lantern badge (count), not a floating chip */
+.diorama-lantern-badge {
+  position: absolute;
+  top: -6%;
+  right: 4%;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: color-mix(in srgb, var(--room-glow, var(--theme-accent)) 26%, var(--theme-surface));
+  border: 1px solid color-mix(in srgb, var(--room-glow, var(--theme-accent)) 55%, var(--theme-border));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--room-glow, var(--theme-accent)) 45%, transparent);
+  pointer-events: none;
+}
+.diorama-lantern-flame {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--theme-accent);
+  box-shadow: 0 0 6px var(--theme-accent);
+}
+.diorama-lantern-count {
+  font-size: calc(10.5px * var(--font-scale, 1));
+  font-weight: 900;
+  color: var(--theme-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.diorama-object-label {
+  font-size: calc(11px * var(--font-scale, 1));
+  font-weight: 800;
+  color: var(--theme-text-primary);
+  background: color-mix(in srgb, var(--theme-surface) 78%, transparent);
+  border-radius: 100px;
+  padding: 2px 9px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+/* ONY mascot on the island */
+.diorama-mascot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--theme-primary-dark, var(--theme-primary)) 35%, transparent));
+}
+
+/* Reduced motion: fully static */
+@media (prefers-reduced-motion: reduce) {
+  .dio-stars .dio-star,
+  .dio-clouds,
+  .diorama-object.has-activity .diorama-object-glow,
+  .diorama-activity-pulse {
+    animation: none !important;
+  }
+  .dio-clouds { transform: none !important; }
+  .diorama-layer {
+    transform: none !important;
+    transition: none;
+  }
+  .diorama-object,
+  .diorama-object:hover,
+  .diorama-object:focus-visible,
+  .diorama-object:active,
+  .diorama-object.is-highlighted {
+    transform: translate(-50%, -50%);
+    transition: none;
+  }
+  .diorama-viewport {
+    scroll-behavior: auto;
+  }
+}
+
+/* Room sheet (themed bottom sheet for a room) */
+.room-sheet-backdrop {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  bottom: var(--active-nav-clearance);
+  z-index: 146;
+  background: var(--theme-backdrop-strong);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.room-sheet {
+  width: 100%;
+  max-width: 430px;
+  height: min(82dvh, calc(100% - 12px));
+  background: var(--theme-surface);
+  color: var(--theme-text-primary);
+  border-radius: 24px 24px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: var(--theme-shadow-up);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.room-sheet-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 12px;
+  border-bottom: 1px solid var(--theme-border);
+  background: color-mix(in srgb, var(--theme-primary) 6%, var(--theme-surface-elevated));
+}
+.room-sheet-art {
+  flex: none;
+  width: 56px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+}
+.room-sheet-art .world-landmark-svg { width: 52px; height: 46px; }
+.room-sheet-copy { flex: 1; min-width: 0; }
+.room-sheet-name {
+  margin: 0;
+  font-size: calc(15px * var(--font-scale, 1));
+  font-weight: 900;
+  color: var(--theme-text-primary);
+}
+.room-sheet-sub {
+  margin: 2px 0 0;
+  font-size: calc(11.5px * var(--font-scale, 1));
+  color: var(--theme-text-secondary);
+  line-height: 1.4;
+}
+.room-sheet-body {
+  flex: 1 1 0%;
+  overflow-y: auto;
+  padding: 12px 14px;
+}
+.room-sheet-empty {
+  margin: 32px auto;
+  max-width: 300px;
+  text-align: center;
+  padding: 24px 18px;
+  border-radius: 18px;
+  border: 1px dashed color-mix(in srgb, var(--theme-primary) 30%, var(--theme-border));
+  background: color-mix(in srgb, var(--theme-primary) 5%, var(--theme-surface));
+}
+.room-sheet-empty p {
+  margin: 6px 0 0;
+  font-size: calc(12.5px * var(--font-scale, 1));
+  color: var(--theme-text-secondary);
+  line-height: 1.5;
+}
+.room-sheet-posts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.room-sheet-post-card {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--theme-border) 70%, transparent);
+  background: var(--theme-surface-elevated);
+  color: var(--theme-text-primary);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.room-sheet-post-card:active {
+  transform: scale(0.985);
+}
+.room-sheet-post-card:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
+}
+.room-sheet-post-title {
+  display: block;
+  font-size: calc(13px * var(--font-scale, 1));
+  font-weight: 800;
+}
+.room-sheet-post-body {
+  margin: 4px 0 6px;
+  font-size: calc(12px * var(--font-scale, 1));
+  color: var(--theme-text-secondary);
+  line-height: 1.5;
+  word-break: break-word;
+}
+.room-sheet-post-meta {
+  font-size: calc(10.5px * var(--font-scale, 1));
+  color: var(--theme-text-secondary);
+}
+.room-sheet-footer {
+  flex: none;
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--theme-border);
+  background: var(--theme-surface-elevated);
+}
+.room-sheet-post-btn {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 12px;
+  border: none;
+  background: var(--theme-primary);
+  color: var(--theme-on-primary);
+  font-weight: 800;
+  font-size: calc(13px * var(--font-scale, 1));
+  cursor: pointer;
+}
+.room-sheet-post-btn:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
+}
+.room-sheet-back-btn {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--theme-border);
+  background: transparent;
+  color: var(--theme-text-primary);
+  font-weight: 700;
+  font-size: calc(12.5px * var(--font-scale, 1));
+  cursor: pointer;
+}
+.room-sheet-back-btn:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-sheet-backdrop,
+  .room-sheet {
+    animation: none !important;
+  }
+}
