@@ -14,6 +14,7 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { auth, db } from "./config.ts";
+import { containsCrisisLanguage } from "../utils/communityPostHelpers";
 import type { FirestoreMerchant } from "../data/merchants.ts";
 export type { FirestoreMerchant };
 
@@ -246,6 +247,10 @@ export interface FirestoreCommunityPost {
   audioDuration?: number;
   createdAt: string;
   updatedAt?: string;
+  /** Moderation state: "visible" (default) | "flagged_review" (crisis content held for review). */
+  moderationStatus?: "visible" | "flagged_review";
+  /** True when the post text matched crisis patterns before publishing. */
+  crisisFlagged?: boolean;
 }
 
 export interface FirestoreCommunityMessage {
@@ -1399,6 +1404,8 @@ function mapDocToCommunityPost(docId: string, raw: Record<string, unknown>): Fir
     ...(typeof raw.audioDuration === "number" ? { audioDuration: raw.audioDuration } : {}),
     createdAt: String(raw.createdAt || new Date().toISOString()),
     ...(raw.updatedAt ? { updatedAt: String(raw.updatedAt) } : {}),
+    ...(raw.moderationStatus === "flagged_review" ? { moderationStatus: "flagged_review" as const } : {}),
+    ...(raw.crisisFlagged === true ? { crisisFlagged: true } : {}),
   };
 }
 
@@ -1408,7 +1415,9 @@ export async function listCommunityPosts(maxCount = 50): Promise<FirestoreCommun
     const colRef = collection(db, "communityPosts");
     const q = query(colRef, orderBy("createdAt", "desc"), limit(maxCount));
     const snap = await getDocs(q);
-    const results = snap.docs.map((d) => mapDocToCommunityPost(d.id, d.data() as Record<string, unknown>));
+    const results = snap.docs
+      .map((d) => mapDocToCommunityPost(d.id, d.data() as Record<string, unknown>))
+      .filter((p) => p.moderationStatus !== "flagged_review");
     return deduplicateCommunityPostList(results);
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
@@ -1424,7 +1433,9 @@ export function subscribeCommunityPosts(
   return onSnapshot(
     q,
     (snap) => {
-      const results = snap.docs.map((d) => mapDocToCommunityPost(d.id, d.data() as Record<string, unknown>));
+      const results = snap.docs
+        .map((d) => mapDocToCommunityPost(d.id, d.data() as Record<string, unknown>))
+        .filter((p) => p.moderationStatus !== "flagged_review");
       onUpdate(deduplicateCommunityPostList(results));
     },
     (err) => {
@@ -1432,6 +1443,34 @@ export function subscribeCommunityPosts(
       onError?.(err);
     },
   );
+}
+
+// Client-side posting rate limit: max 3 posts per 10 minutes per user.
+const POST_RATE_LIMIT_MAX = 3;
+const POST_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const POST_RATE_KEY_PREFIX = "ony_post_rate_v1_";
+export const MAX_POST_TITLE_LENGTH = 200;
+export const MAX_POST_BODY_LENGTH = 4000;
+
+function checkPostRateLimit(uid: string): { allowed: boolean; retryAfterSec?: number } {
+  if (typeof window === "undefined") return { allowed: true };
+  try {
+    const key = `${POST_RATE_KEY_PREFIX}${uid}`;
+    const raw = window.localStorage.getItem(key);
+    const now = Date.now();
+    const timestamps: number[] = raw ? JSON.parse(raw) : [];
+    const recent = timestamps.filter((ts) => now - ts < POST_RATE_LIMIT_WINDOW_MS);
+    if (recent.length >= POST_RATE_LIMIT_MAX) {
+      const oldest = Math.min(...recent);
+      const retryAfterSec = Math.ceil((oldest + POST_RATE_LIMIT_WINDOW_MS - now) / 1000);
+      return { allowed: false, retryAfterSec };
+    }
+    recent.push(now);
+    window.localStorage.setItem(key, JSON.stringify(recent));
+    return { allowed: true };
+  } catch {
+    return { allowed: true };
+  }
 }
 
 export async function createCommunityPost(
@@ -1448,6 +1487,23 @@ export async function createCommunityPost(
   const bodyCheck = validateCommunityCommentText(post.body);
   if (!bodyCheck.valid) throw new Error(bodyCheck.reason || "Invalid post body.");
 
+  const trimmedTitle = (post.title || "").trim().slice(0, MAX_POST_TITLE_LENGTH);
+  const trimmedBody = (post.body || "").trim().slice(0, MAX_POST_BODY_LENGTH);
+  if (!trimmedTitle) throw new Error("Please add a title before publishing.");
+
+  const rate = checkPostRateLimit(uid);
+  if (!rate.allowed) {
+    throw new Error(
+      `You've posted a few times recently. Please wait about ${Math.max(1, Math.ceil((rate.retryAfterSec || 60) / 60))} minute(s) before posting again.`,
+    );
+  }
+
+  // Safety: run the app's existing crisis detection on the post text before
+  // publishing. Flagged posts are stored but hidden from the public feed and
+  // shown to the author with crisis resources. (Mirrors the server rules; no
+  // duplicated patterns - see src/utils/communityPostHelpers.ts.)
+  const crisis = containsCrisisLanguage(trimmedTitle, trimmedBody);
+
   const path = "communityPosts";
   try {
     const colRef = collection(db, "communityPosts");
@@ -1456,10 +1512,14 @@ export async function createCommunityPost(
     const comments = normalizePostComments(post.comments);
     const payload = stripUndefinedDeep({
       ...post,
+      title: trimmedTitle,
+      body: trimmedBody,
       authorId: uid,
       likes: likeRecords.length,
       likeRecords,
       comments,
+      moderationStatus: crisis ? "flagged_review" : "visible",
+      ...(crisis ? { crisisFlagged: true } : {}),
       updatedAt: post.createdAt || new Date().toISOString(),
     });
     await setDoc(newDocRef, payload);

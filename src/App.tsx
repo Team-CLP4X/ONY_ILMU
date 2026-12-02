@@ -208,6 +208,7 @@ import {
   type CategorySortTab,
   type SubtopicFilterId,
   type SupportiveReactionType,
+  containsCrisisLanguage,
 } from "./utils/communityPostHelpers";
 import {
   clearNodeInboxCaches,
@@ -2773,6 +2774,22 @@ function AppInner() {
       ...newPost,
       authorId: currentUser.uid,
     });
+
+    // Crisis-flagged posts are stored for review but NOT shown publicly. Show
+    // the author the Crisis screen (existing safety flow) instead of a
+    // "published" toast. The realtime feed filters them out automatically.
+    if (containsCrisisLanguage(newPost.title, newPost.body)) {
+      notify(
+        language === "Bahasa Melayu"
+          ? "Siaran anda tidak diterbitkan secara awam. Terima kasih kerana berkongsi — mari lihat halaman Krisis."
+          : language === "中文"
+            ? "您的帖子未公开显示。感谢您的分享——让我们看看危机页面。"
+            : "Your post wasn't published publicly. Thank you for sharing — let's look at the Crisis page.",
+      );
+      navigate("safety");
+      return;
+    }
+
     const created: Post = {
       ...newPost,
       authorId: currentUser.uid,
