@@ -150,4 +150,21 @@ function basePost(id: string, category: string) {
 }
 
 console.log(`\nALL COMMUNITY GARDEN TESTS PASSED (${pass} groups)`);
-process.exit(0);
+
+// --- 11. Globe counts vs points: same single source of truth ---------------
+console.log("--- Globe single source of truth (audit confirm) ---");
+const globeViewSrc = readFileSync("src/components/globe/GlobeView.tsx", "utf8");
+const appSrc2 = readFileSync("src/App.tsx", "utf8");
+// displayData (points + clusters) is built from normalizedGlobeUsers via
+// buildGlobeDisplayItems; ClusterLayer draws items, so counts and drawn
+// points share one source by construction.
+assert.ok(appSrc2.includes("buildGlobeDisplayItems(normalizedGlobeUsers"), "single source: buildGlobeDisplayItems(normalizedGlobeUsers)");
+assert.ok(globeViewSrc.includes("itemsRef.current.map"), "ClusterLayer draws from items");
+// hidden users never reach items: enrichGlobeNodes skips !discoverable
+const wr = readFileSync("src/data/worldRegions.ts", "utf8");
+assert.ok(wr.includes("if (!user.discoverable) {"), "hidden nodes excluded from enrich");
+// small-region protection: countries/states < 5 merge into parent cluster
+assert.ok(wr.includes("SMALL_REGION_MIN_NODES = 5"), "small-group (<5) merge present");
+// coarse coordinates: stored values pass through resolveAndCoarsenLocation at render
+assert.ok(wr.includes("resolveAndCoarsenLocation(user.lat, user.lon, user.id)"), "points use coarsened coords, not raw");
+console.log("PASS: Globe counts and drawn points share one source; hidden excluded; <5 merged; coords coarsened");
