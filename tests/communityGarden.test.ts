@@ -161,10 +161,27 @@ const appSrc2 = readFileSync("src/App.tsx", "utf8");
 assert.ok(appSrc2.includes("buildGlobeDisplayItems(normalizedGlobeUsers"), "single source: buildGlobeDisplayItems(normalizedGlobeUsers)");
 assert.ok(globeViewSrc.includes("itemsRef.current.map"), "ClusterLayer draws from items");
 // hidden users never reach items: enrichGlobeNodes skips !discoverable
-const wr = readFileSync("src/data/worldRegions.ts", "utf8");
-assert.ok(wr.includes("if (!user.discoverable) {"), "hidden nodes excluded from enrich");
+const wr3 = readFileSync("src/data/worldRegions.ts", "utf8");
+assert.ok(wr3.includes("if (!user.discoverable) {"), "hidden nodes excluded from enrich");
 // small-region protection: countries/states < 5 merge into parent cluster
-assert.ok(wr.includes("SMALL_REGION_MIN_NODES = 5"), "small-group (<5) merge present");
+assert.ok(wr3.includes("SMALL_REGION_MIN_NODES = 5"), "small-group (<5) merge present");
 // coarse coordinates: stored values pass through resolveAndCoarsenLocation at render
-assert.ok(wr.includes("resolveAndCoarsenLocation(user.lat, user.lon, user.id)"), "points use coarsened coords, not raw");
+assert.ok(wr3.includes("resolveAndCoarsenLocation(user.lat, user.lon, user.id)"), "points use coarsened coords, not raw");
 console.log("PASS: Globe counts and drawn points share one source; hidden excluded; <5 merged; coords coarsened");
+
+// --- 12. Bug A/B regression: mood chain + scene width contract -------------
+console.log("--- Bug A/B regressions ---");
+const wrA = readFileSync("src/data/worldRegions.ts", "utf8");
+assert.ok(wr3.includes('String(rawLabelOrKey ?? "")'), "normalizeMoodKey coerces non-string mood");
+const fsSrc2 = readFileSync("src/firebase/firestore.ts", "utf8");
+assert.ok(
+  fsSrc2.includes('typeof data.moodLabel === "string" && data.moodLabel.trim()'),
+  "mapGlobeDocToUser coerces numeric moodLabel",
+);
+const iconSrc = readFileSync("src/components/MoodIcon.tsx", "utf8");
+assert.ok(iconSrc.includes("MOOD_COLORS[mood as OnyMood]"), "MoodIcon falls back on unknown mood");
+const css2 = readFileSync("src/index.css", "utf8");
+assert.ok(css2.includes("max-width: 480px"), "scene capped and centered on wide frames");
+assert.ok(css.includes(".diorama-sky-flow"), "sky in-flow defines canvas height (width never from height)");
+pass++;
+console.log("PASS: mood chain + scene width contracts hold");
