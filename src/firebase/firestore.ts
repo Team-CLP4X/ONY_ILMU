@@ -15,6 +15,11 @@ import {
 } from "firebase/firestore";
 import { auth, db } from "./config.ts";
 import { containsCrisisLanguage } from "../utils/communityPostHelpers";
+import {
+  normalizeGlobeUser,
+  normalizeCommunityMessage,
+  normalizeCommunityPost,
+} from "../utils/communityNormalizer";
 import type { FirestoreMerchant } from "../data/merchants.ts";
 export type { FirestoreMerchant };
 
@@ -995,34 +1000,15 @@ export async function deleteConversation(uid: string, conversationId: string): P
 
 function mapGlobeDocToUser(
   docId: string,
-  data: Partial<FirestoreGlobeUser>,
+  data: unknown,
   currentUid: string,
 ): FirestoreGlobeUser {
-  const ownerUid = typeof data.ownerUid === "string" && data.ownerUid.trim() ? data.ownerUid.trim() : docId;
-  const numericId =
-    typeof data.id === "number" && Number.isFinite(data.id) && data.id > 0
-      ? data.id
-      : getDeterministicNodeNumber(ownerUid);
-  const isMe = Boolean(currentUid && (docId === currentUid || ownerUid === currentUid));
-
+  // Single normalizer pass: raw snapshot data never reaches components.
+  const n = normalizeGlobeUser(docId, data, currentUid);
   return {
-    id: numericId,
-    ownerUid,
-    moodGlow: (data.moodGlow as FirestoreGlobeUser["moodGlow"]) || "neutral",
-    moodKey: typeof data.moodKey === "string" ? data.moodKey : undefined,
-    moodLabel: typeof data.moodLabel === "string" && data.moodLabel.trim()
-      ? data.moodLabel
-      : typeof data.moodLabel === "number"
-        ? String(data.moodLabel)
-        : "none",
-    discoverable: Boolean(data.discoverable),
-    acceptsMessages: data.acceptsMessages !== false,
-    minLevel: typeof data.minLevel === "number" ? data.minLevel : 0,
-    lon: typeof data.lon === "number" ? data.lon : 101.6869,
-    lat: typeof data.lat === "number" ? data.lat : 3.139,
-    regionName: typeof data.regionName === "string" ? data.regionName : undefined,
-    isMe,
-    updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : undefined,
+    ...n,
+    id: n.id > 0 ? n.id : getDeterministicNodeNumber(n.ownerUid),
+    moodKey: n.moodKey,
   };
 }
 
@@ -1082,7 +1068,7 @@ export async function listGlobeUsers(myUid?: string): Promise<FirestoreGlobeUser
     const byOwner = new Map<string, FirestoreGlobeUser>();
     for (const d of visibleSnap.docs) {
       const raw = d.data() as Record<string, unknown>;
-      if (!raw.recordType && typeof raw.moodGlow === "string" && raw.discoverable === true) {
+      if (!raw.recordType && raw.discoverable === true) {
         const mapped = mapGlobeDocToUser(d.id, raw as Partial<FirestoreGlobeUser>, currentUid);
         byOwner.set(mapped.ownerUid, mapped);
       }
@@ -1090,7 +1076,7 @@ export async function listGlobeUsers(myUid?: string): Promise<FirestoreGlobeUser
 
     if (mySnap && mySnap.exists()) {
       const raw = mySnap.data() as Record<string, unknown>;
-      if (!raw.recordType && typeof raw.moodGlow === "string") {
+      if (!raw.recordType) {
         const myNode = mapGlobeDocToUser(mySnap.id, raw as Partial<FirestoreGlobeUser>, currentUid);
         byOwner.set(myNode.ownerUid, { ...myNode, isMe: true });
       }
@@ -1141,7 +1127,7 @@ export function subscribeVisibleGlobeUsers(
       latestPeers = snap.docs
         .filter((d) => {
           const raw = d.data() as Record<string, unknown>;
-          return !raw.recordType && typeof raw.moodGlow === "string" && raw.discoverable === true;
+          return !raw.recordType && raw.discoverable === true;
         })
         .map((d) => mapGlobeDocToUser(d.id, d.data() as Partial<FirestoreGlobeUser>, currentUid));
       emit();
@@ -1157,7 +1143,7 @@ export function subscribeVisibleGlobeUsers(
     (snap) => {
       if (snap.exists()) {
         const raw = snap.data() as Record<string, unknown>;
-        if (!raw.recordType && typeof raw.moodGlow === "string") {
+        if (!raw.recordType) {
           latestMe = mapGlobeDocToUser(snap.id, raw as Partial<FirestoreGlobeUser>, currentUid);
         }
       }
@@ -1389,28 +1375,9 @@ export function deduplicateCommunityPostList(
   return orderedIds.map((id) => byId.get(id)!).filter(Boolean);
 }
 
-function mapDocToCommunityPost(docId: string, raw: Record<string, unknown>): FirestoreCommunityPost {
-  const likeRecords = normalizeLikeRecords(raw.likeRecords);
-  const comments = normalizePostComments(raw.comments);
-  return {
-    id: docId,
-    author: String(raw.author || "Anonymous"),
-    authorId: String(raw.authorId || ""),
-    title: String(raw.title || ""),
-    body: String(raw.body || ""),
-    category: String(raw.category || "General"),
-    likes: likeRecords.length,
-    likeRecords,
-    comments,
-    ...(raw.media === "image" || raw.media === "voice" ? { media: raw.media } : {}),
-    ...(raw.imageUrl ? { imageUrl: String(raw.imageUrl) } : {}),
-    ...(raw.audioUrl ? { audioUrl: String(raw.audioUrl) } : {}),
-    ...(typeof raw.audioDuration === "number" ? { audioDuration: raw.audioDuration } : {}),
-    createdAt: String(raw.createdAt || new Date().toISOString()),
-    ...(raw.updatedAt ? { updatedAt: String(raw.updatedAt) } : {}),
-    ...(raw.moderationStatus === "flagged_review" ? { moderationStatus: "flagged_review" as const } : {}),
-    ...(raw.crisisFlagged === true ? { crisisFlagged: true } : {}),
-  };
+function mapDocToCommunityPost(docId: string, raw: unknown): FirestoreCommunityPost {
+  // Single normalizer pass: raw snapshot data never reaches components.
+  return normalizeCommunityPost(docId, raw);
 }
 
 export async function listCommunityPosts(maxCount = 50): Promise<FirestoreCommunityPost[]> {
@@ -2195,10 +2162,7 @@ export async function listCommunityMessages(
   try {
     const q = query(collection(db, "communityMessages"), where("toUserId", "==", targetUid));
     const snap = await getDocs(q);
-    const messages = snap.docs.map((d) => ({
-      id: d.id,
-      ...(d.data() as Omit<FirestoreCommunityMessage, "id">),
-    }));
+    const messages = snap.docs.map((d) => normalizeCommunityMessage(d.id, d.data()));
     return deduplicateCommunityMessages(messages);
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
@@ -2219,10 +2183,7 @@ export function subscribeIncomingCommunityMessages(
   return onSnapshot(
     q,
     (snap) => {
-      const msgs = snap.docs.map((d) => ({
-        id: d.id,
-        ...(d.data() as Omit<FirestoreCommunityMessage, "id">),
-      }));
+      const msgs = snap.docs.map((d) => normalizeCommunityMessage(d.id, d.data()));
       onUpdate(deduplicateCommunityMessages(msgs));
     },
     (err) => {
@@ -2242,10 +2203,7 @@ export async function listSentCommunityMessagesToNode(
     const q = query(collection(db, "communityMessages"), where("fromUserId", "==", fromUid));
     const snap = await getDocs(q);
     const filtered = snap.docs
-      .map((d) => ({
-        id: d.id,
-        ...(d.data() as Omit<FirestoreCommunityMessage, "id">),
-      }))
+      .map((d) => normalizeCommunityMessage(d.id, d.data()))
       .filter((m) => m.toUserId === toUid);
     return deduplicateCommunityMessages(filtered);
   } catch (error) {
