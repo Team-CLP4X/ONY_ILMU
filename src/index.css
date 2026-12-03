@@ -13891,32 +13891,50 @@ input, textarea, select {
 
 /* Compact Non-Blocking NodeSheet (<= 40% height, leaves right controls clear) */
 .globe-node-sheet-layer {
+  /* docked: flush to the bottom of the map area, above the bottom nav */
   position: absolute;
-  left: 8px;
-  right: 8px;
-  /* above the nav bar */
-  bottom: calc(var(--nav-height, 64px) + 8px);
+  left: 0;
+  right: 0;
+  bottom: var(--nav-height, 64px);
   z-index: 15;
   pointer-events: none;
   display: flex;
   align-items: flex-end;
-  justify-content: flex-start;
+  justify-content: stretch;
 }
 
 .globe-node-sheet {
   pointer-events: auto;
-  width: min(100%, calc(100% - 56px));
-  max-height: min(36%, 200px);
+  width: 100%;
+  /* max ~45% of the screen; content scrolls inside if longer */
+  max-height: min(45dvh, 420px);
   overflow-y: auto;
-  border-radius: 18px;
+  overscroll-behavior: contain;
+  border-radius: 24px 24px 0 0;
   background: var(--theme-surface-elevated);
   border: 1px solid var(--theme-border);
+  border-bottom: none;
   color: var(--theme-text-primary);
-  padding: 8px 12px 12px;
-  box-shadow: var(--shadow);
+  padding: 6px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -8px 24px rgba(15, 118, 110, 0.16);
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
+  box-sizing: border-box;
+  /* slide up/down animation */
+  animation: globe-sheet-slide-up 250ms ease-out;
+  transform: translateY(0);
+}
+
+@keyframes globe-sheet-slide-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .globe-node-sheet {
+    animation: none;
+  }
 }
 
 .globe-sheet-handle {
@@ -14061,8 +14079,8 @@ input, textarea, select {
 }
 
 .globe-sheet-mini-icon {
-  min-width: 36px;
-  min-height: 36px;
+  min-width: 44px;
+  min-height: 44px;
   border: 0;
   border-radius: 10px;
   background: transparent;
@@ -22518,3 +22536,87 @@ input, textarea, select {
   }
 }
 
+
+/* Node sheet content rows: cleaner hierarchy */
+.globe-sheet-mood-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.globe-mood-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--theme-primary) 10%, var(--theme-surface));
+  border: 1px solid color-mix(in srgb, var(--theme-primary) 30%, var(--theme-border));
+  font-size: calc(12px * var(--font-scale));
+  font-weight: 700;
+  color: var(--theme-text-primary);
+}
+.globe-mood-chip-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+/* mood-level colours: blue for low moods, green/amber/coral for higher ones */
+.globe-mood-chip.mood-dim .globe-mood-chip-dot,
+.globe-mood-chip.mood-neutral .globe-mood-chip-dot { background: #7c9cc4; box-shadow: 0 0 6px #7c9cc4; }
+.globe-mood-chip.mood-soft .globe-mood-chip-dot { background: #9fd0bd; box-shadow: 0 0 6px #9fd0bd; }
+.globe-mood-chip.mood-bright .globe-mood-chip-dot { background: #f2c98a; box-shadow: 0 0 6px #f2c98a; }
+.globe-mood-row-text {
+  font-size: calc(11.5px * var(--font-scale));
+  color: var(--theme-text-secondary);
+}
+.globe-send-note-btn {
+  width: 100%;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 14px;
+  background: var(--theme-primary);
+  color: var(--theme-on-primary);
+  font-size: calc(13.5px * var(--font-scale));
+  font-weight: 800;
+  cursor: pointer;
+}
+.globe-send-note-btn:hover:not(:disabled) { opacity: 0.92; }
+.globe-send-note-btn:active:not(:disabled) { transform: scale(0.985); }
+.globe-send-note-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.globe-send-note-btn:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
+}
+.globe-sheet-messages-off-note {
+  width: 100%;
+  margin: 0;
+  font-size: calc(11.5px * var(--font-scale));
+  color: var(--theme-text-secondary);
+  text-align: center;
+}
+
+/* Landscape: keep the sheet short so the map stays visible */
+@media (orientation: landscape) and (max-height: 500px) {
+  .globe-node-sheet {
+    max-height: min(60dvh, 300px);
+  }
+}
+/* 360px: slightly tighter padding */
+@media (max-width: 374px) {
+  .globe-node-sheet {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .globe-send-note-btn {
+    font-size: calc(13px * var(--font-scale));
+  }
+}

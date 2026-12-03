@@ -21,6 +21,12 @@ export interface NodeSheetProps {
   onBlock: (node: GlobeUser) => void;
 }
 
+/**
+ * Docked bottom sheet for a selected globe node.
+ * Lives inside the map container (absolute, left/right/bottom 0), flush above
+ * the bottom nav, full width of the map, rounded top corners only, slide
+ * up/down animation, max-height 45% with internal scrolling.
+ */
 export default function NodeSheet({
   node,
   countryName,
@@ -36,6 +42,7 @@ export default function NodeSheet({
   onReport,
   onBlock,
 }: NodeSheetProps) {
+  // All hooks at the top, before any early return (React error #300 guard).
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState<"report" | "block" | null>(null);
@@ -44,6 +51,7 @@ export default function NodeSheet({
   useEffect(() => {
     setMenuOpen(false);
     setConfirmAction(null);
+    setPrivacyOpen(false);
   }, [node?.id]);
 
   useEffect(() => {
@@ -57,18 +65,16 @@ export default function NodeSheet({
     return () => document.removeEventListener("pointerdown", handleOutside);
   }, [menuOpen]);
 
-  const [expanded, setExpanded] = useState(false);
   if (!node) return null;
-
-  const regionLine =
-    stateName && countryName
-      ? `${stateName}, ${countryName}`
-      : countryName || "Global Region";
-
-  const localizedMood = getLocalizedMoodLabel(resolveNodeMoodKey(node), language);
 
   const isBm = language.includes("Melayu") || language.includes("bm");
   const isZh = language.includes("中文") || language.includes("zh");
+  const regionLine =
+    stateName && countryName
+      ? `${stateName}, ${countryName}`
+      : countryName || (isBm ? "Rantau global" : isZh ? "全球区域" : "Global Region");
+  const localizedMood = getLocalizedMoodLabel(resolveNodeMoodKey(node), language);
+
   const copy = {
     closeAria:
       language === "Bahasa Melayu"
@@ -94,12 +100,6 @@ export default function NodeSheet({
         : language === "中文"
           ? `成员 #${node.id}`
           : `Member #${node.id}`,
-    moodPrefix:
-      language === "Bahasa Melayu"
-        ? "Daftar masuk emosi:"
-        : language === "中文"
-          ? "心情记录："
-          : "Mood check-in:",
     privacyInfoAria:
       language === "Bahasa Melayu"
         ? "Maklumat privasi"
@@ -130,18 +130,18 @@ export default function NodeSheet({
         : language === "中文"
           ? "打开设置"
           : "Open setting",
-    sayHi:
+    messagesOff:
       language === "Bahasa Melayu"
-        ? "Hantar nota sokongan"
+        ? "Ahli ini tidak menerima mesej buat masa ini."
+        : language === "中文"
+          ? "该成员目前不接收留言。"
+          : "This person isn't accepting messages right now.",
+    sendKindNote:
+      language === "Bahasa Melayu"
+        ? "Hantar nota mesra"
         : language === "中文"
           ? "发送暖心留言"
-          : "Send supportive note",
-    messagesOffBtn:
-      language === "Bahasa Melayu"
-        ? "Mesej dimatikan"
-        : language === "中文"
-          ? "暂不接收留言"
-          : "Not accepting messages",
+          : "Send a kind note",
     reportBtn:
       language === "Bahasa Melayu" ? "Laporkan" : language === "中文" ? "举报" : "Report",
     blockBtn:
@@ -172,7 +172,7 @@ export default function NodeSheet({
       >
         <div className="globe-sheet-handle" aria-hidden="true" />
 
-        {/* Row 1: Status dot + Member #N + region chip + mood chip */}
+        {/* Row 1: avatar dot + Member #N + region — icons right, 44px targets */}
         <div className="globe-sheet-top-row">
           <div className="globe-sheet-status-group">
             <span className={`anonymous-light mini mood-${node.moodGlow}`} aria-hidden="true" />
@@ -186,10 +186,6 @@ export default function NodeSheet({
               <span className="globe-visibility-pill is-peer">{copy.peerTag}</span>
             )}
             <span className="globe-sheet-region">{regionLine}</span>
-            <span className="globe-sheet-mood-chip">
-              <i className={`mood-dot-mini ${node.moodGlow}`} aria-hidden="true" />
-              <span>{localizedMood}</span>
-            </span>
           </div>
 
           <div className="globe-sheet-top-icons">
@@ -298,63 +294,59 @@ export default function NodeSheet({
           </div>
         )}
 
-        {/* Row 2+3: collapsed by default — expand on tap to keep the map visible */}
-        {expanded ? (
-          <>
-            <div className="globe-sheet-mood-line">
-              <span>{copy.moodPrefix}</span>
-              <strong>{localizedMood}</strong>
-            </div>
-            <div className="globe-sheet-compact-actions">
-              {isMe ? (
-                <>
-                  <button
-                    type="button"
-                    className="btn btn-secondary globe-sheet-compact-btn"
-                    onClick={onOpenMyMessages}
-                  >
-                    {copy.viewSupport}
-                  </button>
-                  <button
-                    type="button"
-                    className="globe-sheet-text-link"
-                    onClick={onOpenVisibilitySetting}
-                  >
-                    {copy.openSetting}
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  className="btn btn-primary globe-sheet-compact-btn"
-                  disabled={!node.acceptsMessages}
-                  onClick={() => onConnect(node)}
-                  aria-label={node.acceptsMessages ? copy.sayHi : copy.messagesOffBtn}
-                >
-                  {node.acceptsMessages
-                    ? (language.includes("Melayu")
-                        ? "Hantar nota mesra"
-                        : language.includes("中文")
-                          ? "发送暖心留言"
-                          : "Send a kind note")
-                    : copy.messagesOffBtn}
-                </button>
+        {/* Row 2: mood chip (colour-coded) + check-in text beside it, once */}
+        <div className="globe-sheet-mood-row">
+          <span className={`globe-mood-chip mood-${node.moodGlow}`}>
+            <i className="globe-mood-chip-dot" aria-hidden="true" />
+            <span className="globe-mood-chip-label">{localizedMood}</span>
+          </span>
+          <span className="globe-mood-row-text">
+            {isBm ? "Rekod semak emosi" : isZh ? "心情记录" : "Mood check-in"}
+          </span>
+        </div>
+
+        {/* Row 3: full-width primary button with a gentle heart icon */}
+        <div className="globe-sheet-compact-actions">
+          {isMe ? (
+            <>
+              <button
+                type="button"
+                className="btn btn-secondary globe-sheet-compact-btn"
+                onClick={onOpenMyMessages}
+              >
+                {copy.viewSupport}
+              </button>
+              <button
+                type="button"
+                className="globe-sheet-text-link"
+                onClick={onOpenVisibilitySetting}
+              >
+                {copy.openSetting}
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="btn btn-primary globe-send-note-btn"
+                disabled={!node.acceptsMessages}
+                onClick={() => onConnect(node)}
+                aria-label={node.acceptsMessages ? copy.sendKindNote : copy.messagesOff}
+              >
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z" />
+                </svg>
+                <span>
+                  {node.acceptsMessages ? copy.sendKindNote : copy.messagesOff}
+                </span>
+              </button>
+              {!node.acceptsMessages && (
+                <p className="globe-sheet-messages-off-note">{copy.messagesOff}</p>
               )}
-            </div>
-          </>
-        ) : (
-          <button
-            type="button"
-            className="globe-sheet-expand-btn"
-            onClick={() => setExpanded(true)}
-            aria-expanded={false}
-          >
-            {copy.moodPrefix} <strong>{localizedMood}</strong> ·{" "}
-            {isBm ? "Ketuk untuk maklumat" : isZh ? "点按查看详情" : "tap for details"}
-          </button>
-        )}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
 }
-
