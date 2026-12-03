@@ -1,0 +1,149 @@
+// DEV-ONLY debug harness (never reachable in production builds: gated on
+// import.meta.env.DEV). Renders the Community components in isolation with
+// mock data so layout can be measured in a real browser without signing in
+// and without touching the production database.
+import { useState } from "react";
+import { ThemeProvider } from "../theme/ThemeContext";
+import { LanguageProvider } from "../i18n/LanguageContext";
+import { CommunityWorldScene } from "../components/community/CommunityWorldScene";
+import NodeSheet from "../components/globe/NodeSheet";
+import { MoodIcon } from "../components/MoodIcon";
+import type { FirestoreCommunityPost, FirestoreGlobeUser } from "../firebase/firestore";
+import type { GlobeUser } from "../data/worldRegions";
+
+const MOCK_NODE: FirestoreGlobeUser = {
+  id: 922063,
+  ownerUid: "mock-owner-1",
+  moodGlow: "soft",
+  moodKey: "calm",
+  moodLabel: "Okay",
+  discoverable: true,
+  acceptsMessages: true,
+  minLevel: 0,
+  lon: 101.69,
+  lat: 3.14,
+  regionName: "Kuala Lumpur, Malaysia",
+};
+
+const MOCK_PEER: FirestoreGlobeUser = {
+  ...MOCK_NODE,
+  id: 845122,
+  ownerUid: "mock-owner-2",
+  moodKey: undefined as unknown as string, // intentional: missing mood field (Bug 1 repro)
+  moodLabel: undefined as unknown as string,
+  regionName: undefined,
+};
+
+const mockPosts: FirestoreCommunityPost[] = [
+  {
+    id: "p1",
+    author: "Anonymous · ONY profile",
+    authorId: "u1",
+    title: "Small win today",
+    body: "Finally finished the assignment I had been postponing all week. Sharing here so someone else feels they can too.",
+    category: "Motivation",
+    likes: 3,
+    likeRecords: [],
+    comments: [],
+    createdAt: new Date(Date.now() - 3600_000).toISOString(),
+  },
+  {
+    id: "p2",
+    author: "Anonymous",
+    authorId: "u2",
+    title: "Keep going",
+    body: "One tiny step counts.",
+    category: "Motivation",
+    likes: 0,
+    likeRecords: [],
+    comments: [],
+    createdAt: new Date(Date.now() - 7200_000).toISOString(),
+  },
+];
+
+function Harness() {
+  const [openRoom, setOpenRoom] = useState<string | null>(null);
+  const [sheetNode, setSheetNode] = useState<GlobeUser | null>(null);
+  const [brokenNode, setBrokenNode] = useState(false);
+
+  const room = openRoom === "small-wins" ? mockPosts : [];
+
+  return (
+    <div style={{ padding: 12 }}>
+      <p style={{ fontSize: 12, color: "gray" }}>
+        DEV HARNESS — mock data only, never reachable in production.
+      </p>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+        <button onClick={() => setOpenRoom(openRoom ? null : "small-wins")}>
+          Toggle RoomSheet (Small Wins, {room.length} posts)
+        </button>
+        <button onClick={() => setSheetNode(sheetNode ? null : (MOCK_NODE as unknown as GlobeUser))}>
+          Toggle MemberSheet (healthy data)
+        </button>
+        <button onClick={() => setSheetNode(sheetNode ? null : (MOCK_PEER as unknown as GlobeUser))}>
+          Toggle MemberSheet (missing mood/location)
+        </button>
+        <button onClick={() => setBrokenNode(true)}>
+          Render broken mood values (Bug 1 repro)
+        </button>
+      </div>
+
+      {/* Garden scene at real container width */}
+      <div style={{ border: "2px dashed teal" }}>
+        <CommunityWorldScene
+          categories={[
+            { category: "All", landmarkKind: "notice-board", objectKind: "notice-board", postCount: 6, unseenCount: 1, reactionTotal: 0, commentTotal: 0 },
+            { category: "General", landmarkKind: "campfire", objectKind: "campfire", postCount: 2, unseenCount: 0, reactionTotal: 0, commentTotal: 0 },
+            { category: "Study", landmarkKind: "library", objectKind: "library", postCount: 2, unseenCount: 0, reactionTotal: 0, commentTotal: 0 },
+            { category: "Relationships", landmarkKind: "garden-bench", objectKind: "garden-bench", postCount: 2, unseenCount: 0, reactionTotal: 0, commentTotal: 0 },
+            { category: "Work", landmarkKind: "desk-lamp", objectKind: "desk-lamp", postCount: 2, unseenCount: 0, reactionTotal: 0, commentTotal: 0 },
+            { category: "Self-care", landmarkKind: "moon-tower", objectKind: "moon-tower", postCount: 0, unseenCount: 0, reactionTotal: 0, commentTotal: 0 },
+            { category: "Motivation", landmarkKind: "flower-pond", objectKind: "flower-pond", postCount: 2, unseenCount: 1, reactionTotal: 0, commentTotal: 0 },
+          ] as any}
+          allVisiblePosts={mockPosts}
+          searchOpen={false}
+          searchQuery=""
+          onToggleSearch={() => {}}
+          onSearchChange={() => {}}
+          onSelectCategory={() => {}}
+          onSelectSearchPost={() => {}}
+          onOpenFeedWithSearch={() => {}}
+          onCreatePostInRoom={() => {}}
+          onOpenPost={() => {}}
+          language="English"
+        />
+      </div>
+
+      {sheetNode && (
+        <NodeSheet
+          node={sheetNode}
+          isMe={false}
+          language="English"
+          onClose={() => setSheetNode(null)}
+          onOpenMyMessages={() => {}}
+          onOpenVisibilitySetting={() => {}}
+          onConnect={() => {}}
+          onReport={() => {}}
+          onBlock={() => {}}
+        />
+      )}
+
+      {brokenNode && (
+        <div data-testid="broken-values">
+          {/* Bug 1 repro: undefined mood fields passed through MoodIcon */}
+          <MoodIcon mood={undefined as any} size={28} language="English" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function DebugHarness() {
+  return (
+    <ThemeProvider>
+      <LanguageProvider>
+        <Harness />
+      </LanguageProvider>
+    </ThemeProvider>
+  );
+}

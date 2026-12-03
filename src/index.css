@@ -22402,3 +22402,25 @@ input, textarea, select {
   background: var(--theme-danger);
   opacity: 0.9;
 }
+
+/* Error boundary fallback */
+.app-error-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: none;
+  background: var(--theme-primary);
+  color: var(--theme-on-primary);
+  font-weight: 800;
+  font-size: calc(13px * var(--font-scale, 1));
+  cursor: pointer;
+}
+.app-error-btn.ghost {
+  background: transparent;
+  border: 1px solid var(--theme-border);
+  color: var(--theme-text-primary);
+}
+.app-error-btn:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
+}

@@ -106,15 +106,20 @@ export function MoodIcon({
   language = "English",
   className = "",
 }: MoodIconProps) {
-  const c = MOOD_COLORS[mood];
+  // Defensive: mood keys from the database can be missing/unknown (legacy
+  // nodes, partial writes). An unmapped key must never crash the tree
+  // (Bug 1: blank screen from MOOD_COLORS[undefined].orb) — fall back to the
+  // neutral "okay" orb instead.
+  const safeMood: OnyMood = MOOD_COLORS[mood as OnyMood] ? (mood as OnyMood) : "okay";
+  const c = MOOD_COLORS[safeMood];
   const uid = `mood-${mood}-${size}`;
-  const mouthY = mood === "great" ? 36 : mood === "good" ? 37 : mood === "okay" ? 38 : 39;
+  const mouthY = safeMood === "great" ? 36 : safeMood === "good" ? 37 : safeMood === "okay" ? 38 : 39;
   const mouthPath =
-    mood === "great"
+    safeMood === "great"
       ? "M24 34 Q32 42 40 34" // big smile
-      : mood === "good"
+      : safeMood === "good"
         ? "M25 35 Q32 40 39 35" // smile
-        : mood === "okay"
+        : safeMood === "okay"
           ? "M26 38 H38" // neutral line
           : mood === "low"
             ? "M26 40 Q32 36 38 40" // gentle frown
@@ -127,7 +132,7 @@ export function MoodIcon({
       height={size}
       className={`ony-mood-icon ${selected ? "is-selected" : ""} ${glow ? "has-glow" : ""} ${className}`}
       role="img"
-      aria-label={moodAriaLabel(mood, language)}
+      aria-label={moodAriaLabel(safeMood, language)}
     >
       <defs>
         <radialGradient id={`${uid}_g`} cx="35%" cy="30%" r="80%">
@@ -150,7 +155,7 @@ export function MoodIcon({
         style={{ transformOrigin: "32px 32px" }}
       />
       {/* closed-eyes for difficult/low, dot eyes otherwise */}
-      {mood === "difficult" || mood === "low" ? (
+      {safeMood === "difficult" || safeMood === "low" ? (
         <g stroke={c.mouth} strokeWidth="2.6" strokeLinecap="round">
           <path d="M22 27 Q25 25 28 27" />
           <path d="M36 27 Q39 25 42 27" />
@@ -162,7 +167,7 @@ export function MoodIcon({
         </g>
       )}
       {/* small blush marks for good/great */}
-      {(mood === "good" || mood === "great") && (
+      {(safeMood === "good" || safeMood === "great") && (
         <g fill={c.mouth} opacity="0.5">
           <ellipse cx="17" cy="33" rx="4" ry="2.6" />
           <ellipse cx="47" cy="33" rx="4" ry="2.6" />

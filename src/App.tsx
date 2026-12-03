@@ -186,6 +186,7 @@ import {
   CalmingMusicModal,
 } from "./components/CalmingMusicPlayer";
 import { SupportiveMessageBubble } from "./components/SupportiveMessageBubble";
+import { AppErrorBoundary } from "./components/AppErrorBoundary";
 import { CommunityWorldScene } from "./components/community/CommunityWorldScene";
 import { LandmarkArt } from "./components/community/Landmark";
 import { CategoryHeader } from "./components/community/CategoryHeader";
@@ -7804,7 +7805,7 @@ function Community({
     }
   };
 
-  return <><PageHeader title={t.community_title} subtitle={undefined} action={<div style={{ display: "flex", gap: "8px", alignItems: "center" }}>{dbSyncing && <span className="status-badge">{t.common_syncing}</span>}<Button className="create-post-top" onClick={() => openCreatePostFlow(selectedCategory || undefined)}>+ {t.community_create_post}</Button></div>} /><section className={`page-pad community-page ${communityPageClass}`}>
+  return <><AppErrorBoundary><PageHeader title={t.community_title} subtitle={undefined} action={<div style={{ display: "flex", gap: "8px", alignItems: "center" }}>{dbSyncing && <span className="status-badge">{t.common_syncing}</span>}<Button className="create-post-top" onClick={() => openCreatePostFlow(selectedCategory || undefined)}>+ {t.community_create_post}</Button></div>} /><section className={`page-pad community-page ${communityPageClass}`}>
     <div className="community-view-switch" style={{ gridTemplateColumns: "1fr 1fr 1fr" }}>
       <Button variant={view === "globe" ? "primary" : "secondary"} onClick={() => setView("globe")}>{t.community_tab_globe}</Button>
       <Button variant={view === "posts" ? "primary" : "secondary"} onClick={() => setView("posts")}>{t.community_tab_posts}</Button>
@@ -8275,7 +8276,7 @@ function Community({
         language={language}
       />
     )}
-  </section></>;
+  </section></AppErrorBoundary></>;
 }
 
 function CreatePost({
