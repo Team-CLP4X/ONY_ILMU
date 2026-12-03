@@ -70,6 +70,12 @@ function Harness() {
 
   return (
     <div style={{ padding: 12 }}>
+      {/* Fake bottom nav replicating the real shell for overlap measurement */}
+      <div
+        className="bottom-nav"
+        style={{ position: "fixed", bottom: 0, left: 0, right: 0, height: "calc(64px + env(safe-area-inset-bottom, 0px))", zIndex: 200 }}
+        data-testid="probe-nav"
+      />
       <p style={{ fontSize: 12, color: "gray" }}>
         DEV HARNESS — mock data only, never reachable in production.
       </p>
