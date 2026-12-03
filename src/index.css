@@ -15890,7 +15890,7 @@ input, textarea, select {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 6px 14px 6px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
   overflow: hidden;
 }
 
