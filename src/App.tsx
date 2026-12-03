@@ -187,6 +187,8 @@ import {
 } from "./components/CalmingMusicPlayer";
 import { SupportiveMessageBubble } from "./components/SupportiveMessageBubble";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
+import { DebugPanel } from "./debug/DebugPanel";
+import { createPortal } from "react-dom";
 import { CommunityWorldScene } from "./components/community/CommunityWorldScene";
 import { LandmarkArt } from "./components/community/Landmark";
 import { CategoryHeader } from "./components/community/CategoryHeader";
@@ -13890,10 +13892,25 @@ function App() {
   return (
     <LanguageProvider>
       <ThemeProvider>
+        {import.meta.env.DEV &&
+          new URLSearchParams(window.location.search).get("debug") === "1" && (
+            <DebugPanelMount />
+          )}
         <AppInner />
       </ThemeProvider>
     </LanguageProvider>
   );
+}
+
+/** DEV-only mount: portals the debug panel to document.body. */
+function DebugPanelMount() {
+  const [el] = useState(() => {
+    const d = document.createElement("div");
+    d.setAttribute("data-debug-mount", "1");
+    document.body.appendChild(d);
+    return d;
+  });
+  return createPortal(<DebugPanel />, el);
 }
 
 export default App;
