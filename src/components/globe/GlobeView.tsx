@@ -448,7 +448,7 @@ export default function GlobeView({
           center: [104.5, 9.5],
           zoom: 2.4,
           minZoom: 0.7,
-          maxZoom: 11,
+          maxZoom: 5.9, // state level is the deepest view — no empty white zoom-ins
           attributionControl: false,
           dragRotate: true,
           touchZoomRotate: true,
@@ -620,13 +620,19 @@ export default function GlobeView({
     const map = mapRef.current;
     if (!map || !cameraTarget) return;
     interactionTimestampRef.current = Date.now();
+    // P2A: when a node sheet is open, pad the bottom so the selected node
+    // lands in the visible area ABOVE the sheet instead of behind it.
+    const sheetOpen = Boolean(selectedNodeId);
     map.flyTo({
       center: [cameraTarget.lon, cameraTarget.lat],
       zoom: cameraTarget.zoom,
       duration: reducedMotion ? 0 : 850,
       essential: true,
+      padding: sheetOpen
+        ? { bottom: Math.min(240, Math.round(map.getCanvas().clientHeight * 0.35)) }
+        : { bottom: 0, top: 0, left: 0, right: 0 },
     });
-  }, [cameraTarget, reducedMotion]);
+  }, [cameraTarget, reducedMotion, selectedNodeId]);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -706,7 +712,7 @@ export default function GlobeView({
             key={lbl.key}
             className={`globe-geo-label ${lbl.kind}`}
             style={{
-              transform: `translate3d(${lbl.x}px, ${lbl.y}px, 0) translate(-50%, -50%)`,
+              transform: `translate3d(${lbl.x}px, ${lbl.y}px, 0) translate(-50%, -130%)`,
             }}
           >
             {lbl.text}

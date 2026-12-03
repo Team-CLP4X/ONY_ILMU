@@ -784,8 +784,28 @@ export function reverseLookupCameraLocation(
     }
   }
 
-  // Open ocean / unrecognized
+  // Open ocean / unrecognized: fall back to the NEAREST region so the
+  // breadcrumb stays meaningful instead of collapsing to "World" while a
+  // country is clearly on screen.
   if (!matchedCountry) {
+    let nearest: StateProvinceRegion | null = null;
+    let nearestDist = Infinity;
+    for (const st of STATE_PROVINCES) {
+      const d = distSq(nLon, clampedLat, st.lon, st.lat);
+      if (d < nearestDist) {
+        nearestDist = d;
+        nearest = st;
+      }
+    }
+    if (nearest) {
+      const nearestCountry = normalizeCountryDisplayName(nearest.country);
+      return {
+        level: zoom >= 4.5 ? "state" : "country",
+        country: nearestCountry,
+        state: zoom >= 4.5 ? nearest.name : null,
+        isOcean: true,
+      };
+    }
     return {
       level: "world",
       country: null,

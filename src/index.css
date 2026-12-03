@@ -22443,3 +22443,68 @@ input, textarea, select {
   outline: 2px solid var(--theme-primary);
   outline-offset: 2px;
 }
+
+/* P2C: mood chip in node sheet top row */
+.globe-sheet-mood-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  background: var(--theme-surface-elevated);
+  border: 1px solid var(--theme-border);
+  color: var(--theme-text-primary);
+  font-size: calc(11.5px * var(--font-scale));
+  font-weight: 600;
+}
+
+/* P2A/P2C: selected node pulsing ring */
+.globe-map-node.selected::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid var(--theme-primary);
+  animation: globe-selected-pulse 1.8s ease-out infinite;
+}
+@keyframes globe-selected-pulse {
+  0% { transform: scale(0.85); opacity: 0.9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .globe-map-node.selected::after {
+    animation: none;
+    opacity: 0.6;
+    transform: none;
+  }
+}
+
+/* P2B: label halo + offset above the dot */
+.globe-geo-label {
+  text-shadow:
+    0 0 3px var(--theme-surface),
+    0 0 6px var(--theme-surface),
+    0 1px 2px color-mix(in srgb, var(--theme-surface) 90%, transparent);
+}
+.globe-geo-label.kind-state {
+  font-size: calc(10px * var(--font-scale));
+  opacity: 0.85;
+}
+
+/* P2C: floating controls slide up (out of the way) while a node sheet is open */
+.globe-floating-controls {
+  transition: transform 0.25s ease;
+}
+.globe-floating-controls.sheet-open {
+  transform: translateY(-70px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .globe-floating-controls {
+    transition: none;
+  }
+  .globe-floating-controls.sheet-open {
+    transform: none;
+  }
+}
+

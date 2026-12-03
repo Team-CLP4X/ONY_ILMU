@@ -21,3 +21,9 @@ logs/
 /.opencode-skills/
 
 .vercel/
+
+# probe artifacts (untracked, local only)
+probe-*.png
+sweep-out*.json
+probe-out.json
+sweep-*.png

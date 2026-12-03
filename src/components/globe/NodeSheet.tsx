@@ -172,7 +172,7 @@ export default function NodeSheet({
       >
         <div className="globe-sheet-handle" aria-hidden="true" />
 
-        {/* Row 1: Status pill + region + collapsed (i) + overflow (...) + close */}
+        {/* Row 1: Status dot + Member #N + region chip + mood chip */}
         <div className="globe-sheet-top-row">
           <div className="globe-sheet-status-group">
             <span className={`anonymous-light mini mood-${node.moodGlow}`} aria-hidden="true" />
@@ -186,6 +186,10 @@ export default function NodeSheet({
               <span className="globe-visibility-pill is-peer">{copy.peerTag}</span>
             )}
             <span className="globe-sheet-region">{regionLine}</span>
+            <span className="globe-sheet-mood-chip">
+              <i className={`mood-dot-mini ${node.moodGlow}`} aria-hidden="true" />
+              <span>{localizedMood}</span>
+            </span>
           </div>
 
           <div className="globe-sheet-top-icons">

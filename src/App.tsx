@@ -7390,20 +7390,33 @@ function Community({
     [flyTo, focusedCountry],
   );
 
-  const handleNodeTap = useCallback((nodeItem: GlobeNodeDisplayItem) => {
-    setVisibilitySheetOpen(false);
-    setSelectedNodeInfo({
-      user: nodeItem.user,
-      country: nodeItem.countryName,
-      state: nodeItem.stateName,
-      isHiddenSelf: nodeItem.isHiddenSelf,
-    });
-  }, []);
+  const handleNodeTap = useCallback(
+    (nodeItem: GlobeNodeDisplayItem) => {
+      setVisibilitySheetOpen(false);
+      setSelectedNodeInfo({
+        user: nodeItem.user,
+        country: nodeItem.countryName,
+        state: nodeItem.stateName,
+        isHiddenSelf: nodeItem.isHiddenSelf,
+      });
+      // P2A: always fly the camera to the selected node at a moderate zoom
+      // (region/state level, never max) so the sheet never opens far away.
+      setMapZoom(4.2);
+      flyTo(
+        nodeItem.lon,
+        nodeItem.lat,
+        4.2,
+        nodeItem.countryName ?? null,
+        nodeItem.stateName ?? null,
+      );
+    },
+    [flyTo],
+  );
 
   const handleResetView = useCallback(() => {
     setSelectedNodeInfo(null);
-    setMapZoom(1.55);
-    flyTo(104.5, 9.5, 1.55, null, null);
+    setMapZoom(2.4);
+    flyTo(104.5, 9.5, 2.4, null, null);
   }, [flyTo]);
 
   const handleFindMyNode = useCallback(() => {
@@ -7807,7 +7820,7 @@ function Community({
     }
   };
 
-  return <><AppErrorBoundary><PageHeader title={t.community_title} subtitle={undefined} action={<div style={{ display: "flex", gap: "8px", alignItems: "center" }}>{dbSyncing && <span className="status-badge">{t.common_syncing}</span>}<Button className="create-post-top" onClick={() => openCreatePostFlow(selectedCategory || undefined)}>+ {t.community_create_post}</Button></div>} /><section className={`page-pad community-page ${communityPageClass}`}>
+  return <><PageHeader title={t.community_title} subtitle={undefined} action={<div style={{ display: "flex", gap: "8px", alignItems: "center" }}>{dbSyncing && <span className="status-badge">{t.common_syncing}</span>}<Button className="create-post-top" onClick={() => openCreatePostFlow(selectedCategory || undefined)}>+ {t.community_create_post}</Button></div>} /><section className={`page-pad community-page ${communityPageClass}`}>
     <div className="community-view-switch" style={{ gridTemplateColumns: "1fr 1fr 1fr" }}>
       <Button variant={view === "globe" ? "primary" : "secondary"} onClick={() => setView("globe")}>{t.community_tab_globe}</Button>
       <Button variant={view === "posts" ? "primary" : "secondary"} onClick={() => setView("posts")}>{t.community_tab_posts}</Button>
@@ -7819,6 +7832,7 @@ function Community({
         {t.community_node_tab_short} ({visibleMySupportMessages.length})
       </Button>
     </div>
+    <AppErrorBoundary title="The community globe hit a snag" backLabel="Back to the garden" onBack={() => { setView("posts"); setSelectedCategory(null); }} retryKey={"globe-" + normalizedGlobeUsers.length + "-" + mapZoom}>
     {view === "globe" && <>
       <div className="globe-stage-shell">
         <GlobeBreadcrumb
@@ -7884,6 +7898,7 @@ function Community({
           />
         )}
 
+        <div className={selectedNodeInfo ? "globe-floating-controls sheet-open" : "globe-floating-controls"}>
         <GlobeControls
           viewMode={globeMode}
           discoverable={discoverable}
@@ -7901,6 +7916,7 @@ function Community({
           isSheetOpen={Boolean(selectedNodeInfo || visibilitySheetOpen)}
           language={language}
         />
+        </div>
 
         <NodeSheet
           node={selectedNodeInfo?.user ?? null}
@@ -8040,6 +8056,8 @@ function Community({
         )}
       </div>
     </>}
+    </AppErrorBoundary>
+    <AppErrorBoundary title="Community posts hit a snag" backLabel="Back to the garden" onBack={() => { setSelectedCategory(null); setView("globe"); }} retryKey={"posts-" + posts.length}>
     {view === "posts" && (
       <div className="posts-stage-shell">
         {selectedCategory === null ? (
@@ -8212,6 +8230,8 @@ function Community({
         />
       </div>
     )}
+    </AppErrorBoundary>
+    <AppErrorBoundary title="Your node screen hit a snag" backLabel="Back to the garden" onBack={() => { setView("globe"); setSelectedCategory(null); }} retryKey={"myNode-" + visibleMySupportMessages.length}>
     {view === "myNode" && (
       <MyNodeTab
         currentUid={cleanUid}
@@ -8278,7 +8298,8 @@ function Community({
         language={language}
       />
     )}
-  </section></AppErrorBoundary></>;
+    </AppErrorBoundary>
+  </section></>;
 }
 
 function CreatePost({
