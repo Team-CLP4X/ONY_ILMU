@@ -57,6 +57,7 @@ export default function NodeSheet({
     return () => document.removeEventListener("pointerdown", handleOutside);
   }, [menuOpen]);
 
+  const [expanded, setExpanded] = useState(false);
   if (!node) return null;
 
   const regionLine =
@@ -66,7 +67,6 @@ export default function NodeSheet({
 
   const localizedMood = getLocalizedMoodLabel(resolveNodeMoodKey(node), language);
 
-  const [expanded, setExpanded] = useState(false);
   const isBm = language.includes("Melayu") || language.includes("bm");
   const isZh = language.includes("中文") || language.includes("zh");
   const copy = {

@@ -21800,6 +21800,16 @@ input, textarea, select {
 .diorama-viewport::-webkit-scrollbar {
   display: none;
 }
+/* room for badges above the first object and labels below the last one */
+.diorama-canvas {
+  padding-top: 18px;
+  padding-bottom: 10px;
+  box-sizing: border-box;
+}
+.diorama-object .diorama-lantern-badge {
+  top: 0;
+  right: 0;
+}
 .diorama-viewport.is-gliding {
   pointer-events: none;
 }

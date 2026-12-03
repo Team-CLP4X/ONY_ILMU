@@ -74,7 +74,7 @@ export const SCENE_ROOMS: SceneRoomConfig[] = [
     artKind: "notice-board",
     imagePath: null,
     xPercent: 50,
-    yPercent: 7,
+    yPercent: 10,
     widthPercent: 22,
     glowColor: "var(--theme-companion-glow)",
     zLayer: 2,
