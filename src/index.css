@@ -21787,7 +21787,13 @@ input, textarea, select {
   /* no inner-box look: blend into the page background */
   border: none;
   border-radius: 0;
-  background: var(--theme-bg);
+  /* scene-coloured backdrop extends to the sides on wide frames */
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--theme-gradient-start) 30%, var(--theme-surface-soft)),
+    color-mix(in srgb, var(--theme-gradient-end) 18%, var(--theme-surface)) 60%,
+    var(--theme-surface)
+  );
   box-shadow: none;
   scrollbar-width: none;
 }
@@ -21799,9 +21805,11 @@ input, textarea, select {
 }
 .diorama-canvas {
   position: relative;
-  /* aspect-ratio scaling: canvas height follows its width (360px-safe) */
-  aspect-ratio: 9 / 20;
-  min-height: 460px;
+  width: 100%;
+  /* height comes from the in-flow sky SVG (width x 640/360) — width is never
+     derived from height, fixing the shrunken-scene bug on wide frames. */
+  max-width: 480px;
+  margin: 0 auto;
 }
 .diorama-layer {
   position: absolute;
@@ -21809,6 +21817,17 @@ input, textarea, select {
   pointer-events: none;
   will-change: transform;
   overflow: hidden;
+}
+/* in-flow sky: defines canvas height (height follows width) */
+.diorama-sky-flow {
+  position: relative;
+  width: 100%;
+  pointer-events: none;
+}
+.diorama-sky-flow .diorama-svg {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 .diorama-layer-island {
   pointer-events: none;

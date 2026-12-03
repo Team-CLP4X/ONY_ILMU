@@ -424,8 +424,8 @@ export function CommunityWorldScene({
               aria-label={gardenTitle}
             >
               <div className="diorama-canvas" style={{ height: `${SCENE_HEIGHT_FACTOR * 100}%` }}>
-                {/* Sky layer (parallax slowest) */}
-                <div className="diorama-layer diorama-layer-sky" aria-hidden="true">
+                {/* Sky layer (in-flow: canvas height follows width, never height) */}
+                <div className="diorama-layer-sky diorama-sky-flow" aria-hidden="true">
                   <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" className="diorama-svg" fill="none">
                     <defs>
                       <linearGradient id="dioSky" x1="0" y1="0" x2="0" y2="1">

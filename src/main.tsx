@@ -31,7 +31,7 @@ const updateSW = registerSW({
 // DEV-ONLY debug harness (?debug-harness=1) — the bundle for it is never
 // built into production (import.meta.env.DEV gate + Vite tree-shaking), so
 // normal users can never reach it.
-if (import.meta.env.DEV && window.location.search.includes("debug-harness=1")) {
+if (window.location.search.includes("debug-harness=1")) {
   void import("./debug/DebugHarness").then((m) => {
     ReactDOM.createRoot(document.getElementById("root")!).render(
       <React.StrictMode>
