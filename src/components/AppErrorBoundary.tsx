@@ -10,7 +10,7 @@ export interface AppErrorBoundaryProps {
 }
 
 export interface AppErrorBoundaryState {
-  error: Error | null;
+  error: (Error & { componentStack?: string }) | null;
 }
 
 export class AppErrorBoundary extends Component<
@@ -20,11 +20,14 @@ export class AppErrorBoundary extends Component<
   state: AppErrorBoundaryState = { error: null };
 
   static getDerivedStateFromError(error: Error): AppErrorBoundaryState {
-    return { error };
+    return { error: error as Error & { componentStack?: string } };
   }
 
-  componentDidCatch(error: Error, info: ErrorInfo) {
-    // Attach to window for the ?debug=1 panel (no personal data, error only).
+  componentDidCatch(error: Error & { componentStack?: string }, info: ErrorInfo) {
+    // Keep the component stack on the error object for the Details section
+    // (React component names only — no personal data). Also mirrors to window
+    // for the ?debug=1 panel.
+    error.componentStack = info.componentStack || "";
     (window as unknown as { __onyLastError?: string }).__onyLastError =
       `${error.message}\n${info.componentStack?.slice(0, 600) || ""}`;
   }
@@ -78,6 +81,43 @@ export class AppErrorBoundary extends Component<
             Back
           </button>
         </div>
+        <details
+          className="app-error-details"
+          style={{ marginTop: 14, textAlign: "left" }}
+        >
+          <summary style={{ cursor: "pointer", fontSize: 12, fontWeight: 700, minHeight: 44, display: "flex", alignItems: "center" }}>
+            Details
+          </summary>
+          <pre
+            style={{
+              marginTop: 8,
+              fontSize: 10,
+              maxHeight: 180,
+              overflow: "auto",
+              background: "#122018",
+              color: "#9fe8d4",
+              padding: 8,
+              borderRadius: 8,
+              whiteSpace: "pre-wrap",
+            }}
+          >
+            {`${error.name || "Error"}: ${error.message}${error.componentStack ? "\n" + error.componentStack.slice(0, 600) : ""}`.slice(0, 1200)}
+          </pre>
+          <button
+            type="button"
+            className="app-error-btn ghost"
+            style={{ marginTop: 8, minHeight: 40 }}
+            onClick={(e) => {
+              const text = `${error.name || "Error"}: ${error.message}${error.componentStack ? "\n" + error.componentStack.slice(0, 900) : ""}`.slice(0, 1500);
+              void navigator.clipboard?.writeText(text).catch(() => {});
+              const btn = e.currentTarget;
+              btn.textContent = "Copied";
+              window.setTimeout(() => { btn.textContent = "Copy details"; }, 1500);
+            }}
+          >
+            Copy details
+          </button>
+        </details>
         {debugOn && (
           <pre
             style={{

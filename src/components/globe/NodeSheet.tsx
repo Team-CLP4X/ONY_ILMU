@@ -325,8 +325,15 @@ export default function NodeSheet({
                   className="btn btn-primary globe-sheet-compact-btn"
                   disabled={!node.acceptsMessages}
                   onClick={() => onConnect(node)}
+                  aria-label={node.acceptsMessages ? copy.sayHi : copy.messagesOffBtn}
                 >
-                  {node.acceptsMessages ? copy.sayHi : copy.messagesOffBtn}
+                  {node.acceptsMessages
+                    ? (language.includes("Melayu")
+                        ? "Hantar nota mesra"
+                        : language.includes("中文")
+                          ? "发送暖心留言"
+                          : "Send a kind note")
+                    : copy.messagesOffBtn}
                 </button>
               )}
             </div>

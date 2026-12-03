@@ -1010,7 +1010,11 @@ function mapGlobeDocToUser(
     ownerUid,
     moodGlow: (data.moodGlow as FirestoreGlobeUser["moodGlow"]) || "neutral",
     moodKey: typeof data.moodKey === "string" ? data.moodKey : undefined,
-    moodLabel: data.moodLabel || "none",
+    moodLabel: typeof data.moodLabel === "string" && data.moodLabel.trim()
+      ? data.moodLabel
+      : typeof data.moodLabel === "number"
+        ? String(data.moodLabel)
+        : "none",
     discoverable: Boolean(data.discoverable),
     acceptsMessages: data.acceptsMessages !== false,
     minLevel: typeof data.minLevel === "number" ? data.minLevel : 0,

@@ -12191,7 +12191,7 @@ function getNodeThreadDayKey(iso: string | undefined): string {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 }
 
-function CommunityMember({
+export function CommunityMember({
   back,
   user,
   currentUid = "",

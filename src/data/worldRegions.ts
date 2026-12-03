@@ -34,7 +34,10 @@ export function normalizeMoodKey(
     if (level === 1) return "difficult";
   }
 
-  const raw = (rawLabelOrKey || "").trim().toLowerCase();
+  // Defensive: legacy documents can store moodKey/moodLabel as numbers or
+  // other non-strings. Coerce to string before trim/lowercase — a non-string
+  // value previously crashed the whole member screen (Bug A).
+  const raw = String(rawLabelOrKey ?? "").trim().toLowerCase();
   if (raw === "great" || raw === "sangat baik" || raw === "极好") return "great";
   if (raw === "good" || raw === "baik" || raw === "不错" || raw === "higher mood") return "good";
   if (raw === "calm" || raw === "tenang" || raw === "平静" || raw === "reflective") return "calm";
