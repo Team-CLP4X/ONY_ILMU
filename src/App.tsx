@@ -2769,6 +2769,16 @@ function AppInner() {
     setSelectedPost((prev) => (prev && prev.id === updatedPost.id ? updatedPost : prev));
   };
 
+  const handleSeeInGarden = useCallback((cat: string) => {
+    // Return to Community > Posts with the created post's room selected
+    setTab("community");
+    navigate("main");
+    // Set the room via the shared createPostInitialCategory bridge
+    setCreatePostInitialCategory(cat && cat !== "All" ? cat : "General");
+    // Signal Community to select this room
+    window.dispatchEvent(new CustomEvent("ony-select-room", { detail: cat }));
+  }, [setTab, navigate, setCreatePostInitialCategory]);
+
   const handleCreatePost = async (newPost: Omit<FirestoreCommunityPost, "id">) => {
     if (!currentUser?.uid) {
       notify(
@@ -3313,7 +3323,7 @@ function AppInner() {
                 claimedVoucher={activeClaimedVoucher}
               />
             )}
-            {screen === "post" && <CreatePost back={back} notify={notify} displayName={displayName} currentUid={effectiveUid} initialCategory={createPostInitialCategory} onPostCreated={handleCreatePost} />}
+            {screen === "post" && <CreatePost back={back} notify={notify} displayName={displayName} currentUid={effectiveUid} initialCategory={createPostInitialCategory} onPostCreated={handleCreatePost} onSeeInGarden={(cat) => { handleSeeInGarden(cat); }} />}
             {screen === "privacy" && <Privacy back={back} notify={notify} memoryCount={memories.length} useActiveMemories={useActiveMemories} setUseActiveMemories={setUseActiveMemories} reviewMemories={() => goTab("memory")} clearMemories={handleClearMemories} onDeleteAccount={handleDeleteAccount} navigate={navigate} />}
             {screen === "systemLogs" && <SystemLogsView back={back} notify={notify} currentUser={currentUser} />}
             {screen === "adminReports" && <AdminReportsView back={back} notify={notify} />}
@@ -6897,7 +6907,20 @@ function Community({
   const { t, language } = useLanguage();
   const { postsViewMode, setPostsViewMode } = useTheme();
   const cleanUid = currentUid.trim();
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(() => {
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(() => {  useEffect(() => {
+    const onSelectRoom = (e: Event) => {
+      const cat = (e as CustomEvent).detail;
+      if (typeof cat === "string" && cat) {
+        setSelectedCategory(cat);
+        setView("posts");
+        setHeroCollapsed(false);
+      }
+    };
+    window.addEventListener("ony-select-room", onSelectRoom);
+    return () => window.removeEventListener("ony-select-room", onSelectRoom);
+  }, []);
+
+
     try {
       return sessionStorage.getItem("ony_posts_selected_category");
     } catch {
@@ -8326,6 +8349,7 @@ export function CreatePost({
   currentUid = "",
   initialCategory = "General",
   onPostCreated,
+  onSeeInGarden,
 }: {
   back: () => void;
   notify: (s: string) => void;
@@ -8333,6 +8357,7 @@ export function CreatePost({
   currentUid?: string;
   initialCategory?: string;
   onPostCreated?: (post: Omit<FirestoreCommunityPost, "id">) => Promise<void>;
+  onSeeInGarden?: (category: string) => void;
 }) {
   const { t, language } = useLanguage();
   const isBm = language.includes("Melayu") || language.includes("bm");
@@ -8482,7 +8507,7 @@ export function CreatePost({
         <h1>{isBm ? "Siaran anda dikongsi 🌱" : isZh ? "您的帖子已分享 🌱" : "Your post is shared 🌱"}</h1>
         <p>{isBm ? "Terima kasih kerana berkongsi dengan komuniti." : isZh ? "感谢您与社区分享。" : "Thank you for sharing with the community."}</p>
         <Button onClick={() => { setPosted(false); back(); }}>{t.community_return_feed}</Button>
-        <Button variant="ghost" onClick={() => { setPosted(false); back(); notify(postedRoom.name[langKey]); }}>
+        <Button variant="ghost" onClick={() => { setPosted(false); onSeeInGarden?.(category); }}>
           {isBm ? "Lihat di taman" : isZh ? "在花园中查看" : "See it in the garden"}
         </Button>
       </div>
