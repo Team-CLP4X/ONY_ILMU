@@ -448,7 +448,7 @@ export default function GlobeView({
           center: [104.5, 9.5],
           zoom: 2.4,
           minZoom: 0.7,
-          maxZoom: 5.9, // state level is the deepest view — no empty white zoom-ins
+          maxZoom: 13, // data is still coarse-region only; this just allows closer reading
           attributionControl: false,
           dragRotate: true,
           touchZoomRotate: true,

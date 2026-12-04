@@ -6993,6 +6993,8 @@ function Community({
   const [retryNonce, setRetryNonce] = useState(0);
   const [visibilitySheetOpen, setVisibilitySheetOpen] = useState(false);
   const [mapZoom, setMapZoom] = useState(1.55);
+  const zoomCapToastShown = useRef(false);
+  const [zoomCapToast, setZoomCapToast] = useState(false);
   const [focusedCountry, setFocusedCountry] = useState<string | null>(null);
   const [focusedState, setFocusedState] = useState<string | null>(null);
   const [cameraTarget, setCameraTarget] = useState<GlobeCameraTarget | null>(null);
@@ -7903,7 +7905,7 @@ function Community({
           viewMode={globeMode}
           discoverable={discoverable}
           onZoomIn={() => {
-            const next = Math.min(5.9, mapZoom + 1);
+            const next = Math.min(13, mapZoom + 1);
             if (next <= mapZoom) return;
             setMapZoom(next);
             flyTo(debouncedCameraState.lon, debouncedCameraState.lat, next, cameraLocation.country, cameraLocation.state);
@@ -7914,7 +7916,13 @@ function Community({
             setMapZoom(next);
             flyTo(debouncedCameraState.lon, debouncedCameraState.lat, next, null, null);
           }}
-          zoomCapped={mapZoom >= 5.9}
+          zoomCappedFlag={mapZoom >= 12}
+          onZoomCapReached={() => {
+            if (zoomCapToastShown.current) return;
+            zoomCapToastShown.current = true;
+            setZoomCapToast(true);
+            window.setTimeout(() => setZoomCapToast(false), 2500);
+          }}
           onToggleViewMode={() =>
             setGlobeMode((prev) => (prev === "globe" ? "list" : "globe"))
           }

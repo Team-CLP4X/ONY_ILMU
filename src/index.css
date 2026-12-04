@@ -22806,3 +22806,29 @@ input, textarea, select {
     transition: none;
   }
 }
+
+/* BUG 2: privacy zoom-cap toast — anchored at top of map, outside controls */
+.globe-zoom-cap-toast {
+  position: fixed;
+  top: calc(60px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  max-width: min(90vw, 320px);
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--theme-surface) 95%, transparent);
+  border: 1px solid var(--theme-border);
+  color: var(--theme-text-primary);
+  font-size: calc(11.5px * var(--font-scale));
+  text-align: center;
+  box-shadow: var(--shadow);
+  animation: zoom-toast-in 200ms ease-out;
+}
+@keyframes zoom-toast-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(-6px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .globe-zoom-cap-toast { animation: none; }
+}
