@@ -69,7 +69,7 @@ function Harness() {
   const room = openRoom === "small-wins" ? mockPosts : [];
 
   return (
-    <div style={{ padding: 12 }}>
+    <div style={{ padding: 12, "--nav-height": "calc(64px + env(safe-area-inset-bottom, 0px))" } as React.CSSProperties}>
       {/* Fake bottom nav replicating the real shell for overlap measurement */}
       <div
         className="bottom-nav"

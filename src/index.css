@@ -13891,11 +13891,13 @@ input, textarea, select {
 
 /* Compact Non-Blocking NodeSheet (<= 40% height, leaves right controls clear) */
 .globe-node-sheet-layer {
-  /* docked: flush to the bottom of the map area, above the bottom nav */
-  position: absolute;
+  /* docked: flush with the bottom of the map area. The map container already
+     ends above the bottom nav (flex sibling), so bottom: 0 puts the card
+     flush against the nav edge with no blank gap under it. */
+  position: fixed;
   left: 0;
   right: 0;
-  bottom: var(--nav-height, 64px);
+  bottom: calc(var(--nav-height, 0px) + env(safe-area-inset-bottom, 0px));
   z-index: 15;
   pointer-events: none;
   display: flex;
