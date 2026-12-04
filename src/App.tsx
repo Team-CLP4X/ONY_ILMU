@@ -8390,6 +8390,7 @@ export function CreatePost({
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [volumeLevel, setVolumeLevel] = useState(0.1);
   const [recordedAudio, setRecordedAudio] = useState<{ blob: Blob; dataUrl: string; duration: number } | null>(null);
+  const [uploadStatus, setUploadStatus] = useState<string | null>(null);
   const [isPlayingPreview, setIsPlayingPreview] = useState(false);
   const [micError, setMicError] = useState<string | null>(null);
   const recorderRef = useRef<VoiceRecorder | null>(null);
@@ -8768,7 +8769,7 @@ export function CreatePost({
         {/* Sticky action bar */}
         <div className="create-post-sticky-bar">
           <span className="create-draft-indicator" aria-live="polite">
-            {isBm ? "Draf disimpan" : isZh ? "草稿已保存" : "Draft saved"}
+            {uploadStatus || (isBm ? "Draf disimpan" : isZh ? "草稿已保存" : "Draft saved")}
           </span>
           <Button
             className="full"
@@ -8788,8 +8789,9 @@ export function CreatePost({
               setSubmitting(true);
               try {
                 let hostedImageUrl, hostedAudioUrl;
-                if (media === "image" && imageFile) hostedImageUrl = (await uploadCommunityMedia(cleanUid, "posts", imageFile)).url;
-                if (media === "voice" && recordedAudio?.blob) hostedAudioUrl = (await uploadCommunityMedia(cleanUid, "voice", recordedAudio.blob)).url;
+                if (media === "image" && imageFile) { setUploadStatus("Uploading photo…"); hostedImageUrl = (await uploadCommunityMedia(cleanUid, "posts", imageFile)).url; }
+                if (media === "voice" && recordedAudio?.blob) { setUploadStatus("Uploading audio…"); hostedAudioUrl = (await uploadCommunityMedia(cleanUid, "voice", recordedAudio.blob)).url; }
+                setUploadStatus(null);
                 const authorName = postAs === "Anonymous" ? "Anonymous" : `${displayName} · ONY profile`;
                 const postPayload: Omit<FirestoreCommunityPost, "id"> = {
                   author: authorName,
