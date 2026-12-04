@@ -22964,3 +22964,73 @@ input, textarea, select {
   outline: 2px solid var(--theme-primary, #0f766e);
   outline-offset: 2px;
 }
+
+/* BUG 5: mood block toggle + success screen polish */
+.create-mood-toggle {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  color: var(--theme-text-primary);
+  font-size: calc(12.5px * var(--font-scale, 1));
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  width: 100%;
+  text-align: left;
+}
+.create-mood-toggle small {
+  color: var(--theme-text-secondary);
+  font-weight: 500;
+}
+.create-mood-toggle:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.create-post-success {
+  min-height: 60dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  gap: 0;
+}
+.create-post-success .success-mark {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 16px;
+}
+.create-post-success .success-mark .icon {
+  width: 36px;
+  height: 36px;
+}
+.create-post-success h1 {
+  font-size: calc(20px * var(--font-scale, 1));
+  margin: 0 0 6px;
+}
+.create-post-success > p {
+  margin: 0 0 20px;
+  font-size: calc(13px * var(--font-scale, 1));
+  color: var(--theme-text-secondary);
+  line-height: 1.5;
+  text-align: center;
+  max-width: 280px;
+}
+.create-post-success .btn {
+  min-height: 44px;
+  width: 100%;
+  max-width: 280px;
+  margin: 0;
+}
+.create-post-success .btn + .btn {
+  margin-top: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .create-mood-toggle svg {
+    transition: none !important;
+  }
+}

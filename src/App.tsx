@@ -8383,6 +8383,7 @@ export function CreatePost({
   const [media, setMedia] = useState<"text" | "image" | "voice">("text");
   const [guidelineError, setGuidelineError] = useState<string | null>(null);
   const [moodPick, setMoodPick] = useState<number | null>(null);
+  const [moodBlockOpen, setMoodBlockOpen] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -8561,36 +8562,46 @@ export function CreatePost({
 
         {/* Mood-first (optional, skippable) */}
         <div className="create-mood-block">
-          <span className="field-label">
+          <button
+            type="button"
+            className="create-mood-toggle"
+            onClick={() => setMoodBlockOpen((v) => !v)}
+            aria-expanded={moodBlockOpen}
+          >
             {isBm ? "Bagaimana anda berasa?" : isZh ? "您现在的感觉？" : "How are you feeling?"}{" "}
-            <small>{t.common_optional}</small>
-          </span>
-          <div className="mood-scale orb-scale" role="radiogroup" aria-label={isBm ? "Bagaimana anda berasa" : isZh ? "您现在的感觉" : "How are you feeling"}>
-            {moodOptions.map((idx) => (
-              <button
-                key={idx}
-                type="button"
-                role="radio"
-                aria-checked={moodPick === idx}
-                aria-label={moodPrompts[idx][langKey]}
-                className={"mood-orb-btn " + (moodPick === idx ? "active" : "")}
-                onClick={() => setMoodPick(moodPick === idx ? null : idx)}
-              >
-                <MoodIcon mood={MOOD_ORDER[idx]} size={moodPick === idx ? 48 : 44} selected={moodPick === idx} language={language} />
-                <small>{["Difficult", "Low", "Okay", "Good", "Great"][idx]}</small>
-              </button>
-            ))}
-          </div>
-          {moodPick !== null && (
-            <button
-              type="button"
-              className="create-prompt-chip"
-              onClick={() => {
-                setBody((b: string) => (b.trim() ? b : moodPrompts[moodPick][langKey] + " "));
-              }}
-            >
-              💡 {moodPrompts[moodPick][langKey]}
-            </button>
+            <small>({t.common_optional})</small>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ transform: moodBlockOpen ? "rotate(180deg)" : "none", transition: "transform 0.2s" }} aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          {moodBlockOpen && (
+            <>
+              <div className="mood-scale orb-scale" role="radiogroup" aria-label={isBm ? "Bagaimana anda berasa" : isZh ? "您现在的感觉" : "How are you feeling"}>
+                {moodOptions.map((idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    role="radio"
+                    aria-checked={moodPick === idx}
+                    aria-label={moodPrompts[idx][langKey]}
+                    className={"mood-orb-btn " + (moodPick === idx ? "active" : "")}
+                    onClick={() => setMoodPick(moodPick === idx ? null : idx)}
+                  >
+                    <MoodIcon mood={MOOD_ORDER[idx]} size={moodPick === idx ? 48 : 44} selected={moodPick === idx} language={language} />
+                    <small>{["Difficult", "Low", "Okay", "Good", "Great"][idx]}</small>
+                  </button>
+                ))}
+              </div>
+              {moodPick !== null && (
+                <button
+                  type="button"
+                  className="create-prompt-chip"
+                  onClick={() => setBody((b: string) => (b.trim() ? b : moodPrompts[moodPick][langKey] + " "))}
+                >
+                  💡 {moodPrompts[moodPick][langKey]}
+                </button>
+              )}
+            </>
           )}
         </div>
 
