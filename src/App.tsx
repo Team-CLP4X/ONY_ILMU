@@ -14196,10 +14196,9 @@ function App() {
   return (
     <LanguageProvider>
       <ThemeProvider>
-        {import.meta.env.DEV &&
-          new URLSearchParams(window.location.search).get("debug") === "1" && (
-            <DebugPanelMount />
-          )}
+        {new URLSearchParams(window.location.search).get("debug") === "1" && (
+          <DebugPanelMount />
+        )}
         <AppInner />
       </ThemeProvider>
     </LanguageProvider>
