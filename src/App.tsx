@@ -8803,27 +8803,39 @@ export function CreatePost({
               }
               setSubmitting(true);
               try {
-                let hostedImageUrl, hostedAudioUrl;
-                if (media === "image" && imageFile) { setUploadStatus("Uploading photo…"); hostedImageUrl = (await uploadCommunityMedia(cleanUid, "posts", imageFile)).url; }
-                if (media === "voice" && recordedAudio?.blob) { setUploadStatus("Uploading audio…"); hostedAudioUrl = (await uploadCommunityMedia(cleanUid, "voice", recordedAudio.blob)).url; }
+                let hostedImageUrl: string | undefined;
+                let hostedAudioUrl: string | undefined;
+                let effectiveMedia: "image" | "voice" | undefined;
+                // Upload based on what the user actually attached, not the old format switch
+                if (imageFile) {
+                  setUploadStatus(isBm ? "Memuat naik foto…" : isZh ? "上传照片中…" : "Uploading photo…");
+                  hostedImageUrl = (await uploadCommunityMedia(cleanUid, "posts", imageFile)).url;
+                  effectiveMedia = "image";
+                }
+                if (recordedAudio?.blob) {
+                  setUploadStatus(isBm ? "Memuat naik audio…" : isZh ? "上传音频中…" : "Uploading audio…");
+                  hostedAudioUrl = (await uploadCommunityMedia(cleanUid, "voice", recordedAudio.blob)).url;
+                  effectiveMedia = hostedImageUrl ? "image" : "voice"; // image takes precedence for the media field
+                }
                 setUploadStatus(null);
                 const authorName = postAs === "Anonymous" ? "Anonymous" : `${displayName} · ONY profile`;
                 const postPayload: Omit<FirestoreCommunityPost, "id"> = {
                   author: authorName,
                   authorId: cleanUid,
                   title: title.trim(),
-                  body: (body || "Voice message shared with the community.").trim(),
+                  body: (body || (recordedAudio ? "Voice message shared with the community." : "")).trim(),
                   category,
                   likes: 0, likeRecords: [], comments: [],
-                  media: media === "text" ? undefined : media,
+                  media: effectiveMedia,
                   imageUrl: hostedImageUrl, audioUrl: hostedAudioUrl,
-                  audioDuration: media === "voice" && recordedAudio ? recordedAudio.duration : undefined,
+                  audioDuration: recordedAudio ? recordedAudio.duration : undefined,
                   createdAt: new Date().toISOString(),
                 };
                 if (onPostCreated) await onPostCreated(postPayload);
                 clearCreatePostDraft(cleanUid);
                 setPosted(true);
               } catch (err) {
+                setUploadStatus(isBm ? "Muat naik gagal" : isZh ? "上传失败" : "Upload failed");
                 notify(err instanceof Error ? err.message : (isBm ? "Gagal menerbitkan." : isZh ? "发布失败。" : "Could not publish post."));
               } finally {
                 setSubmitting(false);
