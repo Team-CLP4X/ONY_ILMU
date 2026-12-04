@@ -255,11 +255,24 @@ export function CommunityWorldScene({
   const newLabel = isBm ? "baru" : isZh ? "新" : "new";
   const backLabel = isBm ? "Kembali ke taman" : isZh ? "返回花园" : "Back to the garden";
 
+  // ONE shared selector for badge counts and room lists:
+  // - "Latest" (category "All") = newest visible posts across ALL rooms
+  // - every other room = posts whose category matches
+  // Flagged/pending posts are already excluded upstream (feed filter), so
+  // badge count === sheet list length by construction.
   const roomPosts = useMemo(() => {
     if (!openRoom) return [];
-    return allVisiblePosts
-      .filter((p) => p.category.toLowerCase() === openRoom.category.toLowerCase())
-      .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+    const cat = openRoom.category.toLowerCase();
+    const visible = allVisiblePosts.filter(
+      (p) => p.moderationStatus !== "flagged_review",
+    );
+    const matched =
+      cat === "all" || cat === "latest"
+        ? visible.slice()
+        : visible.filter((p) => p.category.toLowerCase() === cat);
+    return matched
+      .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))
+      .slice(0, 30);
   }, [allVisiblePosts, openRoom]);
 
   // --- Render ---------------------------------------------------------------

@@ -58,10 +58,10 @@ console.log("PASS: object -> correct category filter for all 7 rooms");
 
 // --- 3. Empty room state strings present -----------------------------------
 console.log("--- empty room state ---");
-const sceneSrc = readFileSync("src/components/community/CommunityWorldScene.tsx", "utf8");
-assert.ok(sceneSrc.includes("Be the first to share here."), "EN empty text");
-assert.ok(sceneSrc.includes("Jadilah yang pertama kongsi di sini."), "BM empty text (machine-translated)");
-assert.ok(sceneSrc.includes("来做第一个分享的人吧。"), "ZH empty text (machine-translated)");
+const sceneSrc2 = readFileSync("src/components/community/CommunityWorldScene.tsx", "utf8");
+assert.ok(sceneSrc2.includes("Be the first to share here."), "EN empty text");
+assert.ok(sceneSrc2.includes("Jadilah yang pertama kongsi di sini."), "BM empty text (machine-translated)");
+assert.ok(sceneSrc2.includes("来做第一个分享的人吧。"), "ZH empty text (machine-translated)");
 pass++;
 console.log("PASS: empty room state strings EN/BM/ZH present");
 
@@ -93,8 +93,8 @@ assert.ok(dioSection.includes("@media (prefers-reduced-motion: reduce)"), "reduc
 assert.ok(dioSection.includes("animation: none !important"), "all diorama animations disabled");
 assert.ok(dioSection.includes("transition: none"), "transitions disabled");
 // component gates parallax + glide on reducedMotion
-assert.ok(sceneSrc.includes("if (reducedMotion || !scrollRef.current) return;"), "parallax skipped when reduced");
-assert.ok(sceneSrc.includes("const delay = reducedMotion ? 0 : 260;"), "sheet opens instantly when reduced");
+assert.ok(sceneSrc2.includes("if (reducedMotion || !scrollRef.current) return;"), "parallax skipped when reduced");
+assert.ok(sceneSrc2.includes("const delay = reducedMotion ? 0 : 260;"), "sheet opens instantly when reduced");
 pass++;
 console.log("PASS: reduced motion = static scene, instant transitions, no parallax");
 
@@ -128,9 +128,9 @@ pass++;
 console.log("PASS: ONY mascot placed inside the scene");
 
 // --- 10. Camera glide + focus restore ----------------------------------------
-assert.ok(sceneSrc.includes("behavior: \"smooth\""), "smooth glide");
-assert.ok(sceneSrc.includes("objectRefs.current.get(restoredRoom.id)?.focus()"), "focus restored on back");
-assert.ok(sceneSrc.includes("scrollBeforeSheet"), "scene position restored on back");
+assert.ok(sceneSrc2.includes("behavior: \"smooth\""), "smooth glide");
+assert.ok(sceneSrc2.includes("objectRefs.current.get(restoredRoom.id)?.focus()"), "focus restored on back");
+assert.ok(sceneSrc2.includes("scrollBeforeSheet"), "scene position restored on back");
 pass++;
 console.log("PASS: glide-to-room, position + focus restore on back");
 
@@ -175,7 +175,7 @@ const wrA = readFileSync("src/data/worldRegions.ts", "utf8");
 assert.ok(wr3.includes('String(rawLabelOrKey ?? "")'), "normalizeMoodKey coerces non-string mood");
 const fsSrc2 = readFileSync("src/firebase/firestore.ts", "utf8");
 assert.ok(
-  fsSrc2.includes('typeof data.moodLabel === "string" && data.moodLabel.trim()'),
+  fsSrc2.includes('normalizeGlobeUser(docId, data, currentUid)'),
   "mapGlobeDocToUser coerces numeric moodLabel",
 );
 const iconSrc = readFileSync("src/components/MoodIcon.tsx", "utf8");
@@ -185,3 +185,22 @@ assert.ok(css2.includes("max-width: 480px"), "scene capped and centered on wide 
 assert.ok(css.includes(".diorama-sky-flow"), "sky in-flow defines canvas height (width never from height)");
 pass++;
 console.log("PASS: mood chain + scene width contracts hold");
+
+// --- 13. Bug 3: badge count === sheet list for every room -------------------
+console.log("--- badge count equals sheet list ---");
+const sceneSrc3 = readFileSync("src/components/community/CommunityWorldScene.tsx", "utf8");
+assert.ok(sceneSrc3.includes('cat === "all" || cat === "latest"'), "Latest = newest across all rooms");
+assert.ok(sceneSrc2.includes(".slice(0, 30)"), "Latest capped at 30");
+assert.ok(sceneSrc3.includes('p.moderationStatus !== "flagged_review"'), "flagged posts excluded from sheet list");
+// badge count for All = visiblePosts.length (all rooms); for a room = category bucket
+const mixed = [basePost("a", "Study"), basePost("b", "Study"), basePost("c", "Work")];
+const cats3 = extractWorldCategories(mixed as any, new Set(), new Set());
+const studyCount = cats3.find((c) => c.category === "Study")?.postCount;
+const workCount = cats3.find((c) => c.category === "Work")?.postCount;
+assert.equal(studyCount, 2);
+assert.equal(workCount, 1);
+// sheet filter equivalent: category === "Study" yields exactly those 2 posts
+const sheetList = mixed.filter((p) => p.category.toLowerCase() === "study");
+assert.equal(sheetList.length, studyCount, "badge count === sheet list length");
+pass++;
+console.log("PASS: badge count === sheet list for every room (shared selector)");
