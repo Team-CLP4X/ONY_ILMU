@@ -3176,6 +3176,7 @@ function AppInner() {
                 {tab === "community" && (
                   <Community
                     navigate={navigate}
+                    initialCategory={createPostInitialCategory}
                     onOpenCreatePost={(cat) => { setCreatePostInitialCategory(cat && cat !== "All" ? cat : "General"); navigate("post"); }}
                     globeUsers={globeUsers}
                     setGlobeUsers={setGlobeUsers}
@@ -6840,6 +6841,7 @@ function AddMemory({ back, memories, setMemories, editing, notify }: {
 
 function Community({
   navigate,
+  initialCategory,
   onOpenCreatePost,
   openPost,
   openMember,
@@ -6873,6 +6875,7 @@ function Community({
   setUserCoords,
 }: {
   navigate: (s: Screen) => void;
+  initialCategory?: string;
   onOpenCreatePost?: (category?: string) => void;
   openPost: (post: Post) => void;
   openMember: (user: GlobeUser) => void;
@@ -6910,10 +6913,11 @@ function Community({
   const cleanUid = currentUid.trim();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(() => {
     try {
-      return sessionStorage.getItem("ony_posts_selected_category");
-    } catch {
-      return null;
-    }
+      const stored = sessionStorage.getItem("ony_posts_selected_category");
+      if (stored) return stored;
+    } catch {}
+    // Use initialCategory from + Post here or See it in the garden
+    return typeof initialCategory === "string" && initialCategory !== "All" && initialCategory !== "General" ? initialCategory : null;
   });
   const [activeSortTab, setActiveSortTab] = useState<CategorySortTab>("forYou");
   const [subtopicFilter, setSubtopicFilter] = useState<SubtopicFilterId>("all");
