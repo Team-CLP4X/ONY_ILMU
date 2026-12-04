@@ -10,6 +10,7 @@ import NodeSheet from "../components/globe/NodeSheet";
 import { PostDetailScreen } from "../components/community/PostDetailScreen";
 import { MoodIcon } from "../components/MoodIcon";
 import { CreatePost } from "../App";
+import MyNodeTab from "../components/globe/MyNodeTab";
 import type { FirestoreCommunityPost, FirestoreGlobeUser } from "../firebase/firestore";
 import type { GlobeUser } from "../data/worldRegions";
 
@@ -137,6 +138,26 @@ function Harness() {
           onBlock={() => {}}
         />
       )}
+
+      <h3 style={{ margin: "16px 0 8px" }}>MyNodeTab (Locate + filter)</h3>
+      <div style={{ border: "2px solid purple", maxWidth: 430 }}>
+        <MyNodeTab
+          currentUid="mock-uid"
+          discoverable={false}
+          acceptMessages={true}
+          onSetDiscoverable={() => {}}
+          onSetAcceptMessages={() => {}}
+          myMoodKey="calm"
+          myMoodLabel="Calm"
+          myMoodGlow="soft"
+          myRegion={{ state: "Kuala Lumpur", country: "Malaysia" }}
+          onLocateOnGlobe={() => {}}
+          messages={[]}
+          loadingMessages={false}
+          onRefreshMessages={() => {}}
+          language="English"
+        />
+      </div>
 
       <h3 style={{ margin: "16px 0 8px" }}>PostDetailScreen fixtures</h3>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>

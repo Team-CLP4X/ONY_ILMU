@@ -14839,8 +14839,8 @@ input, textarea, select {
   scrollbar-width: none;
   padding: 2px 0;
   /* fade edge signals more content off-screen */
-  -webkit-mask-image: linear-gradient(to right, var(--theme-text-primary) 0, var(--theme-text-primary) calc(100% - 22px), transparent 100%);
-  mask-image: linear-gradient(to right, var(--theme-text-primary) 0, var(--theme-text-primary) calc(100% - 22px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, var(--theme-text-primary) 0, var(--theme-text-primary) calc(100% - 28px), rgba(0,0,0,0.15) calc(100% - 8px), transparent 100%);
+  mask-image: linear-gradient(to right, var(--theme-text-primary) 0, var(--theme-text-primary) calc(100% - 28px), rgba(0,0,0,0.15) calc(100% - 8px), transparent 100%);
 }
 .inbox-filter-scroll::-webkit-scrollbar {
   display: none;
