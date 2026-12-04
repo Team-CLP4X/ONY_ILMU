@@ -8660,6 +8660,17 @@ export function CreatePost({
 
         {/* Attachments */}
         <div className="create-attachments-row">
+          <input type="file" id="post-image-picker" accept="image/*" style={{ display: "none" }} onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) {
+              setImageFile(f);
+              const r = new FileReader();
+              r.onload = () => { setUploadedImage(r.result as string); setImageFileName(f.name); };
+              r.readAsDataURL(f);
+            }
+            // Reset so selecting the same file twice fires the change event
+            e.target.value = "";
+          }} />
           <button type="button" className="create-attachment-btn" onClick={() => document.getElementById("post-image-picker")?.click()} aria-label={isBm ? "Tambah foto" : isZh ? "添加照片" : "Add photo"}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>
             <span>{isBm ? "Tambah foto" : isZh ? "添加照片" : "Add photo"}</span>
@@ -8669,40 +8680,15 @@ export function CreatePost({
             <span>{isBm ? "Tambah suara" : isZh ? "添加语音" : "Add voice"}</span>
           </button>
         </div>
-        {imageFile && (
-          <div>
-            <input type="file" id="post-image-picker" accept="image/*" style={{ display: "none" }} onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) {
-                setImageFile(f);
-                const r = new FileReader();
-                r.onload = () => { setUploadedImage(r.result as string); setImageFileName(f.name); };
-                r.readAsDataURL(f);
-              }
-            }} />
-            <button type="button" className="image-upload selected" onClick={() => document.getElementById("post-image-picker")?.click()}>
-              {uploadedImage ? (
-                <img src={uploadedImage} alt={imageAlt || "Post preview"} style={{ width: "100%", height: "130px", objectFit: "contain", borderRadius: "14px" }} />
-              ) : (
-                <span className="sample-photo sunset"><i /></span>
-              )}
-              <strong>{imageFileName || (isBm ? "Pilih foto dari peranti anda" : isZh ? "从设备选择照片" : "Select photo from your device")}</strong>
+        {imageFile && uploadedImage && (
+          <div className="create-image-preview">
+            <img src={uploadedImage} alt={imageAlt || "Post preview"} style={{ width: "100%", maxHeight: "200px", objectFit: "contain", borderRadius: "14px" }} />
+            <TextInput value={imageAlt} onChange={(e) => setImageAlt(e.target.value)} placeholder={isBm ? "Penerangan imej (pilihan)" : isZh ? "图片描述（可选）" : "Image description (optional)"} aria-label={isBm ? "Penerangan imej" : isZh ? "图片描述" : "Image description"} />
+            <button type="button" className="globe-sheet-text-link" onClick={() => { setImageFile(null); setUploadedImage(null); setImageFileName(""); setImageAlt(""); }}>
+              {isBm ? "Buang imej" : isZh ? "移除图片" : "Remove image"}
             </button>
-            {uploadedImage && (
-              <>
-                <TextInput value={imageAlt} onChange={(e) => setImageAlt(e.target.value)} placeholder={isBm ? "Penerangan imej (pilihan)" : isZh ? "图片描述（可选）" : "Image description (optional)"} aria-label={isBm ? "Penerangan imej" : isZh ? "图片描述" : "Image description"} />
-                <button type="button" className="globe-sheet-text-link" onClick={() => { setImageFile(null); setUploadedImage(null); setImageFileName(""); setImageAlt(""); }}>
-                  {isBm ? "Buang imej" : isZh ? "移除图片" : "Remove image"}
-                </button>
-              </>
-            )}
-            <p className="muted" style={{ fontSize: "calc(11px * var(--font-scale, 1))" }}>
-              {isBm ? "Elakkan muka, nama, atau butiran yang boleh mengenalpasti anda." : isZh ? "请避免面部、姓名或可识别身份的信息。" : "Please avoid faces, names, or identifying details."}
-            </p>
           </div>
         )}
-
-        {/* Voice */}
         {(recording || recordedAudio) && (
           <div className="voice-record-card">
             {!recordedAudio ? (
