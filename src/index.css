@@ -22636,3 +22636,173 @@ input, textarea, select {
   font-size: calc(10px * var(--font-scale));
   line-height: 1.4;
 }
+
+/* ==========================================================================
+   Create Post redesign: room picker, mood-first, prompts, sticky bar
+   ========================================================================== */
+.create-post-page {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(6px + var(--nav-height, 64px));
+}
+.create-identity-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.create-identity-card {
+  flex: 1 1 150px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--theme-border);
+  background: var(--theme-surface);
+  cursor: pointer;
+  text-align: left;
+  min-height: 44px;
+}
+.create-identity-card.active {
+  border-color: var(--theme-primary);
+  background: color-mix(in srgb, var(--theme-primary) 8%, var(--theme-surface));
+}
+.create-identity-card:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
+}
+.create-identity-card strong {
+  font-size: calc(12.5px * var(--font-scale, 1));
+  color: var(--theme-text-primary);
+}
+.create-identity-card small {
+  font-size: calc(10.5px * var(--font-scale, 1));
+  color: var(--theme-text-secondary);
+  line-height: 1.35;
+}
+.create-room-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.create-room-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  border: 1px solid var(--theme-border);
+  background: var(--theme-surface);
+  cursor: pointer;
+  min-height: 88px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.create-room-card.active {
+  border-color: var(--theme-primary);
+  background: color-mix(in srgb, var(--theme-primary) 8%, var(--theme-surface));
+}
+.create-room-card:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
+}
+.create-room-card .world-landmark-svg {
+  width: 40px;
+  height: 35px;
+}
+.create-room-card strong {
+  font-size: calc(11.5px * var(--font-scale, 1));
+  color: var(--theme-text-primary);
+}
+.create-room-card small {
+  font-size: calc(9.5px * var(--font-scale, 1));
+  color: var(--theme-text-secondary);
+  text-align: center;
+  line-height: 1.25;
+}
+.create-mood-block {
+  display: flex;
+  flex-direction: column;
+  margin: 4px 0;
+}
+.create-prompts-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+.create-prompt-chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--theme-primary) 30%, var(--theme-border));
+  background: color-mix(in srgb, var(--theme-primary) 6%, var(--theme-surface));
+  color: var(--theme-text-primary);
+  font-size: calc(12px * var(--font-scale, 1));
+  font-weight: 600;
+  cursor: pointer;
+  max-width: 100%;
+  text-align: left;
+}
+.create-prompt-chip:active {
+  transform: scale(0.98);
+}
+.create-prompt-chip:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
+}
+.create-preview-toggle {
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--theme-primary);
+  font-weight: 700;
+  font-size: calc(12.5px * var(--font-scale, 1));
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+}
+.create-preview-toggle:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
+}
+.create-post-preview {
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--theme-border);
+  background: var(--theme-surface-elevated);
+}
+.create-post-preview strong {
+  font-size: calc(14px * var(--font-scale, 1));
+  color: var(--theme-text-primary);
+}
+.create-post-preview p {
+  margin: 6px 0 0;
+  font-size: calc(13px * var(--font-scale, 1));
+  line-height: 1.55;
+  color: var(--theme-text-secondary);
+}
+.create-post-sticky-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, var(--theme-bg) 75%, transparent);
+}
+.create-draft-indicator {
+  font-size: calc(10px * var(--font-scale, 1));
+  color: var(--theme-text-secondary);
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .create-room-card,
+  .create-prompt-chip,
+  .create-identity-card {
+    transition: none;
+  }
+}

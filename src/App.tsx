@@ -8331,21 +8331,31 @@ function CreatePost({
   onPostCreated?: (post: Omit<FirestoreCommunityPost, "id">) => Promise<void>;
 }) {
   const { t, language } = useLanguage();
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
+  const isBm = language.includes("Melayu") || language.includes("bm");
+  const isZh = language.includes("中文") || language.includes("zh");
+  const langKey = isBm ? "bm" : isZh ? "zh" : "en";
+
+  // Draft restore (local, per uid; cleared on publish)
+  const draft = currentUid ? loadCreatePostDraft(currentUid) : null;
+
+  const [title, setTitle] = useState(draft?.title || "");
+  const [body, setBody] = useState(draft?.body || "");
   const [category, setCategory] = useState(() =>
-    initialCategory && initialCategory !== "All" ? initialCategory : "General",
+    initialCategory && initialCategory !== "All" ? initialCategory : (draft?.category || "General"),
   );
   const [posted, setPosted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [postAs, setPostAs] = useState("Anonymous");
+  const [postAs, setPostAs] = useState(draft?.postAs || "Anonymous");
   const [media, setMedia] = useState<"text" | "image" | "voice">("text");
   const [guidelineError, setGuidelineError] = useState<string | null>(null);
+  const [moodPick, setMoodPick] = useState<number | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imageFileName, setImageFileName] = useState("");
+  const [imageAlt, setImageAlt] = useState("");
 
-  // Real voice recording state
+  // Voice state (same as before)
   const [recording, setRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [volumeLevel, setVolumeLevel] = useState(0.1);
@@ -8354,6 +8364,22 @@ function CreatePost({
   const [micError, setMicError] = useState<string | null>(null);
   const recorderRef = useRef<VoiceRecorder | null>(null);
   const previewAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Draft autosave (debounced)
+  useEffect(() => {
+    if (!currentUid || posted) return;
+    const timer = window.setTimeout(() => {
+      if (title.trim() || body.trim()) {
+        saveCreatePostDraft(currentUid, { title, body, category, postAs });
+      }
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [title, body, category, postAs, currentUid, posted]);
+
+  // Voice cap 60s
+  useEffect(() => {
+    if (recording && recordingSeconds >= 60) void handleStopRecording();
+  }, [recording, recordingSeconds]);
 
   useEffect(() => {
     return () => {
@@ -8364,25 +8390,21 @@ function CreatePost({
 
   const handleStartRecording = async () => {
     try {
-      if (!recorderRef.current) {
-        recorderRef.current = new VoiceRecorder();
-      }
+      if (!recorderRef.current) recorderRef.current = new VoiceRecorder();
       setMicError(null);
       setRecording(true);
       setRecordingSeconds(0);
       setRecordedAudio(null);
       setIsPlayingPreview(false);
-
       await recorderRef.current.start({
         onVolumeChange: (vol) => setVolumeLevel(vol),
         onTimeUpdate: (sec) => setRecordingSeconds(sec),
-        maxDurationSeconds: 120,
+        maxDurationSeconds: 60,
         onMaxDurationReached: () => handleStopRecording(),
       });
-      notify(language === "Bahasa Melayu" ? "Rakaman bermula · bercakap ke mikrofon anda" : language === "中文" ? "录音开始 · 请对麦克风倾诉" : "Recording started · speak into your mic");
     } catch (err: any) {
       setRecording(false);
-      const errMsg = err?.message || (language === "Bahasa Melayu" ? "Akses mikrofon terhad dalam bingkai pratonton ini." : language === "中文" ? "当前预览环境限制麦克风访问。" : "Microphone access is restricted in this preview frame.");
+      const errMsg = err?.message || (isBm ? "Akses mikrofon terhad." : isZh ? "麦克风访问受限。" : "Microphone access is restricted in this preview frame.");
       setMicError(errMsg);
       notify(errMsg);
     }
@@ -8393,10 +8415,13 @@ function CreatePost({
     try {
       setRecording(false);
       const res = await recorderRef.current.stop();
+      if (!res || !res.blob || res.blob.size === 0) {
+        notify(isBm ? "Rakaman tidak tersimpan. Cuba lagi." : isZh ? "录音未保存，请重试。" : "Recording didn't save. Please try again.");
+        return;
+      }
       setRecordedAudio(res);
-      notify(language === "Bahasa Melayu" ? "Nota suara dirakam" : language === "中文" ? "语音已录制完成" : "Voice note recorded");
     } catch {
-      notify(language === "Bahasa Melayu" ? "Gagal menyimpan rakaman audio" : language === "中文" ? "无法保存音频录音" : "Failed to save audio recording");
+      notify(isBm ? "Gagal menyimpan rakaman" : isZh ? "保存录音失败" : "Failed to save audio recording");
     }
   };
 
@@ -8411,213 +8436,356 @@ function CreatePost({
       previewAudioRef.current.pause();
       setIsPlayingPreview(false);
     } else {
-      previewAudioRef.current.play().then(() => {
-        setIsPlayingPreview(true);
-      }).catch(() => {
-        notify(language === "Bahasa Melayu" ? "Tidak dapat memainkan audio pratonton" : language === "中文" ? "无法播放预览音频" : "Unable to play preview audio");
+      previewAudioRef.current.play().then(() => setIsPlayingPreview(true)).catch(() => {
+        notify(isBm ? 'Pratonton tidak dapat dimainkan' : isZh ? '无法播放试听' : 'Unable to play preview');
       });
     }
   };
 
   const handleDiscardRecording = () => {
-    if (previewAudioRef.current) {
-      previewAudioRef.current.pause();
-      previewAudioRef.current = null;
-    }
+    if (previewAudioRef.current) { previewAudioRef.current.pause(); previewAudioRef.current = null; }
     setRecordedAudio(null);
     setRecordingSeconds(0);
     setIsPlayingPreview(false);
   };
 
-  if (posted) return <div className="centered-state"><div className="success-mark"><Icon name="check" /></div><h1>{t.community_post_live}</h1><p>{t.community_post_live_desc}</p><Button onClick={back}>{t.community_return_feed}</Button></div>;
-  return <><PageHeader title={t.community_create_post_title} subtitle={t.community_create_post_sub} back={back} /><section className="page-pad">
-    <label className="field-label">{t.community_post_as}</label><div className="segmented"><Button variant={postAs === "ONY profile" ? "primary" : "secondary"} onClick={() => setPostAs("ONY profile")}>{t.community_my_profile}</Button><Button variant={postAs === "Anonymous" ? "primary" : "secondary"} onClick={() => setPostAs("Anonymous")}>{language === "Bahasa Melayu" ? "Tanpa Nama" : language === "中文" ? "匿名" : "Anonymous"}</Button></div>
-    <label className="field-label">{t.community_format}</label><div className="segmented"><Button variant={media === "text" ? "primary" : "secondary"} onClick={() => setMedia("text")}>{t.community_text}</Button><Button variant={media === "image" ? "primary" : "secondary"} onClick={() => setMedia("image")}>{t.community_image}</Button><Button variant={media === "voice" ? "primary" : "secondary"} onClick={() => setMedia("voice")}>{t.community_voice}</Button></div>
-    <label className="field-label">{t.community_title_label}</label><TextInput value={title} onChange={(e) => { setTitle(e.target.value); setGuidelineError(null); }} placeholder={t.community_title_placeholder} />
-    {media !== "voice" && <><label className="field-label">{t.community_body_label}</label><TextArea value={body} onChange={(e) => { setBody(e.target.value); setGuidelineError(null); }} rows={5} placeholder={t.community_body_placeholder} /></>}
-    {media === "image" && (
-      <div>
-        <input
-          type="file"
-          id="post-image-picker"
-          accept="image/*"
-          style={{ display: "none" }}
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) {
-              setImageFile(f);
-              const r = new FileReader();
-              r.onload = () => {
-                setUploadedImage(r.result as string);
-                setImageFileName(f.name);
-                notify(language === "Bahasa Melayu" ? "Imej dipilih" : language === "中文" ? "已选择图片" : "Image selected");
-              };
-              r.readAsDataURL(f);
-            }
-          }}
-        />
-        <button
-          type="button"
-          className="image-upload selected"
-          onClick={() => document.getElementById("post-image-picker")?.click()}
-        >
-          {uploadedImage ? (
-            <img src={uploadedImage} alt="Post preview" style={{ width: "100%", height: "130px", objectFit: "cover", borderRadius: "14px" }} />
-          ) : (
-            <span className="sample-photo sunset"><i /></span>
-          )}
-          <strong>{imageFileName || (language === "Bahasa Melayu" ? "Pilih foto dari peranti anda" : language === "中文" ? "从设备选择照片" : "Select photo from your device")}</strong>
-          <small>{language === "Bahasa Melayu" ? "Ketik untuk muat naik foto" : language === "中文" ? "轻点上传照片" : "Tap to upload photo"}</small>
-        </button>
+  const selectedRoom = CREATE_POST_ROOMS.find((r) => r.category === category) || CREATE_POST_ROOMS[0];
+  const moodOptions = [0, 1, 2, 3, 4];
+  const moodPrompts: Record<number, { en: string; bm: string; zh: string }> = {
+    0: { en: "What made today heavy?", bm: "Apa yang membuatkan hari ini berat?", zh: "是什么让今天变得沉重？" },
+    1: { en: "What's weighing on you?", bm: "Apa yang membebankan awak?", zh: "是什么压在您心上？" },
+    2: { en: "How was today, really?", bm: "Bagaimana hari ini sebenarnya?", zh: "今天到底过得怎么样？" },
+    3: { en: "What went well today?", bm: "Apa yang berjalan baik hari ini?", zh: "今天有什么顺利的事？" },
+    4: { en: "What are you grateful for?", bm: "Apa yang membuatkan awak bersyukur?", zh: "您想感谢什么？" },
+  };
+
+  const titleCheck = validateCommunityCommentText(title);
+  const titleValid = titleCheck.valid;
+  const bodyCheck = validateCommunityCommentText(body);
+  const bodyValid = bodyCheck.valid;
+  const canPublish =
+    !submitting &&
+    (title.trim() || body.trim() || (media === "image" && imageFile) || (media === "voice" && recordedAudio)) &&
+    titleValid && bodyValid;
+
+  if (posted) {
+    const postedRoom = CREATE_POST_ROOMS.find((r) => r.category === category) || CREATE_POST_ROOMS[0];
+    return (
+      <div className="centered-state create-post-success">
+        <div className="success-mark"><Icon name="check" /></div>
+        <h1>{isBm ? "Siaran anda dikongsi 🌱" : isZh ? "您的帖子已分享 🌱" : "Your post is shared 🌱"}</h1>
+        <p>{isBm ? "Terima kasih kerana berkongsi dengan komuniti." : isZh ? "感谢您与社区分享。" : "Thank you for sharing with the community."}</p>
+        <Button onClick={() => { setPosted(false); back(); }}>{t.community_return_feed}</Button>
+        <Button variant="ghost" onClick={() => { setPosted(false); back(); notify(postedRoom.name[langKey]); }}>
+          {isBm ? "Lihat di taman" : isZh ? "在花园中查看" : "See it in the garden"}
+        </Button>
       </div>
-    )}
-    {media === "voice" && (
-      <div className="voice-record-card">
-        {!recordedAudio ? (
-          <>
+    );
+  }
+
+  return (
+    <>
+      <PageHeader title={isBm ? "Kongsi dengan mesra" : isZh ? "温柔分享" : "Share kindly, at your pace"} subtitle={t.community_create_post_sub} back={back} />
+      <section className="page-pad create-post-page">
+        {/* Identity */}
+        <label className="field-label">{t.community_post_as}</label>
+        <div className="create-identity-row">
+          <button type="button" className={"create-identity-card " + (postAs === "Anonymous" ? "active" : "")} onClick={() => setPostAs("Anonymous")}>
+            <strong>{isBm ? "Tanpa Nama" : isZh ? "匿名" : "Anonymous"}</strong>
+            <small>{isBm ? "Dipaparkan sebagai tanpa nama — tiada siapa tahu ia anda." : isZh ? "显示为匿名，没人知道是您。" : "Shown as Anonymous, nobody can see who you are."}</small>
+          </button>
+          <button type="button" className={"create-identity-card " + (postAs === "ONY profile" ? "active" : "")} onClick={() => setPostAs("ONY profile")}>
+            <strong>{t.community_my_profile}</strong>
+            <small>{isBm ? "Dipaparkan dengan nama profil ONY anda." : isZh ? "显示您的 ONY 昵称。" : "Shown with your ONY profile name."}</small>
+          </button>
+        </div>
+
+        {/* Room picker */}
+        <label className="field-label">{isBm ? "Pilih ruang" : isZh ? "选择房间" : "Choose a room"}</label>
+        <div className="create-room-picker" role="radiogroup" aria-label={isBm ? "Pilih ruang" : isZh ? "选择房间" : "Choose a room"}>
+          {CREATE_POST_ROOMS.map((room) => {
+            const active = room.category === category;
+            return (
+              <button
+                key={room.category}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                className={"create-room-card " + (active ? "active" : "")}
+                onClick={() => setCategory(room.category)}
+              >
+                <LandmarkArt kind={room.icon} categoryName={room.category} size="mini" animated={false} />
+                <strong>{room.name[langKey]}</strong>
+                <small>{room.desc[langKey]}</small>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Mood-first (optional, skippable) */}
+        <div className="create-mood-block">
+          <span className="field-label">
+            {isBm ? "Bagaimana anda berasa?" : isZh ? "您现在的感觉？" : "How are you feeling?"}{" "}
+            <small>{t.common_optional}</small>
+          </span>
+          <div className="mood-scale orb-scale" role="radiogroup" aria-label={isBm ? "Bagaimana anda berasa" : isZh ? "您现在的感觉" : "How are you feeling"}>
+            {moodOptions.map((idx) => (
+              <button
+                key={idx}
+                type="button"
+                role="radio"
+                aria-checked={moodPick === idx}
+                aria-label={moodPrompts[idx][langKey]}
+                className={"mood-orb-btn " + (moodPick === idx ? "active" : "")}
+                onClick={() => setMoodPick(moodPick === idx ? null : idx)}
+              >
+                <MoodIcon mood={MOOD_ORDER[idx]} size={moodPick === idx ? 46 : 40} selected={moodPick === idx} language={language} />
+              </button>
+            ))}
+          </div>
+          {moodPick !== null && (
             <button
               type="button"
-              className={recording ? "recording" : ""}
-              onClick={recording ? handleStopRecording : handleStartRecording}
-              aria-label={recording ? t.chat_voice_stop_speaking : t.community_record_voice}
+              className="create-prompt-chip"
+              onClick={() => {
+                setBody((b: string) => (b.trim() ? b : moodPrompts[moodPick][langKey] + " "));
+              }}
             >
-              <Icon name={recording ? "close" : "mic"} />
+              💡 {moodPrompts[moodPick][langKey]}
             </button>
-            <div style={{ flex: 1 }}>
-              <strong>
-                {recording
-                  ? `${language === "Bahasa Melayu" ? "Merakam" : language === "中文" ? "录音中" : "Recording"} · ${formatAudioDuration(recordingSeconds)}`
-                  : t.community_record_voice}
-              </strong>
-              <small>
-                {recording
-                  ? t.community_record_hint
-                  : (language === "Bahasa Melayu" ? "Bercakap dengan tenang ke dalam mikrofon anda" : language === "中文" ? "轻声对着麦克风诉说即可" : "Speak into your microphone gently")}
-              </small>
-              {recording && (
-                <div className="voice-live-waves mini">
-                  <span style={{ height: `${Math.max(4, volumeLevel * 22)}px` }} />
-                  <span style={{ height: `${Math.max(6, volumeLevel * 30)}px` }} />
-                  <span style={{ height: `${Math.max(4, volumeLevel * 18)}px` }} />
-                  <span style={{ height: `${Math.max(7, volumeLevel * 28)}px` }} />
-                  <span style={{ height: `${Math.max(4, volumeLevel * 16)}px` }} />
-                </div>
+          )}
+        </div>
+
+        {/* Format */}
+        <label className="field-label">{t.community_format}</label>
+        <div className="segmented">
+          <Button variant={media === "text" ? "primary" : "secondary"} onClick={() => setMedia("text")}>{t.community_text}</Button>
+          <Button variant={media === "image" ? "primary" : "secondary"} onClick={() => setMedia("image")}>{t.community_image}</Button>
+          <Button variant={media === "voice" ? "primary" : "secondary"} onClick={() => setMedia("voice")}>{t.community_voice}</Button>
+        </div>
+
+        {/* Title */}
+        <label className="field-label">
+          {t.community_title_label} <small>{isBm ? "pilihan" : isZh ? "可选" : "optional"}</small>
+        </label>
+        <TextInput
+          value={title}
+          maxLength={200}
+          onChange={(e) => { setTitle(e.target.value); setGuidelineError(null); }}
+          placeholder={t.community_title_placeholder}
+        />
+        {title.length > 160 && (
+          <span className={"mood-char-counter" + (title.length >= 190 ? " limit" : "")} aria-live="polite">
+            {200 - title.length}
+          </span>
+        )}
+
+        {/* Body / prompts */}
+        {media !== "voice" && (
+          <>
+            <label className="field-label">{t.community_body_label}</label>
+            {/* Writing prompts for the room */}
+            <div className="create-prompts-row" role="group" aria-label={isBm ? "Cadangan permulaan" : isZh ? "开头建议" : "Starter prompts"}>
+              {selectedRoom.prompts.map((prompt) => (
+                <button
+                  key={prompt.en}
+                  type="button"
+                  className="create-prompt-chip"
+                  onClick={() => setBody((b: string) => (b.trim() ? b : prompt[langKey] + " "))}
+                >
+                  {prompt[langKey]}
+                </button>
+              ))}
+              {moodPick !== null && (
+                <button
+                  type="button"
+                  className="create-prompt-chip"
+                  onClick={() => setBody((b: string) => (b.trim() ? b : moodPrompts[moodPick][langKey] + " "))}
+                >
+                  {moodPrompts[moodPick][langKey]}
+                </button>
               )}
             </div>
-            {recording ? (
-              <Button variant="danger" onClick={handleStopRecording}>
-                {t.common_done}
-              </Button>
-            ) : (
-              <Button variant="secondary" onClick={() => void handleStartRecording()}>
-                <Icon name="mic" />
-                {language === "Bahasa Melayu" ? "Rakam Suara" : language === "中文" ? "录制语音" : "Record Voice"}
-              </Button>
+            <TextArea
+              value={body}
+              maxLength={4000}
+              onChange={(e) => { setBody(e.target.value); setGuidelineError(null); }}
+              rows={6}
+              placeholder={t.community_body_placeholder}
+              aria-label={t.community_body_label}
+            />
+            {body.length > 3600 && (
+              <span className={"mood-char-counter" + (body.length >= 3950 ? " limit" : "")} aria-live="polite">
+                {4000 - body.length}
+              </span>
             )}
-            {micError && (
-              <div className="voice-mic-inline-help">
-                <small>{micError}</small>
+            {media === "text" && body.trim() && (
+              <button type="button" className="create-preview-toggle" onClick={() => setShowPreview((v) => !v)} aria-expanded={showPreview}>
+                {showPreview ? (isBm ? "Sembunyi pratonton" : isZh ? "隐藏预览" : "Hide preview") : (isBm ? "Pratonton siaran" : isZh ? "预览帖子" : "Preview")}
+              </button>
+            )}
+            {media === "text" && showPreview && (
+              <div className="create-post-preview">
+                <strong>{title.trim() || (isBm ? "(tiada tajuk)" : isZh ? "（无标题）" : "(no title)")}</strong>
+                <p style={{ whiteSpace: "pre-line" }}>{body}</p>
               </div>
             )}
           </>
-        ) : (
-          <>
-            <button
-              type="button"
-              className="preview-play-btn"
-              onClick={handleTogglePreview}
-              aria-label={isPlayingPreview ? t.common_pause : t.common_play}
-            >
-              <Icon name={isPlayingPreview ? "pause" : "play"} />
-            </button>
-            <div>
-              <strong>{t.community_voice_ready} · {formatAudioDuration(recordedAudio.duration)}</strong>
-              <small>{language === "Bahasa Melayu" ? "Dirakam dengan mikrofon anda" : language === "中文" ? "已通过麦克风录制" : "Recorded with your mic"}</small>
-            </div>
-            <Button variant="ghost" onClick={handleTogglePreview}>
-              {isPlayingPreview ? t.common_pause : t.common_play}
-            </Button>
-            <Button variant="ghost" onClick={handleDiscardRecording}>
-              {t.community_re_record}
-            </Button>
-          </>
         )}
-      </div>
-    )}
-    <label className="field-label">{language === "Bahasa Melayu" ? "Kategori" : language === "中文" ? "分类" : "Category"}</label><div className="chips">{categories.slice(1).map((x) => <Button key={x} variant={category === x ? "primary" : "secondary"} onClick={() => setCategory(x)}>{getCategoryLabel(x, language)}</Button>)}</div>
-    {guidelineError && (
-      <div className="form-error" role="alert">
-        <Icon name="info" />
-        <span>{guidelineError}</span>
-      </div>
-    )}
-    <div className="community-note"><Icon name="info" />{t.community_mod_notice}</div>
-    <Button
-      className="full"
-      disabled={submitting || !title.trim() || (media === "text" && !body.trim()) || (media === "image" && !imageFile) || (media === "voice" && !recordedAudio)}
-      onClick={async () => {
-        const cleanUid = (currentUid || auth.currentUser?.uid || "").trim();
-        if (!cleanUid) {
-          notify(language === "Bahasa Melayu" ? "Sila log masuk untuk menerbitkan siaran." : language === "中文" ? "请先登录后再发布帖子。" : "Please sign in to publish a post.");
-          return;
-        }
-        const titleCheck = validateCommunityCommentText(title);
-        if (!titleCheck.valid) {
-          setGuidelineError(titleCheck.reason || "Title violates community guidelines.");
-          notify(language === "Bahasa Melayu" ? "Siaran disekat: melanggar garis panduan komuniti" : language === "中文" ? "发帖已拦截：违反社区准则" : "Post blocked: violates community guidelines");
-          return;
-        }
-        if (body.trim()) {
-          const bodyCheck = validateCommunityCommentText(body);
-          if (!bodyCheck.valid) {
-            setGuidelineError(bodyCheck.reason || "Post content violates community guidelines.");
-            notify(language === "Bahasa Melayu" ? "Siaran disekat: melanggar garis panduan komuniti" : language === "中文" ? "发帖已拦截：违反社区准则" : "Post blocked: violates community guidelines");
-            return;
-          }
-        }
-        setSubmitting(true);
-        try {
-          let hostedImageUrl: string | undefined;
-          let hostedAudioUrl: string | undefined;
-          if (media === "image" && imageFile) {
-            const uploadedImg = await uploadCommunityMedia(cleanUid, "posts", imageFile);
-            hostedImageUrl = uploadedImg.url;
-          }
-          if (media === "voice" && recordedAudio?.blob) {
-            const uploadedVoice = await uploadCommunityMedia(cleanUid, "voice", recordedAudio.blob);
-            hostedAudioUrl = uploadedVoice.url;
-          }
 
-          const authorName = postAs === "Anonymous" ? "Anonymous" : `${displayName} · ONY profile`;
-          const postPayload: Omit<FirestoreCommunityPost, "id"> = {
-            author: authorName,
-            authorId: cleanUid,
-            title: title.trim(),
-            body: (body || "Voice message shared with the community.").trim(),
-            category,
-            likes: 0,
-            likeRecords: [],
-            comments: [],
-            media: media === "text" ? undefined : media,
-            imageUrl: hostedImageUrl,
-            audioUrl: hostedAudioUrl,
-            audioDuration: media === "voice" && recordedAudio ? recordedAudio.duration : undefined,
-            createdAt: new Date().toISOString(),
-          };
-          if (onPostCreated) {
-            await onPostCreated(postPayload);
-          }
-          setPosted(true);
-        } catch (err) {
-          notify(err instanceof Error ? err.message : "Could not publish post.");
-        } finally {
-          setSubmitting(false);
-        }
-      }}
-    >
-      {submitting ? (language === "Bahasa Melayu" ? "Menerbitkan…" : language === "中文" ? "正在发布…" : "Publishing…") : (language === "Bahasa Melayu" ? "Terbitkan siaran" : language === "中文" ? "发布帖子" : "Publish post")}
-    </Button>
-  </section></>;
+        {/* Image */}
+        {media === "image" && (
+          <div>
+            <input type="file" id="post-image-picker" accept="image/*" style={{ display: "none" }} onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) {
+                setImageFile(f);
+                const r = new FileReader();
+                r.onload = () => { setUploadedImage(r.result as string); setImageFileName(f.name); };
+                r.readAsDataURL(f);
+              }
+            }} />
+            <button type="button" className="image-upload selected" onClick={() => document.getElementById("post-image-picker")?.click()}>
+              {uploadedImage ? (
+                <img src={uploadedImage} alt={imageAlt || "Post preview"} style={{ width: "100%", height: "130px", objectFit: "contain", borderRadius: "14px" }} />
+              ) : (
+                <span className="sample-photo sunset"><i /></span>
+              )}
+              <strong>{imageFileName || (isBm ? "Pilih foto dari peranti anda" : isZh ? "从设备选择照片" : "Select photo from your device")}</strong>
+            </button>
+            {uploadedImage && (
+              <>
+                <TextInput value={imageAlt} onChange={(e) => setImageAlt(e.target.value)} placeholder={isBm ? "Penerangan imej (pilihan)" : isZh ? "图片描述（可选）" : "Image description (optional)"} aria-label={isBm ? "Penerangan imej" : isZh ? "图片描述" : "Image description"} />
+                <button type="button" className="globe-sheet-text-link" onClick={() => { setImageFile(null); setUploadedImage(null); setImageFileName(""); setImageAlt(""); }}>
+                  {isBm ? "Buang imej" : isZh ? "移除图片" : "Remove image"}
+                </button>
+              </>
+            )}
+            <p className="muted" style={{ fontSize: "calc(11px * var(--font-scale, 1))" }}>
+              {isBm ? "Elakkan muka, nama, atau butiran yang boleh mengenalpasti anda." : isZh ? "请避免面部、姓名或可识别身份的信息。" : "Please avoid faces, names, or identifying details."}
+            </p>
+          </div>
+        )}
+
+        {/* Voice */}
+        {media === "voice" && (
+          <div className="voice-record-card">
+            {!recordedAudio ? (
+              <>
+                <button type="button" className={recording ? "recording" : ""} onClick={recording ? handleStopRecording : handleStartRecording} aria-label={recording ? t.chat_voice_stop_speaking : t.community_record_voice}>
+                  <Icon name={recording ? "close" : "mic"} />
+                </button>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <strong>
+                    {recording
+                      ? `${isBm ? "Merakam" : isZh ? "录音中" : "Recording"} · ${formatAudioDuration(recordingSeconds)}`
+                      : (isBm ? "Rakam nota suara" : isZh ? "录制语音" : "Record a voice note")}
+                  </strong>
+                  <small>
+                    {recording
+                      ? t.community_record_hint
+                      : (isBm ? "Bercakap dengan tenang · maksimum 60 saat" : isZh ? "轻声诉说 · 最长 60 秒" : "Speak gently · up to 60 seconds")}
+                  </small>
+                  {recording && (
+                    <div className="voice-live-waves mini">
+                      <span style={{ height: `${Math.max(4, volumeLevel * 22)}px` }} />
+                      <span style={{ height: `${Math.max(6, volumeLevel * 30)}px` }} />
+                      <span style={{ height: `${Math.max(4, volumeLevel * 18)}px` }} />
+                      <span style={{ height: `${Math.max(7, volumeLevel * 28)}px` }} />
+                    </div>
+                  )}
+                </div>
+                {recording ? (
+                  <Button variant="danger" onClick={handleStopRecording}>{t.common_done}</Button>
+                ) : (
+                  <Button variant="secondary" onClick={() => void handleStartRecording()}>
+                    <Icon name="mic" />
+                    <span style={{ maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      {isBm ? "Rakam" : isZh ? "录制" : "Record"}
+                    </span>
+                  </Button>
+                )}
+                {micError && <div className="voice-mic-inline-help"><small>{micError}</small></div>}
+              </>
+            ) : (
+              <>
+                <button type="button" className="preview-play-btn" onClick={handleTogglePreview} aria-label={isPlayingPreview ? t.common_pause : t.common_play}>
+                  <Icon name={isPlayingPreview ? "pause" : "play"} />
+                </button>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <strong>{t.community_voice_ready} · {formatAudioDuration(recordedAudio.duration)}</strong>
+                  <Button variant="ghost" onClick={handleTogglePreview}>{isPlayingPreview ? t.common_pause : t.common_play}</Button>
+                  <Button variant="ghost" onClick={handleDiscardRecording}>{t.community_re_record}</Button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* Guidelines + errors */}
+        {guidelineError && (
+          <div className="form-error" role="alert">
+            <Icon name="info" />
+            <span>{guidelineError}</span>
+          </div>
+        )}
+        <div className="community-note"><Icon name="info" />{isBm ? "Kekalkan mesra, menyokong, dan bebas daripada butiran peribadi." : isZh ? "请保持友善、支持性，避免个人信息。" : "Keep it kind, supportive, and free of personal identifying details."}</div>
+        <div className="community-note"><Icon name="info" />{t.community_mod_notice}</div>
+
+        {/* Sticky action bar */}
+        <div className="create-post-sticky-bar">
+          <span className="create-draft-indicator" aria-live="polite">
+            {isBm ? "Draf disimpan" : isZh ? "草稿已保存" : "Draft saved"}
+          </span>
+          <Button
+            className="full"
+            disabled={!canPublish}
+            onClick={async () => {
+              const cleanUid = (currentUid || auth.currentUser?.uid || "").trim();
+              if (!cleanUid) {
+                notify(isBm ? "Sila log masuk untuk menerbitkan siaran." : isZh ? "请先登录后再发布帖子。" : "Please sign in to publish a post.");
+                return;
+              }
+              const tc = validateCommunityCommentText(title);
+              if (!tc.valid) { setGuidelineError(tc.reason || "Title violates community guidelines."); return; }
+              if (body.trim()) {
+                const bc = validateCommunityCommentText(body);
+                if (!bc.valid) { setGuidelineError(bc.reason || "Post content violates community guidelines."); return; }
+              }
+              setSubmitting(true);
+              try {
+                let hostedImageUrl, hostedAudioUrl;
+                if (media === "image" && imageFile) hostedImageUrl = (await uploadCommunityMedia(cleanUid, "posts", imageFile)).url;
+                if (media === "voice" && recordedAudio?.blob) hostedAudioUrl = (await uploadCommunityMedia(cleanUid, "voice", recordedAudio.blob)).url;
+                const authorName = postAs === "Anonymous" ? "Anonymous" : `${displayName} · ONY profile`;
+                const postPayload: Omit<FirestoreCommunityPost, "id"> = {
+                  author: authorName,
+                  authorId: cleanUid,
+                  title: title.trim(),
+                  body: (body || "Voice message shared with the community.").trim(),
+                  category,
+                  likes: 0, likeRecords: [], comments: [],
+                  media: media === "text" ? undefined : media,
+                  imageUrl: hostedImageUrl, audioUrl: hostedAudioUrl,
+                  audioDuration: media === "voice" && recordedAudio ? recordedAudio.duration : undefined,
+                  createdAt: new Date().toISOString(),
+                };
+                if (onPostCreated) await onPostCreated(postPayload);
+                clearCreatePostDraft(cleanUid);
+                setPosted(true);
+              } catch (err) {
+                notify(err instanceof Error ? err.message : (isBm ? "Gagal menerbitkan." : isZh ? "发布失败。" : "Could not publish post."));
+              } finally {
+                setSubmitting(false);
+              }
+            }}
+          >
+            {submitting ? (isBm ? "Menerbitkan…" : isZh ? "发布中…" : "Publishing…") : (isBm ? "Terbitkan siaran" : isZh ? "发布帖子" : "Post")}
+          </Button>
+        </div>
+      </section>
+    </>
+  );
 }
 
 function VoiceNote({
@@ -12223,6 +12391,96 @@ function getNodeThreadDayKey(iso: string | undefined): string {
   const date = iso ? new Date(iso) : new Date();
   if (Number.isNaN(date.getTime())) return "today";
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+}
+
+// ============================================================================
+// CREATE POST: room picker config, writing prompts, draft autosave
+// ============================================================================
+interface CreatePostRoom {
+  category: string;
+  icon: "notice-board" | "campfire" | "library" | "garden-bench" | "desk-lamp" | "moon-tower" | "flower-pond";
+  name: { en: string; bm: string; zh: string };
+  desc: { en: string; bm: string; zh: string };
+  prompts: { en: string; bm: string; zh: string }[];
+}
+
+const CREATE_POST_ROOMS: CreatePostRoom[] = [
+  {
+    category: "General", icon: "campfire",
+    name: { en: "Warm Chats", bm: "Sembang Hangat", zh: "温暖围炉" },
+    desc: { en: "Casual, kind conversation", bm: "Borak santai & mesra", zh: "轻松温暖的闲聊" },
+    prompts: [
+      { en: "Something on my mind today is…", bm: "Apa yang ada di fikiran saya hari ini…", zh: "今天我在想的是……" },
+      { en: "A kind thing I want to pass on…", bm: "Kebaikan yang ingin saya kongsi…", zh: "我想传递的一份善意……" },
+    ],
+  },
+  {
+    category: "Study", icon: "library",
+    name: { en: "Study", bm: "Belajar", zh: "学习" },
+    desc: { en: "Exam stress, focus, deadlines", bm: "Stres peperiksaan, fokus", zh: "考试压力、专注、截止日期" },
+    prompts: [
+      { en: "One tiny win today was…", bm: "Satu kemenangan kecil hari ini…", zh: "今天一个小小的胜利是……" },
+      { en: "What helped me focus was…", bm: "Yang membantu saya fokus ialah…", zh: "帮我集中注意力的是……" },
+    ],
+  },
+  {
+    category: "Work", icon: "desk-lamp",
+    name: { en: "Work", bm: "Kerja", zh: "工作" },
+    desc: { en: "Job pressure, burnout, bosses", bm: "Tekanan kerja, bos cerewet", zh: "工作压力、职业倦怠" },
+    prompts: [
+      { en: "Today at work I felt…", bm: "Hari ini di kerja saya rasa…", zh: "今天在工作上我感到……" },
+    ],
+  },
+  {
+    category: "Relationships", icon: "garden-bench",
+    name: { en: "Shared Stories", bm: "Kisah Bersama", zh: "花园长椅" },
+    desc: { en: "Family, friends, relationships", bm: "Keluarga, kawan, hubungan", zh: "家人、朋友、人际关系" },
+    prompts: [
+      { en: "Something I'm finding hard is…", bm: "Perkara yang saya rasa sukar ialah…", zh: "我觉得难以开口的是……" },
+    ],
+  },
+  {
+    category: "Self-care", icon: "moon-tower",
+    name: { en: "Late Nights", bm: "Malam Tenang", zh: "星空小塔" },
+    desc: { en: "Sleep, quiet nights, rest", bm: "Tidur, malam tenang, rehat", zh: "睡眠、安静的夜晚、休息" },
+    prompts: [
+      { en: "Tonight I can't sleep because…", bm: "Malam ini saya tak boleh tidur sebab…", zh: "今晚我睡不着，因为……" },
+    ],
+  },
+  {
+    category: "Motivation", icon: "flower-pond",
+    name: { en: "Small Wins", bm: "Kejayaan Kecil", zh: "微光花溪" },
+    desc: { en: "Celebrate tiny victories", bm: "Raikan kemenangan kecil", zh: "庆祝小小的胜利" },
+    prompts: [
+      { en: "One tiny win today was…", bm: "Satu kemenangan kecil hari ini…", zh: "今天一个小小的胜利是……" },
+      { en: "I'm proud that I…", bm: "Saya berbangga kerana…", zh: "我为自己……而骄傲" },
+    ],
+  },
+];
+
+const CREATE_POST_DRAFT_PREFIX = "ony_create_post_draft_v1_";
+
+function loadCreatePostDraft(uid: string) {
+  try {
+    const raw = localStorage.getItem(CREATE_POST_DRAFT_PREFIX + uid);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveCreatePostDraft(uid: string, draft: { title: string; body: string; category: string; postAs: string }) {
+  try {
+    localStorage.setItem(CREATE_POST_DRAFT_PREFIX + uid, JSON.stringify(draft));
+  } catch {
+    // quota/private mode — drafts are best-effort
+  }
+}
+
+function clearCreatePostDraft(uid: string) {
+  try {
+    localStorage.removeItem(CREATE_POST_DRAFT_PREFIX + uid);
+  } catch {}
 }
 
 export function CommunityMember({
