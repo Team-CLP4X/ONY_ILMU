@@ -2446,6 +2446,16 @@ function AppInner() {
     }
   };
 
+  const handleSeeInGarden = useCallback((cat: string) => {
+    // Return to Community > Posts with the created post's room selected
+    setTab("community");
+    navigate("main");
+    // Set the room via the shared createPostInitialCategory bridge
+    setCreatePostInitialCategory(cat && cat !== "All" ? cat : "General");
+    // Signal Community to select this room
+    window.dispatchEvent(new CustomEvent("ony-select-room", { detail: cat }));
+  }, [setTab, navigate, setCreatePostInitialCategory]);
+
   if (!authenticated) {
     return (
       <AuthFlow
@@ -2769,15 +2779,6 @@ function AppInner() {
     setSelectedPost((prev) => (prev && prev.id === updatedPost.id ? updatedPost : prev));
   };
 
-  const handleSeeInGarden = useCallback((cat: string) => {
-    // Return to Community > Posts with the created post's room selected
-    setTab("community");
-    navigate("main");
-    // Set the room via the shared createPostInitialCategory bridge
-    setCreatePostInitialCategory(cat && cat !== "All" ? cat : "General");
-    // Signal Community to select this room
-    window.dispatchEvent(new CustomEvent("ony-select-room", { detail: cat }));
-  }, [setTab, navigate, setCreatePostInitialCategory]);
 
   const handleCreatePost = async (newPost: Omit<FirestoreCommunityPost, "id">) => {
     if (!currentUser?.uid) {
@@ -6907,20 +6908,7 @@ function Community({
   const { t, language } = useLanguage();
   const { postsViewMode, setPostsViewMode } = useTheme();
   const cleanUid = currentUid.trim();
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(() => {  useEffect(() => {
-    const onSelectRoom = (e: Event) => {
-      const cat = (e as CustomEvent).detail;
-      if (typeof cat === "string" && cat) {
-        setSelectedCategory(cat);
-        setView("posts");
-        setHeroCollapsed(false);
-      }
-    };
-    window.addEventListener("ony-select-room", onSelectRoom);
-    return () => window.removeEventListener("ony-select-room", onSelectRoom);
-  }, []);
-
-
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(() => {
     try {
       return sessionStorage.getItem("ony_posts_selected_category");
     } catch {
@@ -6939,6 +6927,19 @@ function Community({
   const [localSeenPostIds, setLocalSeenPostIds] = useState<Set<string>>(() => loadSeenPostIds(cleanUid));
   const [postsFetchLimit, setPostsFetchLimit] = useState(50);
   const [reactionTick, setReactionTick] = useState(0);
+
+  useEffect(() => {
+    const onSelectRoom = (e: Event) => {
+      const cat = (e as CustomEvent).detail;
+      if (typeof cat === "string" && cat) {
+        setSelectedCategory(cat);
+        setView("posts");
+        setHeroCollapsed(false);
+      }
+    };
+    window.addEventListener("ony-select-room", onSelectRoom);
+    return () => window.removeEventListener("ony-select-room", onSelectRoom);
+  }, []);
 
   const hiddenPostIds = useMemo(
     () => (propHiddenPostIds ? new Set(propHiddenPostIds) : localHiddenPostIds),

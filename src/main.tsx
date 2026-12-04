@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client"
 import { registerSW } from "virtual:pwa-register"
 
 import App from "./App"
+import { RootErrorBoundary } from "./components/RootErrorBoundary"
 import "./index.css"
 import { initThemeSystem } from "./theme/ThemeContext"
 

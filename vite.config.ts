@@ -79,6 +79,8 @@ export default defineConfig(({ mode }) => {
           cleanupOutdatedCaches: true,
           navigateFallback: "/index.html",
           navigateFallbackDenylist: [/^\/api\//],
+          clientsClaim: true,
+          skipWaiting: true,
         },
       }),
     ],

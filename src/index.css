@@ -22933,3 +22933,27 @@ input, textarea, select {
   min-height: 0 !important;
   padding: 8px 12px;
 }
+
+/* Root error boundary */
+.root-error-panel { min-height: 100dvh; }
+.root-error-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: none;
+  background: var(--theme-primary, #0f766e);
+  color: var(--theme-on-primary, #fff);
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  width: 100%;
+}
+.root-error-btn.ghost {
+  background: transparent;
+  border: 1px solid var(--theme-border, #cbd5d1);
+  color: var(--theme-text-primary, #1a2e2b);
+}
+.root-error-btn:focus-visible {
+  outline: 2px solid var(--theme-primary, #0f766e);
+  outline-offset: 2px;
+}
