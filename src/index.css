@@ -22793,8 +22793,13 @@ input, textarea, select {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(to top, var(--theme-bg) 75%, transparent);
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  margin: 0 -14px;
+  background: color-mix(in srgb, var(--theme-bg) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid color-mix(in srgb, var(--theme-border) 50%, transparent);
+  box-sizing: border-box;
 }
 .create-draft-indicator {
   font-size: calc(10px * var(--font-scale, 1));
@@ -22874,9 +22879,11 @@ input, textarea, select {
 }
 /* sticky bar: solid background + top border so content never shows through */
 .create-post-sticky-bar {
-  background: var(--theme-surface) !important;
-  border-top: 1px solid var(--theme-border) !important;
-  box-shadow: 0 -2px 8px color-mix(in srgb, var(--theme-border) 60%, transparent);
+  background: color-mix(in srgb, var(--theme-bg) 92%, transparent) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid color-mix(in srgb, var(--theme-border) 50%, transparent) !important;
+  box-shadow: none !important;
   gap: 6px !important;
 }
 .create-post-sticky-bar .create-draft-indicator {
