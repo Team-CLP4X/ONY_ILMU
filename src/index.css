@@ -13895,8 +13895,10 @@ input, textarea, select {
      ends above the bottom nav (flex sibling), so bottom: 0 puts the card
      flush against the nav edge with no blank gap under it. */
   position: fixed;
-  left: 0;
-  right: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
   bottom: calc(var(--nav-height, 0px) + env(safe-area-inset-bottom, 0px));
   z-index: 15;
   pointer-events: none;
