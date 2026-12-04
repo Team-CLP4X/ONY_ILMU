@@ -22910,3 +22910,24 @@ input, textarea, select {
   outline-offset: 2px;
   border-radius: 6px;
 }
+
+/* BUG 2: mood row — 44px orbs with labels, no blank gap when unselected */
+.mood-scale.orb-scale {
+  margin-bottom: 16px; /* match other section spacing */
+}
+.mood-scale.orb-scale .mood-orb-btn {
+  min-width: 0;
+  flex: 1 1 0%;
+}
+.mood-scale.orb-scale .ony-mood-icon {
+  width: 44px;
+  height: 44px;
+}
+.mood-scale.orb-scale .mood-orb-btn.active .ony-mood-icon {
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--theme-primary) 50%, transparent));
+}
+/* selected-mood block: no min-height, only rendered when a mood is picked */
+.selected-mood {
+  min-height: 0 !important;
+  padding: 8px 12px;
+}

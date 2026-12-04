@@ -6060,17 +6060,13 @@ function MoodCheck({ back, navigate, entries, setEntries, notify }: { back: () =
           ))}
         </div>
 
-        <div className="selected-mood" aria-live="polite">
-          {selected ? (
-            <>
-              <MoodIcon mood={MOOD_ORDER[mood!]} size={40} language={language} />
-              <strong>{getMoodLabel(mood!)}</strong>
-              <p className="muted supportive-line">{supportiveLine(mood)}</p>
-            </>
-          ) : (
-            <p>{t.mood_select_prompt}</p>
-          )}
-        </div>
+        {selected && (
+          <div className="selected-mood" aria-live="polite">
+            <MoodIcon mood={MOOD_ORDER[mood!]} size={40} language={language} />
+            <strong>{getMoodLabel(mood!)}</strong>
+            <p className="muted supportive-line">{supportiveLine(mood)}</p>
+          </div>
+        )}
 
         {showSupportCard && (
           <div className="mood-support-card" role="note">
@@ -8549,7 +8545,8 @@ export function CreatePost({
                 className={"mood-orb-btn " + (moodPick === idx ? "active" : "")}
                 onClick={() => setMoodPick(moodPick === idx ? null : idx)}
               >
-                <MoodIcon mood={MOOD_ORDER[idx]} size={moodPick === idx ? 46 : 40} selected={moodPick === idx} language={language} />
+                <MoodIcon mood={MOOD_ORDER[idx]} size={moodPick === idx ? 48 : 44} selected={moodPick === idx} language={language} />
+                <small>{["Difficult", "Low", "Okay", "Good", "Great"][idx]}</small>
               </button>
             ))}
           </div>
