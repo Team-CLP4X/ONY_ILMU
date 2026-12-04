@@ -22645,7 +22645,10 @@ input, textarea, select {
 .create-post-page {
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(6px + var(--nav-height, 64px));
+  /* BUG 2: the sticky bar is the last element in this scrollport and the
+     bottom nav reserves its own height outside it, so reserving --nav-height
+     here too produced a ~80px blank gap under the Post button. */
+  padding-bottom: 4px;
 }
 .create-identity-row {
   display: flex;
