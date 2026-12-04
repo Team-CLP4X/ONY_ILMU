@@ -27,3 +27,11 @@ probe-*.png
 sweep-out*.json
 probe-out.json
 sweep-*.png
+
+# probe artifacts (local only)
+*.png
+after1.json
+before-out.json
+probe-out*.json
+bugs-before.json
+sweep-out*.json
