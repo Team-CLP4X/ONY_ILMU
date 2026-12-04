@@ -22832,3 +22832,81 @@ input, textarea, select {
 @media (prefers-reduced-motion: reduce) {
   .globe-zoom-cap-toast { animation: none; }
 }
+
+/* ==========================================================================
+   BUG 1 fix: Create Post attachment buttons, sticky bar, merged notes
+   ========================================================================== */
+.create-attachments-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.create-attachment-btn {
+  flex: 1 1 calc(50% - 5px);
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1.5px solid color-mix(in srgb, var(--theme-primary) 35%, var(--theme-border));
+  background: var(--theme-surface);
+  color: var(--theme-text-primary);
+  font-size: calc(12.5px * var(--font-scale, 1));
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+}
+.create-attachment-btn svg {
+  flex: none;
+}
+.create-attachment-btn:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
+}
+.create-attachment-btn:active {
+  transform: scale(0.98);
+}
+/* sticky bar: solid background + top border so content never shows through */
+.create-post-sticky-bar {
+  background: var(--theme-surface) !important;
+  border-top: 1px solid var(--theme-border) !important;
+  box-shadow: 0 -2px 8px color-mix(in srgb, var(--theme-border) 60%, transparent);
+  gap: 6px !important;
+}
+.create-post-sticky-bar .create-draft-indicator {
+  display: block;
+  text-align: center;
+  padding: 0;
+  margin: 0;
+  line-height: 1.4;
+}
+/* prompt chips: allow two lines, no clipping */
+.create-prompt-chip {
+  white-space: normal !important;
+  text-align: left;
+  line-height: 1.3;
+  height: auto !important;
+  min-height: 44px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  border-radius: 14px;
+}
+
+/* merged guidelines note expander */
+.create-guidelines-more summary {
+  color: var(--theme-primary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  list-style: none;
+}
+.create-guidelines-more summary::-webkit-details-marker { display: none; }
+.create-guidelines-more summary:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}

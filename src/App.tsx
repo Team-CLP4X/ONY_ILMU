@@ -8741,8 +8741,20 @@ export function CreatePost({
             <span>{guidelineError}</span>
           </div>
         )}
-        <div className="community-note"><Icon name="info" />{isBm ? "Kekalkan mesra, menyokong, dan bebas daripada butiran peribadi." : isZh ? "请保持友善、支持性，避免个人信息。" : "Keep it kind, supportive, and free of personal identifying details."}</div>
-        <div className="community-note"><Icon name="info" />{t.community_mod_notice}</div>
+        <div className="community-note">
+          <Icon name="info" />
+          <div style={{ flex: 1 }}>
+            <span>{isBm ? "Kekalkan mesra, menyokong, dan bebas daripada butiran peribadi. Garis panduan komuniti dan moderasi terpakai." : isZh ? "请保持友善、支持性，避免个人信息。社区准则和审核机制适用。" : "Keep it kind, supportive, and free of personal identifying details. Community guidelines and moderation apply."}</span>
+            <details className="create-guidelines-more">
+              <summary style={{ minHeight: "auto", fontSize: "calc(10.5px * var(--font-scale, 1))", fontWeight: 600 }}>
+                {isBm ? "Ketahui lebih lanjut" : isZh ? "了解更多" : "Learn more"}
+              </summary>
+              <p style={{ margin: "4px 0 0", fontSize: "calc(10.5px * var(--font-scale, 1))", color: "var(--theme-text-secondary)" }}>
+                {t.community_mod_notice}
+              </p>
+            </details>
+          </div>
+        </div>
 
         {/* Sticky action bar */}
         <div className="create-post-sticky-bar">
