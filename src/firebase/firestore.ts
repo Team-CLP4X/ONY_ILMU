@@ -1363,6 +1363,7 @@ export function deduplicateCommunityPostList(
 ): FirestoreCommunityPost[] {
   const byId = new Map<string, FirestoreCommunityPost>();
   const orderedIds: string[] = [];
+  const seenContent = new Set<string>();
 
   for (const post of posts) {
     if (!post.id) continue;
@@ -1372,7 +1373,30 @@ export function deduplicateCommunityPostList(
     byId.set(post.id, post);
   }
 
-  return orderedIds.map((id) => byId.get(id)!).filter(Boolean);
+  const list = orderedIds.map((id) => byId.get(id)!).filter(Boolean);
+
+  // Secondary guard: drop exact same-content duplicates that were created by
+  // a double-tap on Publish before the submitting guard existed (same author,
+  // title, body within 5 seconds). Distinct ids made them render twice.
+  const deduped = list.filter((post, idx) => {
+    const key = `${post.authorId}|${post.title}|${post.body}`;
+    const prev = list[idx - 1];
+    if (
+      idx > 0 &&
+      prev &&
+      key === `${prev.authorId}|${prev.title}|${prev.body}` &&
+      Math.abs(
+        (new Date(post.createdAt).getTime() || 0) -
+          (new Date(prev.createdAt).getTime() || 0),
+      ) < 5000
+    ) {
+      return false;
+    }
+    void seenContent;
+    return true;
+  });
+
+  return deduped;
 }
 
 function mapDocToCommunityPost(docId: string, raw: unknown): FirestoreCommunityPost {
