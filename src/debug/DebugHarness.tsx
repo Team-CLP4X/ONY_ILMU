@@ -7,6 +7,7 @@ import { ThemeProvider } from "../theme/ThemeContext";
 import { LanguageProvider } from "../i18n/LanguageContext";
 import { CommunityWorldScene } from "../components/community/CommunityWorldScene";
 import NodeSheet from "../components/globe/NodeSheet";
+import { PostDetailScreen } from "../components/community/PostDetailScreen";
 import { MoodIcon } from "../components/MoodIcon";
 import type { FirestoreCommunityPost, FirestoreGlobeUser } from "../firebase/firestore";
 import type { GlobeUser } from "../data/worldRegions";
@@ -65,6 +66,8 @@ function Harness() {
   const [openRoom, setOpenRoom] = useState<string | null>(null);
   const [sheetNode, setSheetNode] = useState<GlobeUser | null>(null);
   const [brokenNode, setBrokenNode] = useState(false);
+  const [detailPost, setDetailPost] = useState<FirestoreCommunityPost | null>(null);
+  const [selectedMember, setSelectedMember] = useState<GlobeUser | null>(null);
 
   const room = openRoom === "small-wins" ? mockPosts : [];
 
@@ -132,6 +135,33 @@ function Harness() {
           onReport={() => {}}
           onBlock={() => {}}
         />
+      )}
+
+      <h3 style={{ margin: "16px 0 8px" }}>PostDetailScreen fixtures</h3>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+        {[
+          { label: "Post: text only", post: { media: undefined, imageUrl: undefined, audioUrl: undefined } },
+          { label: "Post: image", post: { media: "image", imageUrl: "/assets/ony-logo.webp", audioUrl: undefined } },
+          { label: "Post: voice", post: { media: "voice", imageUrl: undefined, audioUrl: "https://example.com/a.webm", audioDuration: 12 } },
+        ].map((f) => (
+          <button
+            key={f.label}
+            onClick={() => setDetailPost({ ...mockPosts[0], ...f.post } as FirestoreCommunityPost)}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+      {detailPost && (
+        <div style={{ border: "2px solid blue", maxWidth: 430 }}>
+          <PostDetailScreen
+            post={detailPost}
+            back={() => setDetailPost(null)}
+            currentUid="mock-uid"
+            notify={() => {}}
+            onOpenHelp={() => {}}
+          />
+        </div>
       )}
 
       {brokenNode && (

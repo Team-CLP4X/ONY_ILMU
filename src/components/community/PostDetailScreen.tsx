@@ -686,7 +686,7 @@ export function PostDetailScreen({
           <h1 className="post-detail-title">{displayTitle}</h1>
           <p className="post-detail-body">{displayBody}</p>
 
-          {post.media === "voice" && (
+          {post.media === "voice" && post.audioUrl && (
             <div className="post-media-block">
               <DetailVoicePlayer
                 audioUrl={post.audioUrl}
@@ -697,7 +697,7 @@ export function PostDetailScreen({
             </div>
           )}
 
-          {post.media === "image" && (
+          {post.media === "image" && post.imageUrl && (
             <div className="post-image-calming detail">
               {post.imageUrl ? (
                 <img
