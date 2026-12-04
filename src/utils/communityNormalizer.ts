@@ -226,6 +226,9 @@ export interface SafeCommunityPost {
   updatedAt?: string;
   moderationStatus?: "visible" | "flagged_review";
   crisisFlagged?: boolean;
+  /** Owner-side archive: hidden from the public feed, kept in "My posts". */
+  archived?: boolean;
+  archivedAt?: string | null;
 }
 
 export interface SafePostComment {
@@ -330,5 +333,7 @@ export function normalizeCommunityPost(docId: string, data: unknown): SafeCommun
     moderationStatus:
       d.moderationStatus === "flagged_review" ? "flagged_review" : "visible",
     crisisFlagged: d.crisisFlagged === true,
+    archived: d.archived === true,
+    archivedAt: typeof d.archivedAt === "string" ? d.archivedAt : null,
   };
 }

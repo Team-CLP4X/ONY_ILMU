@@ -15,6 +15,12 @@ export interface PostMenuProps {
   onCopyPost: () => void;
   onHidePost: () => void;
   onOpenReportSheet: () => void;
+  /** Owner-only actions (post.authorId === currentUid). */
+  isOwnPost?: boolean;
+  isArchived?: boolean;
+  onEditPost?: () => void;
+  onArchivePost?: () => void;
+  onDeletePost?: () => void;
 }
 
 export function PostMenu({
@@ -26,6 +32,11 @@ export function PostMenu({
   onCopyPost,
   onHidePost,
   onOpenReportSheet,
+  isOwnPost = false,
+  isArchived = false,
+  onEditPost,
+  onArchivePost,
+  onDeletePost,
 }: PostMenuProps) {
   const { t, language } = useLanguage();
   const [open, setOpen] = useState(false);
@@ -42,7 +53,8 @@ export function PostMenu({
     if (!triggerRef.current || typeof window === "undefined") return;
     const rect = triggerRef.current.getBoundingClientRect();
     const menuWidth = 212;
-    const estimatedHeight = (shouldOfferTranslate ? 4 : 3) * 46 + 16;
+    const ownerItems = isOwnPost ? (onEditPost ? 1 : 0) + (onArchivePost ? 1 : 0) + (onDeletePost ? 1 : 0) : 0;
+    const estimatedHeight = (shouldOfferTranslate ? 4 : 3) * 46 + ownerItems * 46 + 16;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
 
@@ -220,6 +232,72 @@ export function PostMenu({
               </span>
               <span className="ony-portal-menu-label">{hideLabel}</span>
             </button>
+
+            {isOwnPost && onEditPost && (
+              <button
+                type="button"
+                role="menuitem"
+                className="ony-portal-menu-item"
+                onClick={() => {
+                  setOpen(false);
+                  onEditPost();
+                }}
+              >
+                <span className="ony-portal-menu-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" className="post-menu-svg">
+                    <path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                  </svg>
+                </span>
+                <span className="ony-portal-menu-label">
+                  {language === "Bahasa Melayu" ? "Edit siaran" : language === "中文" ? "编辑帖子" : "Edit post"}
+                </span>
+              </button>
+            )}
+
+            {isOwnPost && onArchivePost && (
+              <button
+                type="button"
+                role="menuitem"
+                className="ony-portal-menu-item"
+                onClick={() => {
+                  setOpen(false);
+                  onArchivePost();
+                }}
+              >
+                <span className="ony-portal-menu-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" className="post-menu-svg">
+                    <rect x="3" y="4" width="18" height="4" rx="1" />
+                    <path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4" />
+                  </svg>
+                </span>
+                <span className="ony-portal-menu-label">
+                  {isArchived
+                    ? (language === "Bahasa Melayu" ? "Nyaharkib" : language === "中文" ? "取消归档" : "Unarchive")
+                    : (language === "Bahasa Melayu" ? "Arkib siaran" : language === "中文" ? "归档帖子" : "Archive post")}
+                </span>
+              </button>
+            )}
+
+            {isOwnPost && onDeletePost && (
+              <button
+                type="button"
+                role="menuitem"
+                className="ony-portal-menu-item danger"
+                onClick={() => {
+                  setOpen(false);
+                  onDeletePost();
+                }}
+              >
+                <span className="ony-portal-menu-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" className="post-menu-svg">
+                    <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6" />
+                  </svg>
+                </span>
+                <span className="ony-portal-menu-label">
+                  {language === "Bahasa Melayu" ? "Padam siaran" : language === "中文" ? "删除帖子" : "Delete post"}
+                </span>
+              </button>
+            )}
 
             <div className="ony-portal-menu-divider" role="separator" />
 

@@ -38,6 +38,9 @@ export interface PostFeedProps {
   onSaveToVault: (post: FirestoreCommunityPost) => void;
   onReportPost: (post: FirestoreCommunityPost) => void;
   onHidePost: (postId: string) => void;
+  onEditPost?: (post: FirestoreCommunityPost) => void;
+  onArchivePost?: (post: FirestoreCommunityPost) => void;
+  onDeletePost?: (post: FirestoreCommunityPost) => void;
   onOpenHelp: () => void;
   onCreatePost: () => void;
   onResetSearch: () => void;
@@ -68,6 +71,9 @@ export function PostFeed({
   onSaveToVault,
   onReportPost,
   onHidePost,
+  onEditPost,
+  onArchivePost,
+  onDeletePost,
   onOpenHelp,
   onCreatePost,
   onResetSearch,
@@ -437,6 +443,9 @@ export function PostFeed({
               onSaveToVault={onSaveToVault}
               onReportPost={onReportPost}
               onHidePost={onHidePost}
+              onEditPost={onEditPost}
+              onArchivePost={onArchivePost}
+              onDeletePost={onDeletePost}
               notify={notify}
             />
           ))}
@@ -574,6 +583,9 @@ export function PostFeed({
                     onSaveToVault={onSaveToVault}
                     onReportPost={onReportPost}
                     onHidePost={onHidePost}
+                    onEditPost={onEditPost}
+                    onArchivePost={onArchivePost}
+                    onDeletePost={onDeletePost}
                     onOpenHelp={onOpenHelp}
                     notify={notify}
                   />

@@ -209,7 +209,7 @@ console.log("PASS: badge count === sheet list for every room (shared selector)")
 console.log("--- Bug 3: breadcrumb = containing state, not nearest small region ---");
 const wrB3 = readFileSync("src/data/worldRegions.ts", "utf8");
 assert.ok(wrB3.includes("let containingState"), "containing-span preference present");
-assert.ok(wrB3.includes("spanDeg * 0.6"), "jitter clipped to state span");
+assert.ok(wrB3.includes("Math.min(0.3, stateSpan * 0.6)"), "jitter clipped to state span");
 // numerically: worst-case KL jitter stays inside KL's own span
 const klLat = 3.139, klSpan = 0.45;
 const maxJitter = Math.min(0.3, klSpan * 0.6);

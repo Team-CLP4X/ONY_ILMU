@@ -59,6 +59,9 @@ import {
   subscribeCommunityPosts,
   deduplicateCommunityPostList,
   createCommunityPost,
+  deleteCommunityPost,
+  setCommunityPostArchived,
+  updateCommunityPostText,
   toggleCommunityPostLike,
   validateCommunityCommentText,
   listSavedPostIds,
@@ -2965,6 +2968,37 @@ function AppInner() {
     );
     await setPostSavedState(currentUser.uid, postId, saved).catch((e) =>
       console.warn("[ONY] Saved post state warning:", e),
+    );
+  };
+
+  const handleEditCommunityPost = async (post: Post, title: string, body: string) => {
+    if (!currentUser?.uid) return;
+    if (post.authorId !== currentUser.uid) return;
+    await updateCommunityPostText(post.id, { title, body });
+    syncUpdatedPostInState({ ...post, title: title.trim(), body: body.trim(), updatedAt: new Date().toISOString() });
+  };
+
+  const handleArchiveCommunityPost = async (post: Post, archived: boolean) => {
+    if (!currentUser?.uid) return;
+    if (post.authorId !== currentUser.uid) return;
+    await setCommunityPostArchived(post.id, archived);
+    syncUpdatedPostInState({ ...post, archived, archivedAt: archived ? new Date().toISOString() : null });
+    notify(
+      language === "Bahasa Melayu"
+        ? (archived ? "Siaran diarkibkan. Lihat di siaran saya." : "Siaran dipulihkan.")
+        : language === "中文"
+          ? (archived ? "帖子已归档。可在“我的帖子”查看。" : "帖子已恢复。")
+          : (archived ? "Post archived. Find it in My posts." : "Post restored."),
+    );
+  };
+
+  const handleDeleteCommunityPost = async (post: Post) => {
+    if (!currentUser?.uid) return;
+    if (post.authorId !== currentUser.uid) return;
+    await deleteCommunityPost(post.id);
+    setPosts((prev) => prev.filter((p) => p.id !== post.id));
+    notify(
+      language === "Bahasa Melayu" ? "Siaran dipadam" : language === "中文" ? "帖子已删除" : "Post deleted",
     );
   };
 
@@ -6930,6 +6964,11 @@ function Community({
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeCommentPostId, setActiveCommentPostId] = useState<string | null>(null);
   const [reportTargetPost, setReportTargetPost] = useState<Post | null>(null);
+  const [editingPost, setEditingPost] = useState<Post | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editBody, setEditBody] = useState("");
+  const [editSaving, setEditSaving] = useState(false);
+  const [deleteConfirmPost, setDeleteConfirmPost] = useState<Post | null>(null);
   const [localHiddenPostIds, setLocalHiddenPostIds] = useState<Set<string>>(() => loadHiddenPostIds(cleanUid));
   const [localSavedPostIds, setLocalSavedPostIds] = useState<Set<string>>(() => loadSavedPostIds(cleanUid));
   const [localSeenPostIds, setLocalSeenPostIds] = useState<Set<string>>(() => loadSeenPostIds(cleanUid));
@@ -6974,13 +7013,13 @@ function Community({
     }
   }, [selectedCategory]);
 
-  const [view, setView] = useState<"globe" | "posts" | "myNode">(() => {
+  const [view, setView] = useState<"globe" | "posts" | "myNode" | "mine" | "saved">(() => {
     const showPosts = sessionStorage.getItem("ony-show-posts") === "true";
     if (showPosts) {
       sessionStorage.removeItem("ony-show-posts");
       return "posts";
     }
-    const navView = sessionStorage.getItem("ony_community_view") as "globe" | "posts" | "myNode" | null;
+    const navView = sessionStorage.getItem("ony_community_view") as "globe" | "posts" | "myNode" | "mine" | "saved" | null;
     if (navView) {
       sessionStorage.removeItem("ony_community_view");
       return navView;
@@ -7566,10 +7605,15 @@ function Community({
 
   const deduplicatedPosts = useMemo(() => deduplicateCommunityPostList(posts), [posts]);
 
+  // Archived posts stay out of the public feed (rules of the owner archive)
+  // but remain in `posts` so "My posts" can list and restore them.
   const allVisiblePosts = useMemo(
     () =>
       deduplicatedPosts.filter(
-        (p) => !hiddenPostIds.has(p.id) && !(p.authorId && blockedUidSet.has(p.authorId)),
+        (p) =>
+          p.archived !== true &&
+          !hiddenPostIds.has(p.id) &&
+          !(p.authorId && blockedUidSet.has(p.authorId)),
       ),
     [deduplicatedPosts, hiddenPostIds, blockedUidSet],
   );
@@ -7842,6 +7886,94 @@ function Community({
               ? "posts-list-active"
               : "";
 
+  const handleArchiveCommunityPost = async (post: Post, archived: boolean) => {
+    if (!post.authorId || post.authorId !== currentUid.trim()) {
+      notify(language === "Bahasa Melayu" ? "Anda bukan pemilik siaran ini." : language === "中文" ? "您不是这条帖子的作者。" : "You can only archive your own posts.");
+      return;
+    }
+    try {
+      await setCommunityPostArchived(post.id, archived);
+      const updated: Post = {
+        ...post,
+        archived,
+        archivedAt: archived ? new Date().toISOString() : null,
+      };
+      if (onPostUpdated) {
+        onPostUpdated(updated);
+      } else if (setPosts) {
+        setPosts((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
+      }
+      notify(
+        archived
+          ? (language === "Bahasa Melayu" ? "Siaran diarkibkan. Lihat di hantaran saya." : language === "中文" ? "帖子已归档。可在“我的帖子”查看。" : "Post archived. Find it in My posts.")
+          : (language === "Bahasa Melayu" ? "Siaran dipulihkan." : language === "中文" ? "帖子已恢复。" : "Post restored."),
+      );
+    } catch (err) {
+      console.warn("[ONY] Archive post warning:", err);
+      notify(err instanceof Error ? err.message : (language === "Bahasa Melayu" ? "Gagal mengarkib." : language === "中文" ? "归档失败。" : "Could not archive post."));
+    }
+  };
+
+  // --- Owner edit / delete flows (hooks-safe: plain functions, no hooks) ---
+  const closeEditSheet = () => {
+    setEditingPost(null);
+    setEditSaving(false);
+  };
+
+  const openEditFor = (post: Post) => {
+    setEditTitle(post.title || "");
+    setEditBody(post.body || "");
+    setEditingPost(post);
+  };
+
+  const handleSaveEditedPost = async () => {
+    const post = editingPost;
+    if (!post || editSaving) return;
+    if (!post.authorId || post.authorId !== currentUid.trim()) {
+      notify(language === "Bahasa Melayu" ? "Anda bukan pemilik siaran ini." : language === "中文" ? "您不是这条帖子的作者。" : "You can only edit your own posts.");
+      return;
+    }
+    setEditSaving(true);
+    try {
+      await updateCommunityPostText(post.id, { title: editTitle, body: editBody });
+      const updated: Post = { ...post, title: editTitle.trim().slice(0, 200), body: editBody.trim().slice(0, 4000), updatedAt: new Date().toISOString() };
+      if (onPostUpdated) {
+        onPostUpdated(updated);
+      } else if (setPosts) {
+        setPosts((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
+      }
+      notify(t.community_edit_toast);
+      setEditingPost(null);
+    } catch (err) {
+      console.warn("[ONY] Edit post warning:", err);
+      notify(err instanceof Error ? err.message : (language === "Bahasa Melayu" ? "Gagal menyimpan." : language === "中文" ? "保存失败。" : "Could not save changes."));
+    } finally {
+      setEditSaving(false);
+    }
+  };
+
+  const handleConfirmDeletePost = async () => {
+    const post = deleteConfirmPost;
+    if (!post) return;
+    if (!post.authorId || post.authorId !== currentUid.trim()) {
+      notify(language === "Bahasa Melayu" ? "Anda bukan pemilik siaran ini." : language === "中文" ? "您不是这条帖子的作者。" : "You can only delete your own posts.");
+      setDeleteConfirmPost(null);
+      return;
+    }
+    try {
+      await deleteCommunityPost(post.id);
+      if (setPosts) {
+        setPosts((prev) => prev.filter((x) => x.id !== post.id));
+      }
+      notify(language === "Bahasa Melayu" ? "Siaran dipadam" : language === "中文" ? "帖子已删除" : "Post deleted");
+    } catch (err) {
+      console.warn("[ONY] Delete post warning:", err);
+      notify(err instanceof Error ? err.message : (language === "Bahasa Melayu" ? "Gagal memadam." : language === "中文" ? "删除失败。" : "Could not delete post."));
+    } finally {
+      setDeleteConfirmPost(null);
+    }
+  };
+
   const openCreatePostFlow = (cat?: string) => {
     if (onOpenCreatePost) {
       onOpenCreatePost(cat);
@@ -7851,7 +7983,7 @@ function Community({
   };
 
   return <><PageHeader title={t.community_title} subtitle={undefined} action={<div style={{ display: "flex", gap: "8px", alignItems: "center" }}>{dbSyncing && <span className="status-badge">{t.common_syncing}</span>}<Button className="create-post-top" onClick={() => openCreatePostFlow(selectedCategory || undefined)}>+ {t.community_create_post}</Button></div>} /><section className={`page-pad community-page ${communityPageClass}`}>
-    <div className="community-view-switch" style={{ gridTemplateColumns: "1fr 1fr 1fr" }}>
+    <div className="community-view-switch community-view-switch-5" style={{ gridTemplateColumns: "1fr 1fr 1fr auto auto" }}>
       <Button variant={view === "globe" ? "primary" : "secondary"} onClick={() => setView("globe")}>{t.community_tab_globe}</Button>
       <Button variant={view === "posts" ? "primary" : "secondary"} onClick={() => setView("posts")}>{t.community_tab_posts}</Button>
       <Button
@@ -7861,6 +7993,30 @@ function Community({
       >
         {t.community_node_tab_short} ({visibleMySupportMessages.length})
       </Button>
+      <button
+        type="button"
+        className={"community-icon-tab" + (view === "mine" ? " active" : "")}
+        onClick={() => setView("mine")}
+        aria-pressed={view === "mine"}
+        aria-label={t.community_tab_mine}
+        title={t.community_tab_mine}
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        className={"community-icon-tab" + (view === "saved" ? " active" : "")}
+        onClick={() => setView("saved")}
+        aria-pressed={view === "saved"}
+        aria-label={t.community_tab_saved}
+        title={t.community_tab_saved}
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" />
+        </svg>
+      </button>
     </div>
     <AppErrorBoundary title="The community globe hit a snag" backLabel="Back to the garden" onBack={() => { setView("posts"); setSelectedCategory(null); }} retryKey={"globe-" + normalizedGlobeUsers.length + "-" + mapZoom}>
     {view === "globe" && <>
@@ -8277,6 +8433,158 @@ function Community({
           onClose={() => setReportTargetPost(null)}
           onConfirmReport={handleConfirmReportCommunityPost}
         />
+
+        {/* Edit post sheet (owner only) */}
+        {editingPost && (
+          <div className="room-sheet-backdrop" onClick={(e) => { if (e.target === e.currentTarget && !editSaving) closeEditSheet(); }}>
+            <div className="room-sheet" role="dialog" aria-modal="true" aria-label={t.community_edit_post_title}>
+              <div className="comment-sheet-handle" aria-hidden="true" />
+              <header className="room-sheet-head">
+                <div className="room-sheet-copy">
+                  <h3 className="room-sheet-name">{t.community_edit_post_title}</h3>
+                  <p className="room-sheet-sub">{t.community_edit_post_body}</p>
+                </div>
+                <button type="button" className="comment-sheet-close-btn" onClick={closeEditSheet} aria-label={t.community_edit_cancel} disabled={editSaving}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="icon"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                </button>
+              </header>
+              <div className="room-sheet-body edit-post-form">
+                <label className="field-label" htmlFor="edit-post-title-input">{t.community_title_label || "Title"}</label>
+                <TextInput
+                  id="edit-post-title-input"
+                  value={editTitle}
+                  maxLength={200}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                />
+                <label className="field-label" htmlFor="edit-post-body-input">{t.community_body_label || "Post"}</label>
+                <TextArea
+                  id="edit-post-body-input"
+                  value={editBody}
+                  maxLength={4000}
+                  rows={6}
+                  onChange={(e) => setEditBody(e.target.value)}
+                />
+                <Button
+                  className="full"
+                  disabled={editSaving || !editTitle.trim() || !editBody.trim()}
+                  onClick={() => void handleSaveEditedPost()}
+                >
+                  {editSaving ? t.common_syncing : t.community_edit_save}
+                </Button>
+                <button type="button" className="globe-sheet-text-link" onClick={closeEditSheet} disabled={editSaving}>
+                  {t.community_edit_cancel}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Delete confirmation (owner only) */}
+        {deleteConfirmPost && (
+          <div className="room-sheet-backdrop" onClick={(e) => { if (e.target === e.currentTarget) setDeleteConfirmPost(null); }}>
+            <div className="room-sheet" role="alertdialog" aria-modal="true" aria-label={deleteConfirmPost.title}>
+              <div className="comment-sheet-handle" aria-hidden="true" />
+              <header className="room-sheet-head">
+                <div className="room-sheet-copy">
+                  <h3 className="room-sheet-name">
+                    {language === "Bahasa Melayu" ? "Padam siaran ini?" : language === "中文" ? "删除这条帖子？" : "Delete this post?"}
+                  </h3>
+                  <p className="room-sheet-sub">{deleteConfirmPost.title}</p>
+                </div>
+              </header>
+              <div className="room-sheet-body">
+                <p className="mine-saved-empty">
+                  {language === "Bahasa Melayu"
+                    ? "Tindakan ini tidak boleh diundur."
+                    : language === "中文"
+                      ? "此操作无法撤消。"
+                      : "This cannot be undone."}
+                </p>
+                <Button
+                  className="full danger"
+                  onClick={() => void handleConfirmDeletePost()}
+                >
+                  {language === "Bahasa Melayu" ? "Padam siaran" : language === "中文" ? "删除帖子" : "Delete post"}
+                </Button>
+                <button type="button" className="globe-sheet-text-link" onClick={() => setDeleteConfirmPost(null)}>
+                  {t.community_edit_cancel}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    )}
+    {view === "mine" && (
+      <div className="posts-stage-shell">
+        <div className="mine-saved-head">
+          <h3 className="mine-saved-title">{t.community_tab_mine}</h3>
+          <button type="button" className="globe-sheet-text-link" onClick={() => setView("posts")}>{t.common_back}</button>
+        </div>
+        <PostFeed
+          posts={posts.filter((p) => p.authorId === currentUid.trim()).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))}
+          selectedCategory="All"
+          viewMode={postsViewMode}
+          loading={Boolean(dbSyncing)}
+          hasSearchQuery={false}
+          currentUid={currentUid}
+          currentUserName={currentUserName}
+          savedPostIds={savedPostIds}
+          onPostViewed={markPostViewed}
+          onOpenPostDetail={(post) => { markPostViewed(post.id); openPost(post); }}
+          onSelectReaction={handleSelectPostReaction}
+          onOpenComments={(postId) => setActiveCommentPostId(postId)}
+          onSaveToVault={handleSavePostToVaultClick}
+          onReportPost={handleReportCommunityPost}
+          onHidePost={handleHideCommunityPost}
+          onEditPost={openEditFor}
+          onArchivePost={(post) => void handleArchiveCommunityPost(post, !(post.archived === true))}
+          onDeletePost={(post) => setDeleteConfirmPost(post)}
+          onOpenHelp={() => navigate("help")}
+          onCreatePost={() => openCreatePostFlow(undefined)}
+          onResetSearch={() => {}}
+          onRefresh={handleRefreshPosts}
+          notify={(msg) => notify(msg)}
+          language={language}
+        />
+      </div>
+    )}
+    {view === "saved" && (
+      <div className="posts-stage-shell">
+        <div className="mine-saved-head">
+          <h3 className="mine-saved-title">{t.community_tab_saved}</h3>
+          <button type="button" className="globe-sheet-text-link" onClick={() => setView("posts")}>{t.common_back}</button>
+        </div>
+        {savedPostIds.size === 0 ? (
+          <p className="mine-saved-empty">{t.community_empty_saved}</p>
+        ) : (
+          <PostFeed
+            posts={posts.filter((p) => savedPostIds.has(p.id)).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))}
+            selectedCategory="All"
+            viewMode={postsViewMode}
+            loading={Boolean(dbSyncing)}
+            hasSearchQuery={false}
+            currentUid={currentUid}
+            currentUserName={currentUserName}
+            savedPostIds={savedPostIds}
+            onPostViewed={markPostViewed}
+            onOpenPostDetail={(post) => { markPostViewed(post.id); openPost(post); }}
+            onSelectReaction={handleSelectPostReaction}
+            onOpenComments={(postId) => setActiveCommentPostId(postId)}
+            onSaveToVault={handleSavePostToVaultClick}
+            onReportPost={handleReportCommunityPost}
+            onHidePost={handleHideCommunityPost}
+            onEditPost={openEditFor}
+            onArchivePost={(post) => void handleArchiveCommunityPost(post, !(post.archived === true))}
+            onDeletePost={(post) => setDeleteConfirmPost(post)}
+            onOpenHelp={() => navigate("help")}
+            onCreatePost={() => openCreatePostFlow(undefined)}
+            onResetSearch={() => {}}
+            onRefresh={handleRefreshPosts}
+            notify={(msg) => notify(msg)}
+            language={language}
+          />
+        )}
       </div>
     )}
     </AppErrorBoundary>

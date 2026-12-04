@@ -256,6 +256,9 @@ export interface FirestoreCommunityPost {
   moderationStatus?: "visible" | "flagged_review";
   /** True when the post text matched crisis patterns before publishing. */
   crisisFlagged?: boolean;
+  /** Owner-side archive: hidden from the public feed, kept in "My posts". */
+  archived?: boolean;
+  archivedAt?: string | null;
 }
 
 export interface FirestoreCommunityMessage {
@@ -1521,6 +1524,51 @@ export async function createCommunityPost(
     return newDocRef.id;
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+// Edit the text of an own community post. Firestore rules permit update only
+// when the caller is the author and authorId is unchanged.
+export async function updateCommunityPostText(
+  postId: string,
+  updates: { title: string; body: string },
+): Promise<void> {
+  const path = `communityPosts/${postId}`;
+  const titleCheck = validateCommunityCommentText(updates.title);
+  if (!titleCheck.valid) throw new Error(titleCheck.reason || "Invalid post title.");
+  const bodyCheck = validateCommunityCommentText(updates.body);
+  if (!bodyCheck.valid) throw new Error(bodyCheck.reason || "Invalid post body.");
+  const trimmedTitle = updates.title.trim().slice(0, MAX_POST_TITLE_LENGTH);
+  const trimmedBody = updates.body.trim().slice(0, MAX_POST_BODY_LENGTH);
+  if (!trimmedTitle) throw new Error("Please add a title before saving.");
+  if (!trimmedBody) throw new Error("Please add some text before saving.");
+  try {
+    await updateDoc(doc(db, "communityPosts", postId), {
+      title: trimmedTitle,
+      body: trimmedBody,
+      updatedAt: new Date().toISOString(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+// Owner-side archive: hides the post from the public feed for everyone while
+// keeping it visible in "My posts" so the author can restore or delete it.
+// Uses authorId-preserving update (rules already allow the author).
+export async function setCommunityPostArchived(
+  postId: string,
+  archived: boolean,
+): Promise<void> {
+  const path = `communityPosts/${postId}`;
+  try {
+    await updateDoc(doc(db, "communityPosts", postId), {
+      archived,
+      archivedAt: archived ? new Date().toISOString() : null,
+      updatedAt: new Date().toISOString(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }
 

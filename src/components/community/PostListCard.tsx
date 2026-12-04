@@ -32,6 +32,10 @@ export interface PostListCardProps {
   onReportPost: (post: FirestoreCommunityPost) => void;
   onHidePost: (postId: string) => void;
   notify: (msg: string) => void;
+  /** Owner-only actions; shown when post.authorId === currentUid. */
+  onEditPost?: (post: FirestoreCommunityPost) => void;
+  onArchivePost?: (post: FirestoreCommunityPost) => void;
+  onDeletePost?: (post: FirestoreCommunityPost) => void;
 }
 
 export function PostListCard({
@@ -46,6 +50,9 @@ export function PostListCard({
   onReportPost,
   onHidePost,
   notify,
+  onEditPost,
+  onArchivePost,
+  onDeletePost,
 }: PostListCardProps) {
   const { language } = useLanguage();
 
@@ -187,6 +194,11 @@ export function PostListCard({
           onCopyPost={() => void handleCopyPost()}
           onHidePost={() => onHidePost(post.id)}
           onOpenReportSheet={() => onReportPost(post)}
+          isOwnPost={Boolean(currentUid) && post.authorId === currentUid}
+          isArchived={post.archived === true}
+          onEditPost={onEditPost ? () => onEditPost(post) : undefined}
+          onArchivePost={onArchivePost ? () => onArchivePost(post) : undefined}
+          onDeletePost={onDeletePost ? () => onDeletePost(post) : undefined}
         />
       </div>
 

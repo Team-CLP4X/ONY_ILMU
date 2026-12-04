@@ -286,6 +286,15 @@ export interface TranslationDictionary {
   community_back_world: string;
   community_tab_globe: string;
   community_tab_posts: string;
+  community_tab_mine: string;
+  community_tab_saved: string;
+  community_empty_mine: string;
+  community_empty_saved: string;
+  community_edit_post_title: string;
+  community_edit_post_body: string;
+  community_edit_save: string;
+  community_edit_cancel: string;
+  community_edit_toast: string;
   community_discoverable_eyebrow: string;
   community_you_node: string;
   community_your_light: string;
@@ -942,6 +951,15 @@ export const translations: Record<AppLanguage, TranslationDictionary> = {
     community_back_world: "Back to world",
     community_tab_globe: "Globe",
     community_tab_posts: "Posts",
+    community_tab_mine: "My posts",
+    community_tab_saved: "Saved",
+    community_empty_mine: "You haven't posted anything yet. Share something with the community.",
+    community_empty_saved: "No saved posts yet. Tap the ⚑ save icon on any post to keep it here.",
+    community_edit_post_title: "Edit post",
+    community_edit_post_body: "Update your post — everyone will see the latest version.",
+    community_edit_save: "Save changes",
+    community_edit_cancel: "Cancel",
+    community_edit_toast: "Post updated",
     community_discoverable_eyebrow: "Discoverable people · Anonymous",
     community_you_node: "You",
     community_your_light: "Your light on the globe",
@@ -1594,6 +1612,15 @@ export const translations: Record<AppLanguage, TranslationDictionary> = {
     community_back_world: "Kembali ke dunia",
     community_tab_globe: "Glob",
     community_tab_posts: "Hantaran",
+    community_tab_mine: "Hantaran saya",
+    community_tab_saved: "Disimpan",
+    community_empty_mine: "Anda belum menerbitkan apa-apa. Kongsi sesuatu dengan komuniti.",
+    community_empty_saved: "Tiada siaran disimpan. Tekan ikon simpan pada mana-mana siaran untuk menyimpannya di sini.",
+    community_edit_post_title: "Edit siaran",
+    community_edit_post_body: "Kemas kini siaran anda — semua orang akan melihat versi terkini.",
+    community_edit_save: "Simpan perubahan",
+    community_edit_cancel: "Batal",
+    community_edit_toast: "Siaran dikemas kini",
     community_discoverable_eyebrow: "Ahli boleh dilihat · Tanpa nama",
     community_you_node: "Anda",
     community_your_light: "Cahaya anda di glob",
@@ -2246,6 +2273,15 @@ export const translations: Record<AppLanguage, TranslationDictionary> = {
     community_back_world: "重置为全球",
     community_tab_globe: "星球罗盘",
     community_tab_posts: "心情社区",
+    community_tab_mine: "我的帖子",
+    community_tab_saved: "已保存",
+    community_empty_mine: "您还没有发布过帖子。去社区分享点什么吧。",
+    community_empty_saved: "还没有保存的帖子。点击帖子上的保存图标即可收藏到这里。",
+    community_edit_post_title: "编辑帖子",
+    community_edit_post_body: "更新您的帖子 —— 所有人都会看到最新版本。",
+    community_edit_save: "保存修改",
+    community_edit_cancel: "取消",
+    community_edit_toast: "帖子已更新",
     community_discoverable_eyebrow: "公开漫游星标 · 严格匿名",
     community_you_node: "您",
     community_your_light: "您在星系中的微光",

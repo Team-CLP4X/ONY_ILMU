@@ -33,6 +33,10 @@ export interface PostCardProps {
   onHidePost: (postId: string) => void;
   onOpenHelp: () => void;
   notify: (msg: string) => void;
+  /** Owner-only actions; shown when post.authorId === currentUid. */
+  onEditPost?: (post: FirestoreCommunityPost) => void;
+  onArchivePost?: (post: FirestoreCommunityPost) => void;
+  onDeletePost?: (post: FirestoreCommunityPost) => void;
 }
 
 interface FloatingHeartItem {
@@ -53,6 +57,9 @@ export function PostCard({
   onHidePost,
   onOpenHelp,
   notify,
+  onEditPost,
+  onArchivePost,
+  onDeletePost,
 }: PostCardProps) {
   const { t, language } = useLanguage();
 
@@ -295,6 +302,11 @@ export function PostCard({
           onCopyPost={() => void handleCopyPost()}
           onHidePost={() => onHidePost(post.id)}
           onOpenReportSheet={() => onReportPost(post)}
+          isOwnPost={Boolean(currentUid) && post.authorId === currentUid}
+          isArchived={post.archived === true}
+          onEditPost={onEditPost ? () => onEditPost(post) : undefined}
+          onArchivePost={onArchivePost ? () => onArchivePost(post) : undefined}
+          onDeletePost={onDeletePost ? () => onDeletePost(post) : undefined}
         />
       </header>
 
