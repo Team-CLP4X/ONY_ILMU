@@ -109,14 +109,27 @@ export default function ClusterLayer({
         );
       })}
 
-      {/* Hidden owner's own private locator pin (never shown or counted for peers) */}
-      {hiddenSelfMarker && hiddenSelfMarker.visible && (
+      {/* Hidden owner's own private locator pin (never shown or counted for peers).
+          If a peer node projects to the same spot, offset this pin so both stay
+          tappable (simple spiderfy). */}
+      {hiddenSelfMarker && hiddenSelfMarker.visible && (() => {
+        const collides = markers.some(
+          (m) =>
+            m.visible &&
+            Math.abs(m.x - hiddenSelfMarker.x) < 24 &&
+            Math.abs(m.y - hiddenSelfMarker.y) < 24,
+        );
+        const dx = collides ? (hiddenSelfMarker.x > 40 ? -34 : 34) : 0;
+        const dy = collides ? 26 : 0;
+        const x = hiddenSelfMarker.x + dx;
+        const y = hiddenSelfMarker.y + dy;
+        return (
         <button
           key={hiddenSelfMarker.item.key}
           type="button"
           className={`globe-map-node is-me is-hidden-self ${selectedNodeId === hiddenSelfMarker.item.user.id ? "selected" : ""} no-motion`}
           style={{
-            transform: `translate3d(${hiddenSelfMarker.x}px, ${hiddenSelfMarker.y}px, 0) translate(-50%, -50%)`,
+            transform: `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`,
           }}
           onClick={(e) => {
             e.stopPropagation();
@@ -139,7 +152,8 @@ export default function ClusterLayer({
           </span>
           <span className="globe-node-dot hidden-dot" aria-hidden="true" />
         </button>
-      )}
+        );
+      })()}
     </div>
   );
 }

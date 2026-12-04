@@ -22622,3 +22622,15 @@ input, textarea, select {
     font-size: calc(13px * var(--font-scale));
   }
 }
+
+/* P2b: privacy zoom-cap hint */
+.globe-zoom-cap-hint {
+  max-width: 150px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: var(--theme-surface-elevated);
+  border: 1px solid var(--theme-border);
+  color: var(--theme-text-secondary);
+  font-size: calc(10px * var(--font-scale));
+  line-height: 1.4;
+}

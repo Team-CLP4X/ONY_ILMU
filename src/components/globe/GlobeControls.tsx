@@ -12,6 +12,10 @@ export interface GlobeControlsProps {
   canReset?: boolean;
   isSheetOpen?: boolean;
   language?: string;
+  onZoomIn?: () => void;
+  onZoomOut?: () => void;
+  /** True when the privacy zoom cap is reached (shows the hint). */
+  zoomCapped?: boolean;
 }
 
 export default function GlobeControls({
@@ -25,6 +29,9 @@ export default function GlobeControls({
   canReset = true,
   isSheetOpen = false,
   language = "English",
+  onZoomIn,
+  onZoomOut,
+  zoomCapped = false,
 }: GlobeControlsProps) {
   const [openPopover, setOpenPopover] = useState<"info" | "legend" | null>(null);
 
@@ -115,6 +122,42 @@ export default function GlobeControls({
     <>
       {/* Single Vertical Stack on Right: Find my node, Reset view, List/Globe, Info */}
       <div className="globe-right-stack" role="toolbar" aria-label="Map controls">
+        <button
+          type="button"
+          className="globe-stack-btn"
+          onClick={() => onZoomIn?.()}
+          disabled={!onZoomIn || zoomCapped}
+          aria-label={language === "Bahasa Melayu" ? "Zum masuk" : language === "中文" ? "放大" : "Zoom in"}
+          title={zoomCapped ? (language === "Bahasa Melayu" ? "Lokasi dipaparkan mengikut kawasan untuk melindungi privasi" : language === "中文" ? "位置按区域显示以保护隐私" : "Locations are shown by area to protect privacy") : language === "Bahasa Melayu" ? "Zum masuk" : language === "中文" ? "放大" : "Zoom in"}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          className="globe-stack-btn"
+          onClick={() => onZoomOut?.()}
+          disabled={!onZoomOut}
+          aria-label={language === "Bahasa Melayu" ? "Zum keluar" : language === "中文" ? "缩小" : "Zoom out"}
+          title={language === "Bahasa Melayu" ? "Zum keluar" : language === "中文" ? "缩小" : "Zoom out"}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M5 12h14" />
+          </svg>
+        </button>
+
+        {zoomCapped && (
+          <span className="globe-zoom-cap-hint" role="status">
+            {language === "Bahasa Melayu"
+              ? "Lokasi dipaparkan mengikut kawasan untuk melindungi privasi"
+              : language === "中文"
+                ? "位置按区域显示以保护隐私"
+                : "Locations are shown by area to protect privacy"}
+          </span>
+        )}
+
         <button
           type="button"
           className="globe-stack-btn primary-tint"

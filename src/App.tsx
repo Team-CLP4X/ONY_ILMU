@@ -7902,6 +7902,19 @@ function Community({
         <GlobeControls
           viewMode={globeMode}
           discoverable={discoverable}
+          onZoomIn={() => {
+            const next = Math.min(5.9, mapZoom + 1);
+            if (next <= mapZoom) return;
+            setMapZoom(next);
+            flyTo(debouncedCameraState.lon, debouncedCameraState.lat, next, cameraLocation.country, cameraLocation.state);
+          }}
+          onZoomOut={() => {
+            const next = Math.max(1.2, mapZoom - 1);
+            if (next >= mapZoom) return;
+            setMapZoom(next);
+            flyTo(debouncedCameraState.lon, debouncedCameraState.lat, next, null, null);
+          }}
+          zoomCapped={mapZoom >= 5.9}
           onToggleViewMode={() =>
             setGlobeMode((prev) => (prev === "globe" ? "list" : "globe"))
           }
