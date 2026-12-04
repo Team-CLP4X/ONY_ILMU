@@ -8323,7 +8323,7 @@ function Community({
   </section></>;
 }
 
-function CreatePost({
+export function CreatePost({
   back,
   notify,
   displayName = "Anonymous",
@@ -8467,13 +8467,15 @@ function CreatePost({
     4: { en: "What are you grateful for?", bm: "Apa yang membuatkan awak bersyukur?", zh: "您想感谢什么？" },
   };
 
-  const titleCheck = validateCommunityCommentText(title);
+  // Guideline validation: empty title/body is fine (optional) — only check
+  // non-empty content for guideline violations.
+  const titleCheck = title.trim() ? validateCommunityCommentText(title) : { valid: true };
   const titleValid = titleCheck.valid;
-  const bodyCheck = validateCommunityCommentText(body);
+  const bodyCheck = body.trim() ? validateCommunityCommentText(body) : { valid: true };
   const bodyValid = bodyCheck.valid;
   const canPublish =
     !submitting &&
-    (title.trim() || body.trim() || (media === "image" && imageFile) || (media === "voice" && recordedAudio)) &&
+    (title.trim() || body.trim() || imageFile || recordedAudio) &&
     titleValid && bodyValid;
 
   if (posted) {
@@ -8564,14 +8566,6 @@ function CreatePost({
           )}
         </div>
 
-        {/* Format */}
-        <label className="field-label">{t.community_format}</label>
-        <div className="segmented">
-          <Button variant={media === "text" ? "primary" : "secondary"} onClick={() => setMedia("text")}>{t.community_text}</Button>
-          <Button variant={media === "image" ? "primary" : "secondary"} onClick={() => setMedia("image")}>{t.community_image}</Button>
-          <Button variant={media === "voice" ? "primary" : "secondary"} onClick={() => setMedia("voice")}>{t.community_voice}</Button>
-        </div>
-
         {/* Title */}
         <label className="field-label">
           {t.community_title_label} <small>{isBm ? "pilihan" : isZh ? "可选" : "optional"}</small>
@@ -8589,7 +8583,7 @@ function CreatePost({
         )}
 
         {/* Body / prompts */}
-        {media !== "voice" && (
+        {(
           <>
             <label className="field-label">{t.community_body_label}</label>
             {/* Writing prompts for the room */}
@@ -8627,12 +8621,12 @@ function CreatePost({
                 {4000 - body.length}
               </span>
             )}
-            {media === "text" && body.trim() && (
+            {body.trim() && (
               <button type="button" className="create-preview-toggle" onClick={() => setShowPreview((v) => !v)} aria-expanded={showPreview}>
                 {showPreview ? (isBm ? "Sembunyi pratonton" : isZh ? "隐藏预览" : "Hide preview") : (isBm ? "Pratonton siaran" : isZh ? "预览帖子" : "Preview")}
               </button>
             )}
-            {media === "text" && showPreview && (
+            {showPreview && (
               <div className="create-post-preview">
                 <strong>{title.trim() || (isBm ? "(tiada tajuk)" : isZh ? "（无标题）" : "(no title)")}</strong>
                 <p style={{ whiteSpace: "pre-line" }}>{body}</p>
@@ -8641,8 +8635,18 @@ function CreatePost({
           </>
         )}
 
-        {/* Image */}
-        {media === "image" && (
+        {/* Attachments */}
+        <div className="create-attachments-row">
+          <button type="button" className="create-attachment-btn" onClick={() => document.getElementById("post-image-picker")?.click()} aria-label={isBm ? "Tambah foto" : isZh ? "添加照片" : "Add photo"}>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>
+            <span>{isBm ? "Tambah foto" : isZh ? "添加照片" : "Add photo"}</span>
+          </button>
+          <button type="button" className="create-attachment-btn" onClick={() => void handleStartRecording()} disabled={recording} aria-label={isBm ? "Tambah nota suara" : isZh ? "添加语音" : "Add voice"}>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8" /></svg>
+            <span>{isBm ? "Tambah suara" : isZh ? "添加语音" : "Add voice"}</span>
+          </button>
+        </div>
+        {imageFile && (
           <div>
             <input type="file" id="post-image-picker" accept="image/*" style={{ display: "none" }} onChange={(e) => {
               const f = e.target.files?.[0];
@@ -8676,7 +8680,7 @@ function CreatePost({
         )}
 
         {/* Voice */}
-        {media === "voice" && (
+        {(recording || recordedAudio) && (
           <div className="voice-record-card">
             {!recordedAudio ? (
               <>

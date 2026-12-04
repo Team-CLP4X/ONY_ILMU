@@ -9,6 +9,7 @@ import { CommunityWorldScene } from "../components/community/CommunityWorldScene
 import NodeSheet from "../components/globe/NodeSheet";
 import { PostDetailScreen } from "../components/community/PostDetailScreen";
 import { MoodIcon } from "../components/MoodIcon";
+import { CreatePost } from "../App";
 import type { FirestoreCommunityPost, FirestoreGlobeUser } from "../firebase/firestore";
 import type { GlobeUser } from "../data/worldRegions";
 
@@ -163,6 +164,17 @@ function Harness() {
           />
         </div>
       )}
+
+      <h3 style={{ margin: "16px 0 8px" }}>CreatePost (unified composer)</h3>
+      <div style={{ border: "2px solid green", maxWidth: 430 }}>
+        <CreatePost
+          back={() => {}}
+          notify={() => {}}
+          currentUid="mock-uid"
+          initialCategory="Study"
+          onPostCreated={async () => { console.log("MOCK POST CREATED (no prod write)"); }}
+        />
+      </div>
 
       {brokenNode && (
         <div data-testid="broken-values">
