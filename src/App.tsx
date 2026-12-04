@@ -2453,7 +2453,10 @@ function AppInner() {
     // Set the room via the shared createPostInitialCategory bridge
     setCreatePostInitialCategory(cat && cat !== "All" ? cat : "General");
     // Signal Community to select this room
-    window.dispatchEvent(new CustomEvent("ony-select-room", { detail: cat }));
+    // Dispatch after Community mounts (next microtask)
+    window.setTimeout(() => {
+      window.dispatchEvent(new CustomEvent("ony-select-room", { detail: cat }));
+    }, 0);
   }, [setTab, navigate, setCreatePostInitialCategory]);
 
   if (!authenticated) {
