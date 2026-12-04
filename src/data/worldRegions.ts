@@ -706,8 +706,12 @@ export function resolveAndCoarsenLocation(
   // Coarsen with a deterministic privacy offset, CLIPPED to the matched
   // state's span so the coarse point can never land in a neighbouring
   // region's search radius (Bug 3: KL point was read as Putrajaya).
+  // For very small regions (< 0.5 deg span: KL, Putrajaya, Singapore),
+  // use ZERO jitter — the coarse point is exactly the state centre, which
+  // is guaranteed on land and inside the correct region.
   const angle = deterministicHash(`${seedId}_a`) * Math.PI * 2;
-  const maxRadius = Math.min(0.3, matchedState ? matchedState.spanDeg * 0.6 : 0.3);
+  const stateSpan = matchedState?.spanDeg ?? 0.5;
+  const maxRadius = stateSpan < 0.5 ? 0 : Math.min(0.3, stateSpan * 0.6);
   const radius = maxRadius * (0.4 + deterministicHash(`${seedId}_r`) * 0.6);
   const coarseLon = Number((anchorLon + Math.cos(angle) * radius).toFixed(2));
   const coarseLat = Number(Math.max(-80, Math.min(80, anchorLat + Math.sin(angle) * radius)).toFixed(2));
