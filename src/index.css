@@ -21852,13 +21852,21 @@ input, textarea, select {
 }
 /* in-flow sky: defines canvas height (height follows width) */
 .diorama-sky-flow {
-  position: relative;
-  width: 100%;
+  /* BUG 3: absolute inset:0 so the sky paints the full canvas border-box,
+     including the 18px/10px vertical padding strips that previously showed
+     as a grey band. */
+  position: absolute;
+  inset: 0;
   pointer-events: none;
 }
+/* BUG 3: the sky must paint the FULL canvas height. With height:auto the
+   SVG only covered width x 640/360 and the unpainted remainder below the
+   rooms rendered as a grey block. preserveAspectRatio:none (scene TSX) +
+   height:100% stretch the sky gradient over the whole canvas. */
 .diorama-sky-flow .diorama-svg {
   width: 100%;
-  height: auto;
+  height: 100%;
+  min-height: 100%;
   display: block;
 }
 .diorama-layer-island {

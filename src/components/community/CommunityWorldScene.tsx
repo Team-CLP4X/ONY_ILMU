@@ -436,10 +436,19 @@ export function CommunityWorldScene({
               role="region"
               aria-label={gardenTitle}
             >
-              <div className="diorama-canvas" style={{ height: `${SCENE_HEIGHT_FACTOR * 100}%` }}>
+              {/* BUG 3: height must FOLLOW WIDTH (aspect-ratio), not a % of
+                  the viewport. The old height:200% resolved inconsistently and
+                  left the area below the painted sky unpainted (grey block).
+                  With the stretched sky (preserveAspectRatio:none), an
+                  aspect-ratio of 360/(640*SCENE_HEIGHT_FACTOR) paints every
+                  pixel of the canvas. */}
+              <div
+                className="diorama-canvas"
+                style={{ aspectRatio: `360 / ${640 * SCENE_HEIGHT_FACTOR}` }}
+              >
                 {/* Sky layer (in-flow: canvas height follows width, never height) */}
                 <div className="diorama-layer-sky diorama-sky-flow" aria-hidden="true">
-                  <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" className="diorama-svg" fill="none">
+                  <svg viewBox="0 0 360 640" preserveAspectRatio="none" className="diorama-svg" fill="none">
                     <defs>
                       <linearGradient id="dioSky" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor="color-mix(in srgb, var(--theme-gradient-start) 30%, var(--theme-surface-soft))" />
