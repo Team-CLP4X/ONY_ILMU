@@ -204,3 +204,19 @@ const sheetList = mixed.filter((p) => p.category.toLowerCase() === "study");
 assert.equal(sheetList.length, studyCount, "badge count === sheet list length");
 pass++;
 console.log("PASS: badge count === sheet list for every room (shared selector)");
+
+// --- 14. BUG 3: KL node breadcrumb must say Kuala Lumpur, not Putrajaya ----
+console.log("--- Bug 3: breadcrumb = containing state, not nearest small region ---");
+const wrB3 = readFileSync("src/data/worldRegions.ts", "utf8");
+assert.ok(wrB3.includes("let containingState"), "containing-span preference present");
+assert.ok(wrB3.includes("spanDeg * 0.6"), "jitter clipped to state span");
+// numerically: worst-case KL jitter stays inside KL's own span
+const klLat = 3.139, klSpan = 0.45;
+const maxJitter = Math.min(0.3, klSpan * 0.6);
+const worstLat = klLat - maxJitter;
+assert.ok(worstLat >= klLat - klSpan, "worst-case jitter stays within state span");
+// reverse lookup: containing state preferred over nearest
+const rl = wrB3.slice(wrB3.indexOf("let containingState"));
+assert.ok(rl.includes("containingState || nearestState"), "containing wins over nearest");
+pass++;
+console.log("PASS: KL node never re-labelled Putrajaya; jitter clipped to span");

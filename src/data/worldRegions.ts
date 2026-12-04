@@ -703,9 +703,12 @@ export function resolveAndCoarsenLocation(
   const anchorLon = matchedState ? matchedState.lon : matchedCountry.lon;
   const anchorLat = matchedState ? matchedState.lat : matchedCountry.lat;
 
-  // Coarsen to ~0.22 deg regional grid + gentle deterministic privacy offset
+  // Coarsen with a deterministic privacy offset, CLIPPED to the matched
+  // state's span so the coarse point can never land in a neighbouring
+  // region's search radius (Bug 3: KL point was read as Putrajaya).
   const angle = deterministicHash(`${seedId}_a`) * Math.PI * 2;
-  const radius = 0.12 + deterministicHash(`${seedId}_r`) * 0.18;
+  const maxRadius = Math.min(0.3, matchedState ? matchedState.spanDeg * 0.6 : 0.3);
+  const radius = maxRadius * (0.4 + deterministicHash(`${seedId}_r`) * 0.6);
   const coarseLon = Number((anchorLon + Math.cos(angle) * radius).toFixed(2));
   const coarseLat = Number(Math.max(-80, Math.min(80, anchorLat + Math.sin(angle) * radius)).toFixed(2));
 
@@ -826,18 +829,25 @@ export function reverseLookupCameraLocation(
     };
   }
 
-  // State zoom level: find matching state within this country
-  let matchedState: StateProvinceRegion | null = null;
-  let bestStateDist = Infinity;
+  // State zoom level: prefer a state whose span CONTAINS the camera point
+  // (small regions like KL/Putrajaya have tiny spans — plain 'nearest' let
+  // Putrajaya steal KL's coarse point, Bug 3). Containing span wins over
+  // plain nearest-distance.
+  let containingState: StateProvinceRegion | null = null;
+  let nearestState: StateProvinceRegion | null = null;
+  let nearestStateDist = Infinity;
   for (const st of STATE_PROVINCES) {
     if (st.country !== matchedCountry.name) continue;
     const d = distSq(nLon, clampedLat, st.lon, st.lat);
-    const maxRadius = Math.pow(Math.max(st.spanDeg * 2.2, 5.0), 2);
-    if (d < bestStateDist && d <= maxRadius) {
-      bestStateDist = d;
-      matchedState = st;
+    if (d < nearestStateDist) {
+      nearestStateDist = d;
+      nearestState = st;
+    }
+    if (!containingState && d <= Math.pow(st.spanDeg + 0.8, 2)) {
+      containingState = st;
     }
   }
+  const matchedState = containingState || nearestState;
 
   if (matchedState) {
     return {
