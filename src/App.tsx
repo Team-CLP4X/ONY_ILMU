@@ -217,6 +217,7 @@ import {
   getLandmarkSubtitle,
   prefersReducedMotion
 } from "./utils/communityPostHelpers";
+import { resolveEffectivePostText } from "./utils/communityPostPayload";
 import {
   clearNodeInboxCaches,
   type BlockedSenderEntry,
@@ -8810,23 +8811,47 @@ export function CreatePost({
                 let hostedAudioUrl: string | undefined;
                 let effectiveMedia: "image" | "voice" | undefined;
                 // Upload based on what the user actually attached, not the old format switch
+                const UPLOAD_TIMEOUT_MS = 30_000;
+                const uploadWithTimeout = async (fn: () => Promise<string>, stage: string) => {
+                  const timer = new Promise<never>((_, reject) =>
+                    window.setTimeout(() => reject(new Error("UPLOAD_TIMEOUT")), UPLOAD_TIMEOUT_MS),
+                  );
+                  return Promise.race([fn(), timer]).catch((err: unknown) => {
+                    const msg = err instanceof Error ? err.message : "Unknown error";
+                    throw new Error(`${stage}:${msg}`);
+                  });
+                };
                 if (imageFile) {
                   setUploadStatus(isBm ? "Memuat naik foto…" : isZh ? "上传照片中…" : "Uploading photo…");
-                  hostedImageUrl = (await uploadCommunityMedia(cleanUid, "posts", imageFile)).url;
+                  hostedImageUrl = await uploadWithTimeout(
+                    async () => (await uploadCommunityMedia(cleanUid, "posts", imageFile)).url,
+                    "photo_upload",
+                  );
                   effectiveMedia = "image";
                 }
                 if (recordedAudio?.blob) {
                   setUploadStatus(isBm ? "Memuat naik audio…" : isZh ? "上传音频中…" : "Uploading audio…");
-                  hostedAudioUrl = (await uploadCommunityMedia(cleanUid, "voice", recordedAudio.blob)).url;
-                  effectiveMedia = hostedImageUrl ? "image" : "voice"; // image takes precedence for the media field
+                  hostedAudioUrl = await uploadWithTimeout(
+                    async () => (await uploadCommunityMedia(cleanUid, "voice", recordedAudio.blob)).url,
+                    "audio_upload",
+                  );
+                  effectiveMedia = hostedImageUrl ? "image" : "voice";
                 }
                 setUploadStatus(null);
                 const authorName = postAs === "Anonymous" ? "Anonymous" : `${displayName} · ONY profile`;
+                // Firestore rules require title >= 1 and body >= 1; the
+                // unified composer allows photo-only / voice-only / untitled
+                // posts, so fall back to the first body line or a localized
+                // label instead of empty strings (rules reject those with
+                // permission-denied, which looks like an upload hang).
+                const { title: effectiveTitle, body: effectiveBody } = resolveEffectivePostText({
+                  title, body, hasImage: !!imageFile, hasAudio: !!recordedAudio, lang: langKey,
+                });
                 const postPayload: Omit<FirestoreCommunityPost, "id"> = {
                   author: authorName,
                   authorId: cleanUid,
-                  title: title.trim(),
-                  body: (body || (recordedAudio ? "Voice message shared with the community." : "")).trim(),
+                  title: effectiveTitle.slice(0, 200),
+                  body: effectiveBody.slice(0, 4000),
                   category,
                   likes: 0, likeRecords: [], comments: [],
                   media: effectiveMedia,
@@ -8838,10 +8863,22 @@ export function CreatePost({
                 clearCreatePostDraft(cleanUid);
                 setPosted(true);
               } catch (err) {
+                const msg = err instanceof Error ? err.message : String(err);
                 setUploadStatus(isBm ? "Muat naik gagal" : isZh ? "上传失败" : "Upload failed");
-                notify(err instanceof Error ? err.message : (isBm ? "Gagal menerbitkan." : isZh ? "发布失败。" : "Could not publish post."));
+                if (msg.startsWith("photo_upload:") || msg.startsWith("audio_upload:")) {
+                  notify(isBm
+                    ? "Muat naik gagal atau terlalu lama. Cuba lagi, matikan penyekat iklan, atau terbitkan tanpa lampiran."
+                    : isZh
+                      ? "上传失败或太慢。请重试、关闭广告拦截器，或不带附件发布。"
+                      : "Upload failed or seems blocked. Try again, turn off ad blockers, or post without the attachment.");
+                } else if (msg.includes("permission-denied")) {
+                  notify(isBm ? "Kebenaran ditolak." : isZh ? "权限被拒绝。" : "Permission denied.");
+                } else {
+                  notify(isBm ? "Gagal menerbitkan." : isZh ? "发布失败。" : "Could not publish post.");
+                }
               } finally {
                 setSubmitting(false);
+                setUploadStatus(null);
               }
             }}
           >
