@@ -216,22 +216,25 @@ export function PostMenu({
               <span className="ony-portal-menu-label">{copyLabel}</span>
             </button>
 
-            <button
-              type="button"
-              role="menuitem"
-              className="ony-portal-menu-item"
-              onClick={() => {
-                setOpen(false);
-                onHidePost();
-              }}
-            >
-              <span className="ony-portal-menu-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" className="post-menu-svg">
-                  <path d="M17.9 17.9A10.9 10.9 0 0 1 12 20c-6 0-10-8-10-8a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A10.6 10.6 0 0 1 12 4c6 0 10 8 10 8a18.5 18.5 0 0 1-2.2 3.2M2 2l20 20" />
-                </svg>
-              </span>
-              <span className="ony-portal-menu-label">{hideLabel}</span>
-            </button>
+            {/* BUG 2: "Hide post" only on OTHER people's posts. */}
+            {!isOwnPost && (
+              <button
+                type="button"
+                role="menuitem"
+                className="ony-portal-menu-item"
+                onClick={() => {
+                  setOpen(false);
+                  onHidePost();
+                }}
+              >
+                <span className="ony-portal-menu-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" className="post-menu-svg">
+                    <path d="M17.9 17.9A10.9 10.9 0 0 1 12 20c-6 0-10-8-10-8a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A10.6 10.6 0 0 1 12 4c6 0 10 8 10 8a18.5 18.5 0 0 1-2.2 3.2M2 2l20 20" />
+                  </svg>
+                </span>
+                <span className="ony-portal-menu-label">{hideLabel}</span>
+              </button>
+            )}
 
             {isOwnPost && onEditPost && (
               <button
@@ -299,24 +302,30 @@ export function PostMenu({
               </button>
             )}
 
-            <div className="ony-portal-menu-divider" role="separator" />
+            {/* BUG 2: "Report" only on OTHER people's posts; own posts show
+                only Edit, Archive/Unarchive, Delete, Copy text. */}
+            {!isOwnPost && (
+              <>
+                <div className="ony-portal-menu-divider" role="separator" />
 
-            <button
-              type="button"
-              role="menuitem"
-              className="ony-portal-menu-item danger"
-              onClick={() => {
-                setOpen(false);
-                onOpenReportSheet();
-              }}
-            >
-              <span className="ony-portal-menu-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" className="post-menu-svg">
-                  <path d="M5 3v18M5 4h11l-2 4 2 4H5" />
-                </svg>
-              </span>
-              <span className="ony-portal-menu-label">{t.common_report}</span>
-            </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="ony-portal-menu-item danger"
+                  onClick={() => {
+                    setOpen(false);
+                    onOpenReportSheet();
+                  }}
+                >
+                  <span className="ony-portal-menu-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" className="post-menu-svg">
+                      <path d="M5 3v18M5 4h11l-2 4 2 4H5" />
+                    </svg>
+                  </span>
+                  <span className="ony-portal-menu-label">{t.common_report}</span>
+                </button>
+              </>
+            )}
           </div>,
           document.body,
         )}

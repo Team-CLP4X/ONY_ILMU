@@ -22073,9 +22073,10 @@ input, textarea, select {
   transform: translateX(-50%);
   width: 100%;
   max-width: 430px;
-  /* full-height sheet: covers the nav while open so the sticky footer can
-     never collide with it; keyboard handled via --vvh on .phone */
-  bottom: 0;
+  /* BUG 2: sheet stops at the top of the bottom nav so the sticky action bar
+     ("Save changes"/"Delete post"/"Cancel") is always visible directly above
+     the nav, matching the room-sheet pattern. */
+  bottom: var(--nav-height, calc(64px + env(safe-area-inset-bottom, 0px)));
   z-index: 250;
   background: var(--theme-backdrop-strong);
   display: flex;
@@ -23217,4 +23218,39 @@ input, textarea, select {
   font-weight: 700;
   cursor: pointer;
   min-height: 32px;
+}
+
+/* BUG 2: edit sheet actions always visible above the nav; Edited chip */
+.room-sheet .edit-post-form {
+  overflow-y: auto;
+  min-height: 0;
+}
+.edit-post-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* sticky action bar: pinned at the bottom of the sheet body so the buttons
+     sit directly above the bottom nav regardless of form length */
+  position: sticky;
+  bottom: 0;
+  background: var(--theme-surface);
+  padding: 8px 0 calc(6px + env(safe-area-inset-bottom, 0px));
+  margin-top: auto;
+  z-index: 2;
+}
+.edit-post-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.post-edited-chip {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: calc(9.5px * var(--font-scale, 1));
+  font-weight: 700;
+  color: var(--theme-text-secondary);
+  background: color-mix(in srgb, var(--theme-text-secondary) 12%, var(--theme-surface));
 }

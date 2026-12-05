@@ -229,6 +229,8 @@ export interface SafeCommunityPost {
   /** Owner-side archive: hidden from the public feed, kept in "My posts". */
   archived?: boolean;
   archivedAt?: string | null;
+  /** True once the author edited the post (shows an "Edited" chip). */
+  edited?: boolean;
 }
 
 export interface SafePostComment {
@@ -335,5 +337,6 @@ export function normalizeCommunityPost(docId: string, data: unknown): SafeCommun
     crisisFlagged: d.crisisFlagged === true,
     archived: d.archived === true,
     archivedAt: typeof d.archivedAt === "string" ? d.archivedAt : null,
+    edited: d.edited === true,
   };
 }

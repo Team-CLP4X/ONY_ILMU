@@ -58,6 +58,11 @@ export async function launchApp({ viewport, shotsPrefix }) {
     if (url.includes("firestore.googleapis.com")) {
       const m = url.match(/\/v1\/projects\/[^/]+\/databases\/[^/]+\/documents\/([^\?:]+)/);
       if (m) firestoreCalls.push(decodeURIComponent(m[1]) + " [" + route.request().method() + "]");
+      // Write attempts (WebChannel POST with document content) get a minimal
+      // success-shaped response so optimistic flows complete; reads abort.
+      if (route.request().method() === "POST" && route.request().postData()) {
+        return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+      }
       return route.abort();
     }
     return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
@@ -95,9 +100,12 @@ export async function launchApp({ viewport, shotsPrefix }) {
     if (await page.locator(".bottom-nav").count()) break;
   }
 
-  // Inject mock data through the debug hook into the real state.
+  // Inject mock data through the debug hook into the real state, and enable
+  // the test-only mock-writes switch so community write flows complete in the
+  // mock environment (writes are also logged with their exact arguments).
   await page.evaluate((posts) => {
     window.__onyInjectPosts?.(posts);
+    if (window.__onyMockWrites !== undefined) window.__onyMockWrites = true;
   }, mockPosts());
   await page.waitForTimeout(800);
 

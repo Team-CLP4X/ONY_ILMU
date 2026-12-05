@@ -186,6 +186,11 @@ export function PostListCard({
           <time className="post-list-time" dateTime={post.createdAt}>
             {formatFriendlyTime(post.createdAt, language)}
           </time>
+          {post.edited === true && (
+            <span className="post-edited-chip">
+              {language === "Bahasa Melayu" ? "diedit" : language === "中文" ? "已编辑" : "Edited"}
+            </span>
+          )}
         </div>
 
         {statusChip && (

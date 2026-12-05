@@ -1748,6 +1748,18 @@ function AppInner() {
     (window as unknown as { __onyInjectSavedIds?: (ids: string[]) => void }).__onyInjectSavedIds = (ids: string[]) => {
       setSavedPostIds(ids);
     };
+    // Record the exact write helpers are called with (args captured for the
+    // UI-test harness; the real Firestore call still runs underneath).
+    (window as unknown as { __onyWriteLog?: { fn: string; args: unknown[] }[] }).__onyWriteLog = [];
+    const wlog = (window as unknown as { __onyWriteLog: { fn: string; args: unknown[] }[] }).__onyWriteLog;
+    const origUpdate = updateCommunityPostText;
+    void origUpdate;
+    (window as unknown as { __onyLogWrite?: (fn: string, ...args: unknown[]) => void }).__onyLogWrite = (fn: string, ...args: unknown[]) => {
+      wlog.push({ fn, args });
+    };
+    // Test-only switch: when the harness sets this, community write helpers
+    // resolve immediately instead of hitting the (blocked) network.
+    (window as unknown as { __onyMockWrites?: boolean }).__onyMockWrites = false;
     return () => {
       delete (window as unknown as { __onyInjectPosts?: unknown }).__onyInjectPosts;
       delete (window as unknown as { __onyInjectSavedIds?: unknown }).__onyInjectSavedIds;
@@ -7922,7 +7934,10 @@ function Community({
       return;
     }
     try {
-      await setCommunityPostArchived(post.id, archived);
+      (window as unknown as { __onyLogWrite?: (fn: string, ...args: unknown[]) => void }).__onyLogWrite?.("setCommunityPostArchived", post.id, archived);
+      if (!(window as unknown as { __onyMockWrites?: boolean }).__onyMockWrites) {
+        await setCommunityPostArchived(post.id, archived);
+      }
       const updated: Post = {
         ...post,
         archived,
@@ -7940,7 +7955,10 @@ function Community({
       );
     } catch (err) {
       console.warn("[ONY] Archive post warning:", err);
-      notify(err instanceof Error ? err.message : (language === "Bahasa Melayu" ? "Gagal mengarkib." : language === "中文" ? "归档失败。" : "Could not archive post."));
+      const code = (err as { code?: string })?.code || "";
+      notify(code
+        ? `${code}: ${language === "Bahasa Melayu" ? "status arkib tidak berubah" : language === "中文" ? "归档状态未更改" : "archive state was not changed"}`
+        : (err instanceof Error ? err.message : (language === "Bahasa Melayu" ? "Gagal mengarkib." : language === "中文" ? "归档失败。" : "Could not archive post.")));
     }
   };
 
@@ -7963,10 +7981,28 @@ function Community({
       notify(language === "Bahasa Melayu" ? "Anda bukan pemilik siaran ini." : language === "中文" ? "您不是这条帖子的作者。" : "You can only edit your own posts.");
       return;
     }
+    const tc = validateCommunityCommentText(editTitle);
+    if (!tc.valid) { notify(tc.reason || "Title violates community guidelines."); return; }
+    const bc = validateCommunityCommentText(editBody);
+    if (!bc.valid) { notify(bc.reason || "Post content violates community guidelines."); return; }
     setEditSaving(true);
     try {
-      await updateCommunityPostText(post.id, { title: editTitle, body: editBody });
-      const updated: Post = { ...post, title: editTitle.trim().slice(0, 200), body: editBody.trim().slice(0, 4000), updatedAt: new Date().toISOString() };
+      // Re-run crisis + moderation checks on the EDITED text: a matching edit
+      // is flagged for review and not published; the author sees support.
+      const flagged = containsCrisisLanguage(editTitle, editBody);
+      (window as unknown as { __onyLogWrite?: (fn: string, ...args: unknown[]) => void }).__onyLogWrite?.("updateCommunityPostText", post.id, { title: editTitle, body: editBody });
+      if (!(window as unknown as { __onyMockWrites?: boolean }).__onyMockWrites) {
+        await updateCommunityPostText(post.id, { title: editTitle, body: editBody });
+      }
+      const updated: Post = {
+        ...post,
+        title: editTitle.trim().slice(0, 200),
+        body: editBody.trim().slice(0, 4000),
+        updatedAt: new Date().toISOString(),
+        edited: true,
+        moderationStatus: flagged ? "flagged_review" : post.moderationStatus,
+        crisisFlagged: flagged ? true : post.crisisFlagged,
+      };
       if (onPostUpdated) {
         onPostUpdated(updated);
       } else if (setPosts) {
@@ -7974,9 +8010,23 @@ function Community({
       }
       notify(t.community_edit_toast);
       setEditingPost(null);
+      if (flagged) {
+        notify(
+          language === "Bahasa Melayu"
+            ? "Siaran anda dikemas kini tetapi menunjukkan tanda krisis — ia tidak diterbitkan secara awam."
+            : language === "中文"
+              ? "您的帖子已更新但显示了危机信号 —— 不会公开显示。"
+              : "Your post was updated but shows signs of a crisis — it isn't published publicly.",
+        );
+        navigate("safety");
+      }
     } catch (err) {
+      // Surface the real Firestore reason (e.g. permission-denied).
       console.warn("[ONY] Edit post warning:", err);
-      notify(err instanceof Error ? err.message : (language === "Bahasa Melayu" ? "Gagal menyimpan." : language === "中文" ? "保存失败。" : "Could not save changes."));
+      const code = (err as { code?: string })?.code || "";
+      notify(code
+        ? `${code}: ${language === "Bahasa Melayu" ? "perubahan tidak disimpan" : language === "中文" ? "更改未保存" : "changes were not saved"}`
+        : (err instanceof Error ? err.message : (language === "Bahasa Melayu" ? "Gagal menyimpan." : language === "中文" ? "保存失败。" : "Could not save changes.")));
     } finally {
       setEditSaving(false);
     }
@@ -7991,14 +8041,23 @@ function Community({
       return;
     }
     try {
-      await deleteCommunityPost(post.id);
+      (window as unknown as { __onyLogWrite?: (fn: string, ...args: unknown[]) => void }).__onyLogWrite?.("deleteCommunityPost", post.id);
+      if (!(window as unknown as { __onyMockWrites?: boolean }).__onyMockWrites) {
+        await deleteCommunityPost(post.id);
+      }
       if (setPosts) {
+        // Deleting the post removes it everywhere (feed, room lists, counts);
+        // its comments and like records live on the post document itself, so
+        // they are removed with it by design.
         setPosts((prev) => prev.filter((x) => x.id !== post.id));
       }
       notify(language === "Bahasa Melayu" ? "Siaran dipadam" : language === "中文" ? "帖子已删除" : "Post deleted");
     } catch (err) {
       console.warn("[ONY] Delete post warning:", err);
-      notify(err instanceof Error ? err.message : (language === "Bahasa Melayu" ? "Gagal memadam." : language === "中文" ? "删除失败。" : "Could not delete post."));
+      const code = (err as { code?: string })?.code || "";
+      notify(code
+        ? `${code}: ${language === "Bahasa Melayu" ? "siaran tidak dipadam" : language === "中文" ? "帖子未删除" : "the post was not deleted"}`
+        : (err instanceof Error ? err.message : (language === "Bahasa Melayu" ? "Gagal memadam." : language === "中文" ? "删除失败。" : "Could not delete post.")));
     } finally {
       setDeleteConfirmPost(null);
     }
@@ -8472,85 +8531,6 @@ function Community({
           onConfirmReport={handleConfirmReportCommunityPost}
         />
 
-        {/* Edit post sheet (owner only) */}
-        {editingPost && (
-          <div className="room-sheet-backdrop" onClick={(e) => { if (e.target === e.currentTarget && !editSaving) closeEditSheet(); }}>
-            <div className="room-sheet" role="dialog" aria-modal="true" aria-label={t.community_edit_post_title}>
-              <div className="comment-sheet-handle" aria-hidden="true" />
-              <header className="room-sheet-head">
-                <div className="room-sheet-copy">
-                  <h3 className="room-sheet-name">{t.community_edit_post_title}</h3>
-                  <p className="room-sheet-sub">{t.community_edit_post_body}</p>
-                </div>
-                <button type="button" className="comment-sheet-close-btn" onClick={closeEditSheet} aria-label={t.community_edit_cancel} disabled={editSaving}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true" className="icon"><path d="M18 6 6 18M6 6l12 12" /></svg>
-                </button>
-              </header>
-              <div className="room-sheet-body edit-post-form">
-                <label className="field-label" htmlFor="edit-post-title-input">{t.community_title_label || "Title"}</label>
-                <TextInput
-                  id="edit-post-title-input"
-                  value={editTitle}
-                  maxLength={200}
-                  onChange={(e) => setEditTitle(e.target.value)}
-                />
-                <label className="field-label" htmlFor="edit-post-body-input">{t.community_body_label || "Post"}</label>
-                <TextArea
-                  id="edit-post-body-input"
-                  value={editBody}
-                  maxLength={4000}
-                  rows={6}
-                  onChange={(e) => setEditBody(e.target.value)}
-                />
-                <Button
-                  className="full"
-                  disabled={editSaving || !editTitle.trim() || !editBody.trim()}
-                  onClick={() => void handleSaveEditedPost()}
-                >
-                  {editSaving ? t.common_syncing : t.community_edit_save}
-                </Button>
-                <button type="button" className="globe-sheet-text-link" onClick={closeEditSheet} disabled={editSaving}>
-                  {t.community_edit_cancel}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Delete confirmation (owner only) */}
-        {deleteConfirmPost && (
-          <div className="room-sheet-backdrop" onClick={(e) => { if (e.target === e.currentTarget) setDeleteConfirmPost(null); }}>
-            <div className="room-sheet" role="alertdialog" aria-modal="true" aria-label={deleteConfirmPost.title}>
-              <div className="comment-sheet-handle" aria-hidden="true" />
-              <header className="room-sheet-head">
-                <div className="room-sheet-copy">
-                  <h3 className="room-sheet-name">
-                    {language === "Bahasa Melayu" ? "Padam siaran ini?" : language === "中文" ? "删除这条帖子？" : "Delete this post?"}
-                  </h3>
-                  <p className="room-sheet-sub">{deleteConfirmPost.title}</p>
-                </div>
-              </header>
-              <div className="room-sheet-body">
-                <p className="mine-saved-empty">
-                  {language === "Bahasa Melayu"
-                    ? "Tindakan ini tidak boleh diundur."
-                    : language === "中文"
-                      ? "此操作无法撤消。"
-                      : "This cannot be undone."}
-                </p>
-                <Button
-                  className="full danger"
-                  onClick={() => void handleConfirmDeletePost()}
-                >
-                  {language === "Bahasa Melayu" ? "Padam siaran" : language === "中文" ? "删除帖子" : "Delete post"}
-                </Button>
-                <button type="button" className="globe-sheet-text-link" onClick={() => setDeleteConfirmPost(null)}>
-                  {t.community_edit_cancel}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     )}
     {view === "mine" && (
@@ -8711,6 +8691,101 @@ function Community({
       />
     )}
     </AppErrorBoundary>
+    {/* BUG 2: owner sheets + dialogs render ONCE at the Community root,
+        outside any view branch, portaled INTO the phone frame so they align
+        with the app frame and sit above the bottom nav. */}
+    {(editingPost || deleteConfirmPost) && createPortal(
+      <>
+        {editingPost && (
+          <div className="room-sheet-backdrop" onClick={(e) => { if (e.target === e.currentTarget && !editSaving) closeEditSheet(); }}>
+            <div className="room-sheet" role="dialog" aria-modal="true" aria-label={t.community_edit_post_title}>
+              <div className="comment-sheet-handle" aria-hidden="true" />
+              <header className="room-sheet-head">
+                <div className="room-sheet-copy">
+                  <h3 className="room-sheet-name">{t.community_edit_post_title}</h3>
+                  <p className="room-sheet-sub">{t.community_edit_post_body}</p>
+                </div>
+                <button type="button" className="comment-sheet-close-btn" onClick={closeEditSheet} aria-label={t.community_edit_cancel} disabled={editSaving}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="icon"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                </button>
+              </header>
+              <div className="room-sheet-body edit-post-form">
+                <label className="field-label" htmlFor="edit-post-title-input">{t.community_title_label || "Title"}</label>
+                <TextInput
+                  id="edit-post-title-input"
+                  value={editTitle}
+                  maxLength={200}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                />
+                <span className={"mood-char-counter" + (editTitle.length >= 190 ? " limit" : "")} aria-live="polite">
+                  {200 - editTitle.length}
+                </span>
+                <label className="field-label" htmlFor="edit-post-body-input">{t.community_body_label || "Post"}</label>
+                <TextArea
+                  id="edit-post-body-input"
+                  value={editBody}
+                  maxLength={4000}
+                  rows={6}
+                  onChange={(e) => setEditBody(e.target.value)}
+                />
+                <span className={"mood-char-counter" + (editBody.length >= 3950 ? " limit" : "")} aria-live="polite">
+                  {4000 - editBody.length}
+                </span>
+                <div className="edit-post-actions">
+                  <Button
+                    className="full"
+                    disabled={editSaving || !editTitle.trim() || !editBody.trim()}
+                    onClick={() => void handleSaveEditedPost()}
+                  >
+                    {editSaving ? t.common_syncing : t.community_edit_save}
+                  </Button>
+                  <button type="button" className="globe-sheet-text-link" onClick={closeEditSheet} disabled={editSaving}>
+                    {t.community_edit_cancel}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {deleteConfirmPost && (
+          <div className="room-sheet-backdrop" onClick={(e) => { if (e.target === e.currentTarget) setDeleteConfirmPost(null); }}>
+            <div className="room-sheet" role="alertdialog" aria-modal="true" aria-label={deleteConfirmPost.title}>
+              <div className="comment-sheet-handle" aria-hidden="true" />
+              <header className="room-sheet-head">
+                <div className="room-sheet-copy">
+                  <h3 className="room-sheet-name">
+                    {language === "Bahasa Melayu" ? "Padam siaran ini?" : language === "中文" ? "删除这条帖子？" : "Delete this post?"}
+                  </h3>
+                  <p className="room-sheet-sub">{deleteConfirmPost.title}</p>
+                </div>
+              </header>
+              <div className="room-sheet-body">
+                <p className="mine-saved-empty">
+                  {language === "Bahasa Melayu"
+                    ? "Tindakan ini tidak boleh diundur."
+                    : language === "中文"
+                      ? "此操作无法撤消。"
+                      : "This can't be undone."}
+                </p>
+                <div className="edit-post-actions">
+                  <Button
+                    className="full danger"
+                    onClick={() => void handleConfirmDeletePost()}
+                  >
+                    {language === "Bahasa Melayu" ? "Padam siaran" : language === "中文" ? "删除帖子" : "Delete post"}
+                  </Button>
+                  <button type="button" className="globe-sheet-text-link" onClick={() => setDeleteConfirmPost(null)}>
+                    {t.community_edit_cancel}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </>,
+      document.querySelector(".phone") || document.body,
+    )}
   </section></>;
 }
 

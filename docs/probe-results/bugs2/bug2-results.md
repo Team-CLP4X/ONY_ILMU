@@ -1,0 +1,22 @@
+# BUG 2 real-flow results — 2026-12-05T08:16:46.560Z
+
+- **390x844 own-post menu**: ["Copy text","Edit post","Archive post","Delete post"]
+- **390x844 edit sheet**: {"sheet":true,"saveVisible":true,"saveRect":"679..720","navTop":780,"saveAboveNav":true,"sheetScrollsPastNav":false,"insideFrame":true,"prefilledTitle":"My first published post"}
+- **390x844 after edit**: {"toastText":"Published","editedChips":1,"sheetClosed":true}
+- **390x844 after archive**: {"chips":["Archived","Archived"],"toast":null}
+- **390x844 delete dialog**: {"dlg":true,"btnVisible":true,"btnAboveNav":true}
+- **390x844 after delete cards**: {"cards":1}
+- **390x844 other-post menu**: []
+- **390x844 edit available from room list (own post)**: false
+- **390x844 write helper calls**: [{"fn":"updateCommunityPostText","args":["mock-mine-1",{"title":"My first published post","body":"Edited body text for verification. Still kind and safe."}]},{"fn":"setCommunityPostArchived","args":["mock-mine-1",true]},{"fn":"deleteCommunityPost","args":["mock-mine-1"]}]
+- **390x844 firestore network attempts**: []
+- **1440x900 own-post menu**: ["Copy text","Edit post","Archive post","Delete post"]
+- **1440x900 edit sheet**: {"sheet":true,"saveVisible":true,"saveRect":"735..776","navTop":812,"saveAboveNav":true,"sheetScrollsPastNav":true,"insideFrame":true,"prefilledTitle":"My first published post"}
+- **1440x900 after edit**: {"toastText":"Published","editedChips":1,"sheetClosed":true}
+- **1440x900 after archive**: {"chips":["Archived","Archived"],"toast":null}
+- **1440x900 delete dialog**: {"dlg":true,"btnVisible":true,"btnAboveNav":true}
+- **1440x900 after delete cards**: {"cards":1}
+- **1440x900 other-post menu**: []
+- **1440x900 edit available from room list (own post)**: false
+- **1440x900 write helper calls**: [{"fn":"updateCommunityPostText","args":["mock-mine-1",{"title":"My first published post","body":"Edited body text for verification. Still kind and safe."}]},{"fn":"setCommunityPostArchived","args":["mock-mine-1",true]},{"fn":"deleteCommunityPost","args":["mock-mine-1"]}]
+- **1440x900 firestore network attempts**: []

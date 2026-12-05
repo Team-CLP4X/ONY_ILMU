@@ -259,6 +259,8 @@ export interface FirestoreCommunityPost {
   /** Owner-side archive: hidden from the public feed, kept in "My posts". */
   archived?: boolean;
   archivedAt?: string | null;
+  /** True once the author edited the post (shows an "Edited" chip). */
+  edited?: boolean;
 }
 
 export interface FirestoreCommunityMessage {
@@ -1546,6 +1548,7 @@ export async function updateCommunityPostText(
     await updateDoc(doc(db, "communityPosts", postId), {
       title: trimmedTitle,
       body: trimmedBody,
+      edited: true,
       updatedAt: new Date().toISOString(),
     });
   } catch (error) {
