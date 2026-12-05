@@ -21856,8 +21856,9 @@ input, textarea, select {
 }
 /* room for badges above the first object and labels below the last one */
 .diorama-canvas {
-  padding-top: 18px;
-  padding-bottom: 10px;
+  /* ITEM 6: minimal padding so room rows sit compactly. */
+  padding-top: 6px;
+  padding-bottom: 6px;
   box-sizing: border-box;
 }
 .diorama-object .diorama-lantern-badge {
