@@ -199,6 +199,7 @@ import { CategoryHeader } from "./components/community/CategoryHeader";
 import { PostDetailScreen } from "./components/community/PostDetailScreen";
 import { ReportReasonSheet } from "./components/community/PostMenu";
 import { PostFeed } from "./components/community/PostFeed";
+import { ConfirmDialog } from "./components/community/ConfirmDialog";
 import { CommentSheet } from "./components/community/CommentSheet";
 import {
   clearCommunityPostCaches,
@@ -6992,6 +6993,8 @@ function Community({
   const [editBody, setEditBody] = useState("");
   const [editSaving, setEditSaving] = useState(false);
   const [deleteConfirmPost, setDeleteConfirmPost] = useState<Post | null>(null);
+  // ITEM 2: focus returns to the "..." trigger after the confirm dialog closes.
+  const deleteTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [mineFilter, setMineFilter] = useState<"all" | "published" | "archived">("all");
   const [mineSearch, setMineSearch] = useState("");
   const [localHiddenPostIds, setLocalHiddenPostIds] = useState<Set<string>>(() => loadHiddenPostIds(cleanUid));
@@ -8022,36 +8025,6 @@ function Community({
     }
   };
 
-  const handleConfirmDeletePost = async () => {
-    const post = deleteConfirmPost;
-    if (!post) return;
-    if (!post.authorId || post.authorId !== currentUid.trim()) {
-      notify(language === "Bahasa Melayu" ? "Anda bukan pemilik siaran ini." : language === "中文" ? "您不是这条帖子的作者。" : "You can only delete your own posts.");
-      setDeleteConfirmPost(null);
-      return;
-    }
-    try {
-      (window as unknown as { __onyLogWrite?: (fn: string, ...args: unknown[]) => void }).__onyLogWrite?.("deleteCommunityPost", post.id);
-      if (!(window as unknown as { __onyMockWrites?: boolean }).__onyMockWrites) {
-        await deleteCommunityPost(post.id);
-      }
-      if (setPosts) {
-        // Deleting the post removes it everywhere (feed, room lists, counts);
-        // its comments and like records live on the post document itself, so
-        // they are removed with it by design.
-        setPosts((prev) => prev.filter((x) => x.id !== post.id));
-      }
-      notify(language === "Bahasa Melayu" ? "Siaran dipadam" : language === "中文" ? "帖子已删除" : "Post deleted");
-    } catch (err) {
-      console.warn("[ONY] Delete post warning:", err);
-      const code = (err as { code?: string })?.code || "";
-      notify(code
-        ? `${code}: ${language === "Bahasa Melayu" ? "siaran tidak dipadam" : language === "中文" ? "帖子未删除" : "the post was not deleted"}`
-        : (err instanceof Error ? err.message : (language === "Bahasa Melayu" ? "Gagal memadam." : language === "中文" ? "删除失败。" : "Could not delete post.")));
-    } finally {
-      setDeleteConfirmPost(null);
-    }
-  };
 
   const openCreatePostFlow = (cat?: string) => {
     if (onOpenCreatePost) {
@@ -8565,7 +8538,11 @@ function Community({
           onHidePost={handleHideCommunityPost}
           onEditPost={openEditFor}
           onArchivePost={(post) => void handleArchiveCommunityPost(post, !(post.archived === true))}
-          onDeletePost={(post) => setDeleteConfirmPost(post)}
+          onDeletePost={(post) => {
+            const t = document.activeElement;
+            deleteTriggerRef.current = t instanceof HTMLButtonElement ? t : null;
+            setDeleteConfirmPost(post);
+          }}
           statusChipFor={(post) =>
             post.moderationStatus === "flagged_review" || post.crisisFlagged === true
               ? { label: language === "Bahasa Melayu" ? "Menunggu semakan" : language === "中文" ? "待审核" : "Awaiting review", kind: "archived" as const }
@@ -8646,7 +8623,11 @@ function Community({
             onHidePost={handleHideCommunityPost}
             onEditPost={openEditFor}
             onArchivePost={(post) => void handleArchiveCommunityPost(post, !(post.archived === true))}
-            onDeletePost={(post) => setDeleteConfirmPost(post)}
+            onDeletePost={(post) => {
+            const t = document.activeElement;
+            deleteTriggerRef.current = t instanceof HTMLButtonElement ? t : null;
+            setDeleteConfirmPost(post);
+          }}
             onOpenHelp={() => navigate("help")}
             onCreatePost={() => openCreatePostFlow(undefined)}
             onResetSearch={() => {}}
@@ -8784,40 +8765,53 @@ function Community({
           </div>
         )}
 
+        {/* ITEM 2: polished destructive confirm (shared component). */}
         {deleteConfirmPost && (
-          <div className="room-sheet-backdrop" onClick={(e) => { if (e.target === e.currentTarget) setDeleteConfirmPost(null); }}>
-            <div className="room-sheet" role="alertdialog" aria-modal="true" aria-label={deleteConfirmPost.title}>
-              <div className="comment-sheet-handle" aria-hidden="true" />
-              <header className="room-sheet-head">
-                <div className="room-sheet-copy">
-                  <h3 className="room-sheet-name">
-                    {language === "Bahasa Melayu" ? "Padam siaran ini?" : language === "中文" ? "删除这条帖子？" : "Delete this post?"}
-                  </h3>
-                  <p className="room-sheet-sub">{deleteConfirmPost.title}</p>
-                </div>
-              </header>
-              <div className="room-sheet-body">
-                <p className="mine-saved-empty">
-                  {language === "Bahasa Melayu"
-                    ? "Tindakan ini tidak boleh diundur."
-                    : language === "中文"
-                      ? "此操作无法撤消。"
-                      : "This can't be undone."}
-                </p>
-                <div className="edit-post-actions">
-                  <Button
-                    className="full danger"
-                    onClick={() => void handleConfirmDeletePost()}
-                  >
-                    {language === "Bahasa Melayu" ? "Padam siaran" : language === "中文" ? "删除帖子" : "Delete post"}
-                  </Button>
-                  <button type="button" className="globe-sheet-text-link" onClick={() => setDeleteConfirmPost(null)}>
-                    {t.community_edit_cancel}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <ConfirmDialog
+            open
+            strings={{
+              title: language === "Bahasa Melayu" ? "Padam siaran ini?" : language === "中文" ? "删除这条帖子？" : "Delete this post?",
+              body: language === "Bahasa Melayu"
+                ? "Ini membuang siaran anda secara kekal, bersama komen dan reaksinya. Tindakan ini tidak boleh diundur."
+                : language === "中文"
+                  ? "这将永久删除您的帖子及其评论和反应。此操作无法撤消。"
+                  : "This permanently removes your post, along with its comments and reactions. This can't be undone.",
+              cancel: t.community_edit_cancel,
+              confirm: language === "Bahasa Melayu" ? "Padam" : language === "中文" ? "删除" : "Delete",
+              confirmBusy: language === "Bahasa Melayu" ? "Memadam…" : language === "中文" ? "删除中…" : "Deleting…",
+              altAction: language === "Bahasa Melayu" ? "Arkibkan sahaja" : language === "中文" ? "改为归档" : "Archive instead",
+              previewChip: deleteConfirmPost.category,
+              previewQuote: (deleteConfirmPost.body || deleteConfirmPost.title || "").slice(0, 90),
+              retry: language === "Bahasa Melayu" ? "Cuba lagi" : language === "中文" ? "重试" : "Retry",
+            }}
+            returnFocusRef={deleteTriggerRef}
+            onClose={() => setDeleteConfirmPost(null)}
+            onConfirm={async () => {
+              const post = deleteConfirmPost;
+              if (!post) return;
+              if (!post.authorId || post.authorId !== currentUid.trim()) {
+                throw new Error(language === "Bahasa Melayu" ? "Anda bukan pemilik siaran ini." : language === "中文" ? "您不是这条帖子的作者。" : "You can only delete your own posts.");
+              }
+              (window as unknown as { __onyLogWrite?: (fn: string, ...args: unknown[]) => void }).__onyLogWrite?.("deleteCommunityPost", post.id);
+              try {
+                if (!(window as unknown as { __onyMockWrites?: boolean }).__onyMockWrites) {
+                  await deleteCommunityPost(post.id);
+                }
+                if (setPosts) {
+                  setPosts((prev) => prev.filter((x) => x.id !== post.id));
+                }
+                notify(language === "Bahasa Melayu" ? "Siaran dipadam" : language === "中文" ? "帖子已删除" : "Post deleted");
+              } catch (err) {
+                const code = (err as { code?: string })?.code || "";
+                throw new Error(code || (err instanceof Error ? err.message : String(err)));
+              }
+            }}
+            onAltAction={() => {
+              const post = deleteConfirmPost;
+              if (!post) return;
+              void handleArchiveCommunityPost(post, true);
+            }}
+          />
         )}
       </>,
       document.querySelector(".phone") || document.body,

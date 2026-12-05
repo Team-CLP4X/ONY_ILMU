@@ -23400,3 +23400,166 @@ input, textarea, select {
   font-weight: 700;
   cursor: pointer;
 }
+
+/* ==========================================================================
+   ITEM 2: polished destructive-confirmation modal (shared ConfirmDialog)
+   ========================================================================== */
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  background: var(--theme-backdrop-strong, rgba(10, 12, 11, 0.55));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.confirm-dialog {
+  width: min(340px, calc(100vw - 36px));
+  background: var(--theme-surface);
+  border-radius: 22px;
+  border: 1px solid var(--theme-border);
+  box-shadow: var(--theme-shadow-lg);
+  padding: 20px 18px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  animation: confirm-in 160ms ease-out;
+  transform-origin: center;
+}
+.confirm-dialog.no-anim { animation: none; }
+@keyframes confirm-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confirm-dialog { animation: none; }
+}
+.confirm-icon-circle {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, #b3261e 12%, transparent);
+  color: #b3261e;
+  flex: none;
+}
+.confirm-title {
+  margin: 0;
+  font-size: calc(16px * var(--font-scale, 1));
+  color: var(--theme-text-primary);
+}
+.confirm-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--theme-surface-soft);
+  border-left: 3px solid var(--theme-primary);
+  text-align: left;
+}
+.confirm-preview-chip {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--theme-primary) 14%, transparent);
+  color: var(--theme-primary);
+  font-size: calc(10px * var(--font-scale, 1));
+  font-weight: 700;
+  white-space: nowrap;
+}
+.confirm-preview-quote {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(11.5px * var(--font-scale, 1));
+  color: var(--theme-text-secondary);
+}
+.confirm-desc {
+  margin: 0;
+  font-size: calc(12px * var(--font-scale, 1));
+  line-height: 1.5;
+  color: var(--theme-text-secondary);
+}
+.confirm-error {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #b3261e 8%, transparent);
+  color: #b3261e;
+  font-size: calc(11px * var(--font-scale, 1));
+  text-align: left;
+}
+.confirm-retry-btn {
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #b3261e;
+  background: transparent;
+  color: #b3261e;
+  font-weight: 700;
+  font-size: calc(11px * var(--font-scale, 1));
+  cursor: pointer;
+}
+.confirm-alt-btn {
+  background: none;
+  border: none;
+  min-height: 44px;
+  color: var(--theme-primary);
+  font-weight: 700;
+  font-size: calc(12px * var(--font-scale, 1));
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.confirm-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.confirm-btn {
+  min-height: 48px;
+  border-radius: 14px;
+  font-size: calc(13px * var(--font-scale, 1));
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.confirm-btn.outlined {
+  background: transparent;
+  border: 1.5px solid var(--theme-border);
+  color: var(--theme-text-primary);
+}
+.confirm-btn.solid-danger {
+  background: #b3261e;
+  border: 1.5px solid #b3261e;
+  color: #fff;
+}
+.confirm-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.confirm-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  animation: confirm-spin 0.8s linear infinite;
+}
+@keyframes confirm-spin { to { transform: rotate(360deg); } }
