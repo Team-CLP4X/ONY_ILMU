@@ -7004,6 +7004,8 @@ function Community({
   const [editBody, setEditBody] = useState("");
   const [editSaving, setEditSaving] = useState(false);
   const [deleteConfirmPost, setDeleteConfirmPost] = useState<Post | null>(null);
+  const [mineFilter, setMineFilter] = useState<"all" | "published" | "archived">("all");
+  const [mineSearch, setMineSearch] = useState("");
   const [localHiddenPostIds, setLocalHiddenPostIds] = useState<Set<string>>(() => loadHiddenPostIds(cleanUid));
   const [localSavedPostIds, setLocalSavedPostIds] = useState<Set<string>>(() => loadSavedPostIds(cleanUid));
   const [localSeenPostIds, setLocalSeenPostIds] = useState<Set<string>>(() => loadSeenPostIds(cleanUid));
@@ -8072,7 +8074,7 @@ function Community({
   };
 
   return <><PageHeader title={t.community_title} subtitle={undefined} action={<div style={{ display: "flex", gap: "8px", alignItems: "center" }}>{dbSyncing && <span className="status-badge">{t.common_syncing}</span>}<Button className="create-post-top" onClick={() => openCreatePostFlow(selectedCategory || undefined)}>+ {t.community_create_post}</Button></div>} /><section className={`page-pad community-page ${communityPageClass}`}>
-    <div className="community-view-switch community-view-switch-5" style={{ gridTemplateColumns: "1fr 1fr 1fr auto auto" }}>
+    <div className="community-view-switch" style={{ gridTemplateColumns: "1fr 1fr 1fr" }}>
       <Button variant={view === "globe" ? "primary" : "secondary"} onClick={() => setView("globe")}>{t.community_tab_globe}</Button>
       <Button variant={view === "posts" ? "primary" : "secondary"} onClick={() => setView("posts")}>{t.community_tab_posts}</Button>
       <Button
@@ -8082,30 +8084,6 @@ function Community({
       >
         {t.community_node_tab_short} ({visibleMySupportMessages.length})
       </Button>
-      <button
-        type="button"
-        className={"community-icon-tab" + (view === "mine" ? " active" : "")}
-        onClick={() => setView("mine")}
-        aria-pressed={view === "mine"}
-        aria-label={t.community_tab_mine}
-        title={t.community_tab_mine}
-      >
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
-        </svg>
-      </button>
-      <button
-        type="button"
-        className={"community-icon-tab" + (view === "saved" ? " active" : "")}
-        onClick={() => setView("saved")}
-        aria-pressed={view === "saved"}
-        aria-label={t.community_tab_saved}
-        title={t.community_tab_saved}
-      >
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" />
-        </svg>
-      </button>
     </div>
     <AppErrorBoundary title="The community globe hit a snag" backLabel="Back to the garden" onBack={() => { setView("posts"); setSelectedCategory(null); }} retryKey={"globe-" + normalizedGlobeUsers.length + "-" + mapZoom}>
     {view === "globe" && <>
@@ -8541,8 +8519,48 @@ function Community({
           </Button>
           <h3 className="mine-saved-title">{t.community_tab_mine}</h3>
         </div>
+        <div className="mine-filter-chips" role="group" aria-label={t.community_tab_mine}>
+          {(["all", "published", "archived"] as const).map((f) => (
+            <button
+              key={f}
+              type="button"
+              className={"mine-filter-chip" + (mineFilter === f ? " active" : "")}
+              onClick={() => setMineFilter(f)}
+              aria-pressed={mineFilter === f}
+            >
+              {f === "all"
+                ? (language === "Bahasa Melayu" ? "Semua" : language === "中文" ? "全部" : "All")
+                : f === "published"
+                  ? (language === "Bahasa Melayu" ? "Diterbitkan" : language === "中文" ? "已发布" : "Published")
+                  : (language === "Bahasa Melayu" ? "Diarkib" : language === "中文" ? "已归档" : "Archived")}
+            </button>
+          ))}
+        </div>
+        <div className="mine-search-field">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            type="search"
+            value={mineSearch}
+            onChange={(e) => setMineSearch(e.target.value)}
+            placeholder={language === "Bahasa Melayu" ? "Cari hantaran saya" : language === "中文" ? "搜索我的帖子" : "Search my posts"}
+            aria-label={language === "Bahasa Melayu" ? "Cari hantaran saya" : language === "中文" ? "搜索我的帖子" : "Search my posts"}
+          />
+        </div>
+        <p className="mine-count-text" aria-live="polite">
+          {(() => {
+            const mine = posts.filter((p) => p.authorId === currentUid.trim());
+            const filtered = mine.filter((p) => (mineFilter === "all" || (mineFilter === "archived" ? p.archived === true : p.archived !== true)) && (!mineSearch.trim() || `${p.title} ${p.body}`.toLowerCase().includes(mineSearch.trim().toLowerCase())));
+            const label = language === "Bahasa Melayu" ? "hantaran" : language === "中文" ? "条帖子" : "posts";
+            return `${filtered.length} ${label}`;
+          })()}
+        </p>
         <PostFeed
-          posts={posts.filter((p) => p.authorId === currentUid.trim()).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))}
+          posts={posts
+            .filter((p) => p.authorId === currentUid.trim())
+            .filter((p) => (mineFilter === "all" || (mineFilter === "archived" ? p.archived === true : p.archived !== true)) && (!mineSearch.trim() || `${p.title} ${p.body}`.toLowerCase().includes(mineSearch.trim().toLowerCase())))
+            .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))}
           selectedCategory="All"
           viewMode={postsViewMode}
           loading={Boolean(dbSyncing)}
@@ -8581,6 +8599,11 @@ function Community({
             <Icon name="back" />
           </Button>
           <h3 className="mine-saved-title">{t.community_tab_saved}</h3>
+        </div>
+        <div className="mine-filter-chips" role="group" aria-label={t.community_tab_saved}>
+          <button type="button" className="mine-filter-chip active" aria-pressed="true">
+            {language === "Bahasa Melayu" ? "Semua" : language === "中文" ? "全部" : "All"}
+          </button>
         </div>
         {savedPostIds.size === 0 ? (
           <p className="mine-saved-empty">{t.community_empty_saved}</p>
