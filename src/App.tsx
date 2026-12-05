@@ -7665,6 +7665,13 @@ function Community({
     [activeCommentPostId, posts],
   );
 
+  // Saved view: how many saved ids still resolve to visible feed posts.
+  const savedPostCountVisible = useMemo(
+    () => [...savedPostIds].filter((id) => posts.some((p) => p.id === id)).length,
+    [savedPostIds, posts],
+  );
+  const savedPostCountUnavailable = savedPostIds.size - savedPostCountVisible;
+
   const handleSelectPostReaction = useCallback(
     (postId: string, reaction: SupportiveReactionType) => {
       if (!cleanUid) {
@@ -8296,6 +8303,10 @@ function Community({
               setSelectedCategory("All");
             }}
             onCreatePostInRoom={(cat) => openCreatePostFlow(cat)}
+            myPostCount={posts.filter((p) => p.authorId === currentUid.trim()).length}
+            savedPostCount={savedPostIds.size}
+            onOpenMyPosts={() => setView("mine")}
+            onOpenSavedPosts={() => setView("saved")}
             onOpenPost={(post) => {
               markPostViewed(post.id);
               openPost(post);
@@ -8340,6 +8351,10 @@ function Community({
               onSearchChange={setQuery}
               onCreatePost={() => openCreatePostFlow(selectedCategory)}
               onRefresh={() => void handleRefreshPosts()}
+              myPostCount={posts.filter((p) => p.authorId === currentUid.trim()).length}
+              savedPostCount={savedPostIds.size}
+              onOpenMyPosts={() => setView("mine")}
+              onOpenSavedPosts={() => setView("saved")}
               language={language}
             />
 
@@ -8518,8 +8533,10 @@ function Community({
     {view === "mine" && (
       <div className="posts-stage-shell">
         <div className="mine-saved-head">
+          <Button variant="ghost" className="icon-btn" onClick={() => { setView("posts"); setSelectedCategory(null); }} aria-label={t.common_back}>
+            <Icon name="back" />
+          </Button>
           <h3 className="mine-saved-title">{t.community_tab_mine}</h3>
-          <button type="button" className="globe-sheet-text-link" onClick={() => setView("posts")}>{t.common_back}</button>
         </div>
         <PostFeed
           posts={posts.filter((p) => p.authorId === currentUid.trim()).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))}
@@ -8540,6 +8557,11 @@ function Community({
           onEditPost={openEditFor}
           onArchivePost={(post) => void handleArchiveCommunityPost(post, !(post.archived === true))}
           onDeletePost={(post) => setDeleteConfirmPost(post)}
+          statusChipFor={(post) =>
+            post.archived === true
+              ? { label: language === "Bahasa Melayu" ? "Diarkib" : language === "中文" ? "已归档" : "Archived", kind: "archived" as const }
+              : { label: language === "Bahasa Melayu" ? "Diterbitkan" : language === "中文" ? "已发布" : "Published", kind: "published" as const }
+          }
           onOpenHelp={() => navigate("help")}
           onCreatePost={() => openCreatePostFlow(undefined)}
           onResetSearch={() => {}}
@@ -8552,11 +8574,21 @@ function Community({
     {view === "saved" && (
       <div className="posts-stage-shell">
         <div className="mine-saved-head">
+          <Button variant="ghost" className="icon-btn" onClick={() => { setView("posts"); setSelectedCategory(null); }} aria-label={t.common_back}>
+            <Icon name="back" />
+          </Button>
           <h3 className="mine-saved-title">{t.community_tab_saved}</h3>
-          <button type="button" className="globe-sheet-text-link" onClick={() => setView("posts")}>{t.common_back}</button>
         </div>
         {savedPostIds.size === 0 ? (
           <p className="mine-saved-empty">{t.community_empty_saved}</p>
+        ) : savedPostCountUnavailable > 0 && savedPostCountVisible === 0 ? (
+          <p className="mine-saved-empty">
+            {language === "Bahasa Melayu"
+              ? "Siaran tersimpan tidak lagi tersedia."
+              : language === "中文"
+                ? "保存的帖子已不可用。"
+                : "Saved posts are no longer available."}
+          </p>
         ) : (
           <PostFeed
             posts={posts.filter((p) => savedPostIds.has(p.id)).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))}

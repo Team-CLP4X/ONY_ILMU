@@ -36,6 +36,8 @@ export interface PostListCardProps {
   onEditPost?: (post: FirestoreCommunityPost) => void;
   onArchivePost?: (post: FirestoreCommunityPost) => void;
   onDeletePost?: (post: FirestoreCommunityPost) => void;
+  /** Optional status chip (My posts: Published/Archived). */
+  statusChip?: { label: string; kind: "published" | "archived" } | null;
 }
 
 export function PostListCard({
@@ -53,6 +55,7 @@ export function PostListCard({
   onEditPost,
   onArchivePost,
   onDeletePost,
+  statusChip = null,
 }: PostListCardProps) {
   const { language } = useLanguage();
 
@@ -184,6 +187,11 @@ export function PostListCard({
           </time>
         </div>
 
+        {statusChip && (
+          <span className={`post-status-chip ${statusChip.kind}`} role="status">
+            {statusChip.label}
+          </span>
+        )}
         <PostMenu
           post={post}
           shouldOfferTranslate={shouldOfferTranslate}

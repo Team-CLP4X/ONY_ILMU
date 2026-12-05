@@ -23113,3 +23113,75 @@ input, textarea, select {
   border-color: #b3261e;
   color: #fff;
 }
+
+/* ==========================================================================
+   TASK 2: header icon buttons (My posts / Saved) + status chips
+   ========================================================================== */
+.world-header-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.world-icon-btn,
+.feed-header-icon-btn {
+  position: relative;
+}
+.header-icon-count {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--theme-primary);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  pointer-events: none;
+}
+/* 44px tap targets on both header icon styles */
+.world-icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+.feed-header-icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+.post-status-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: calc(10px * var(--font-scale, 1));
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.post-status-chip.published {
+  background: color-mix(in srgb, var(--theme-primary) 14%, var(--theme-surface));
+  color: var(--theme-primary);
+}
+.post-status-chip.archived {
+  background: color-mix(in srgb, var(--theme-text-secondary) 14%, var(--theme-surface));
+  color: var(--theme-text-secondary);
+}
+/* My posts / Saved page head */
+.mine-saved-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.mine-saved-head .mine-saved-title {
+  margin: 0;
+}
+/* Header must not overflow at 360px: shrink title stack first */
+.feed-header-right {
+  flex: none;
+}

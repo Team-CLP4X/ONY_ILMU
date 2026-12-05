@@ -30,6 +30,11 @@ export interface CategoryHeaderProps {
   onSearchChange: (value: string) => void;
   onCreatePost: () => void;
   onRefresh: () => void;
+  /** Header icon buttons: My posts / Saved */
+  myPostCount?: number;
+  savedPostCount?: number;
+  onOpenMyPosts?: () => void;
+  onOpenSavedPosts?: () => void;
   language: AppLanguage;
 }
 
@@ -52,6 +57,10 @@ export function CategoryHeader({
   onSearchChange,
   onCreatePost,
   onRefresh,
+  myPostCount = 0,
+  savedPostCount = 0,
+  onOpenMyPosts,
+  onOpenSavedPosts,
   language,
 }: CategoryHeaderProps) {
   const [switcherOpen, setSwitcherOpen] = useState(false);
@@ -304,6 +313,32 @@ export function CategoryHeader({
         </button>
 
         <div className="feed-header-right">
+          <button
+            type="button"
+            className="feed-header-icon-btn"
+            onClick={() => onOpenMyPosts?.()}
+            aria-label={language === "Bahasa Melayu" ? "Hantaran saya" : language === "中文" ? "我的帖子" : "My posts"}
+            title={language === "Bahasa Melayu" ? "Hantaran saya" : language === "中文" ? "我的帖子" : "My posts"}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="feed-header-svg">
+              <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+            {myPostCount > 0 && <span className="header-icon-count">{myPostCount > 9 ? "9+" : myPostCount}</span>}
+          </button>
+
+          <button
+            type="button"
+            className="feed-header-icon-btn"
+            onClick={() => onOpenSavedPosts?.()}
+            aria-label={language === "Bahasa Melayu" ? "Disimpan" : language === "中文" ? "已保存" : "Saved"}
+            title={language === "Bahasa Melayu" ? "Disimpan" : language === "中文" ? "已保存" : "Saved"}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="feed-header-svg">
+              <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" />
+            </svg>
+            {savedPostCount > 0 && <span className="header-icon-count">{savedPostCount > 9 ? "9+" : savedPostCount}</span>}
+          </button>
+
           <button
             type="button"
             className={`feed-header-icon-btn ${searchOpen || searchQuery ? "active" : ""}`}

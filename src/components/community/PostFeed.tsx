@@ -41,6 +41,8 @@ export interface PostFeedProps {
   onEditPost?: (post: FirestoreCommunityPost) => void;
   onArchivePost?: (post: FirestoreCommunityPost) => void;
   onDeletePost?: (post: FirestoreCommunityPost) => void;
+  /** Optional per-post status chip (My posts view). */
+  statusChipFor?: (post: FirestoreCommunityPost) => { label: string; kind: "published" | "archived" } | null;
   onOpenHelp: () => void;
   onCreatePost: () => void;
   onResetSearch: () => void;
@@ -74,6 +76,7 @@ export function PostFeed({
   onEditPost,
   onArchivePost,
   onDeletePost,
+  statusChipFor,
   onOpenHelp,
   onCreatePost,
   onResetSearch,
@@ -446,6 +449,7 @@ export function PostFeed({
               onEditPost={onEditPost}
               onArchivePost={onArchivePost}
               onDeletePost={onDeletePost}
+              statusChip={statusChipFor ? statusChipFor(post) : null}
               notify={notify}
             />
           ))}

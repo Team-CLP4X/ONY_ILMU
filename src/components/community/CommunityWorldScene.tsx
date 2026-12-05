@@ -57,6 +57,11 @@ export interface CommunityWorldSceneProps {
   onOpenFeedWithSearch: () => void;
   onCreatePostInRoom: (category: string) => void;
   onOpenPost: (post: FirestoreCommunityPost) => void;
+  /** Header icon buttons: My posts / Saved */
+  myPostCount?: number;
+  savedPostCount?: number;
+  onOpenMyPosts?: () => void;
+  onOpenSavedPosts?: () => void;
   language: AppLanguage;
 }
 
@@ -72,6 +77,10 @@ export function CommunityWorldScene({
   onOpenFeedWithSearch,
   onCreatePostInRoom,
   onOpenPost,
+  myPostCount = 0,
+  savedPostCount = 0,
+  onOpenMyPosts,
+  onOpenSavedPosts,
   language,
 }: CommunityWorldSceneProps) {
   const [listMode, setListMode] = useState<boolean>(() => loadDeskListModePref());
@@ -283,24 +292,50 @@ export function CommunityWorldScene({
         <div className="world-title-group">
           <h2 className="world-scene-title">{gardenTitle}</h2>
         </div>
-        <button
-          type="button"
-          className={`world-icon-btn ${searchOpen || trimmedQuery ? "active" : ""}`}
-          onClick={onToggleSearch}
-          aria-expanded={searchOpen}
-          aria-label={searchOpen ? (isBm ? "Tutup carian" : isZh ? "关闭搜索" : "Close search") : searchPlaceholder}
-        >
-          {searchOpen ? (
+        <div className="world-header-icons">
+          <button
+            type="button"
+            className="world-icon-btn"
+            onClick={() => onOpenMyPosts?.()}
+            aria-label={isBm ? "Hantaran saya" : isZh ? "我的帖子" : "My posts"}
+            title={isBm ? "Hantaran saya" : isZh ? "我的帖子" : "My posts"}
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true" className="world-bar-svg">
-              <path d="m6 6 12 12M18 6 6 18" />
+              <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
             </svg>
-          ) : (
+            {myPostCount > 0 && <span className="header-icon-count">{myPostCount > 9 ? "9+" : myPostCount}</span>}
+          </button>
+          <button
+            type="button"
+            className="world-icon-btn"
+            onClick={() => onOpenSavedPosts?.()}
+            aria-label={isBm ? "Disimpan" : isZh ? "已保存" : "Saved"}
+            title={isBm ? "Disimpan" : isZh ? "已保存" : "Saved"}
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true" className="world-bar-svg">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
+              <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" />
             </svg>
-          )}
-        </button>
+            {savedPostCount > 0 && <span className="header-icon-count">{savedPostCount > 9 ? "9+" : savedPostCount}</span>}
+          </button>
+          <button
+            type="button"
+            className={`world-icon-btn ${searchOpen || trimmedQuery ? "active" : ""}`}
+            onClick={onToggleSearch}
+            aria-expanded={searchOpen}
+            aria-label={searchOpen ? (isBm ? "Tutup carian" : isZh ? "关闭搜索" : "Close search") : searchPlaceholder}
+          >
+            {searchOpen ? (
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="world-bar-svg">
+                <path d="m6 6 12 12M18 6 6 18" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="world-bar-svg">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+            )}
+          </button>
+        </div>
       </div>
 
       {searchOpen && (

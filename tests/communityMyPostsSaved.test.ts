@@ -32,6 +32,10 @@ ok(/view === "mine"/.test(app), "Community has a My posts view");
 ok(/view === "saved"/.test(app), "Community has a Saved view");
 ok(app.includes("aria-label={t.community_tab_mine}"), "My posts icon tab present");
 ok(app.includes("aria-label={t.community_tab_saved}"), "Saved icon tab present");
+ok(app.includes("myPostCount={posts.filter"), "header icon count wired (My posts)");
+ok(app.includes("savedPostCount={savedPostIds.size}"), "header icon count wired (Saved)");
+ok(readFileSync("src/components/community/CategoryHeader.tsx", "utf8").includes("onOpenMyPosts"), "room feed header has My posts icon");
+ok(readFileSync("src/components/community/CommunityWorldScene.tsx", "utf8").includes("onOpenMyPosts"), "garden header has My posts icon");
 ok(/"mine" \| "saved"/.test(app), "view state includes mine/saved");
 
 // 2. Archive filtering: public feed excludes archived; My posts uses raw posts
