@@ -18157,6 +18157,8 @@ input, textarea, select {
 }
 
 /* Viewport-Portal Opaque Menu (Fixes transparency / clipping / overlap) */
+/* ITEM 1: menu is portaled into .phone and positioned in the frame's
+   coordinate space; anchored animation origin at the trigger corner. */
 .ony-portal-menu {
   position: fixed;
   z-index: 95;
@@ -18172,6 +18174,32 @@ input, textarea, select {
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+.post-card-portal-menu {
+  /* ITEM 1: portal target is .phone (position: relative, no transform), so
+     the menu must be position: absolute to use frame-relative coordinates.
+     position: fixed would ignore the frame offset on desktop. */
+  position: absolute;
+  width: 220px;
+  transform-origin: top right;
+  animation: menu-anchored-in 120ms ease-out;
+}
+.post-card-portal-menu.placement-top {
+  transform-origin: bottom right;
+}
+.post-card-portal-menu.no-anim {
+  animation: none;
+}
+@keyframes menu-anchored-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .post-card-portal-menu { animation: none; }
+}
+.ony-portal-menu-item:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: -2px;
 }
 
 [data-theme-mode="dark"] .ony-portal-menu {

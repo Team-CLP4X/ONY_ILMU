@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { FirestoreCommunityPost } from "../../firebase/firestore";
 import { useLanguage } from "../../i18n/LanguageContext";
 import type { AppLanguage } from "../../i18n/translations";
 import { COMMUNITY_REPORT_REASONS } from "../../utils/communityPostHelpers";
+import { prefersReducedMotion } from "../../utils/communityPostHelpers";
 
 export interface PostMenuProps {
   post: FirestoreCommunityPost;
@@ -23,6 +24,38 @@ export interface PostMenuProps {
   onDeletePost?: () => void;
 }
 
+interface MenuCoords {
+  top: number;
+  left: number;
+  placement: "bottom" | "top";
+}
+
+// ITEM 1: the menu is anchored to the trigger in the APP FRAME's coordinate
+// space (the portal target), not raw viewport space — so a centered desktop
+// frame or any transformed container positions correctly. It opens directly
+// below the trigger (6px gap), right-aligned to the trigger's right edge,
+// flips above when there is no room above the nav bar, and clamps inside the
+// frame with an 8px margin.
+const MENU_WIDTH = 220;
+const ROW_H = 44;
+const GAP = 6;
+const FRAME_MARGIN = 8;
+
+function frameRect(): { left: number; top: number; right: number; bottom: number; width: number } {
+  const frame = document.querySelector(".phone");
+  const r = frame?.getBoundingClientRect();
+  if (r && r.width > 0) {
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width };
+  }
+  return { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight, width: window.innerWidth };
+}
+
+function navTop(): number {
+  const nav = document.querySelector(".bottom-nav");
+  const r = nav?.getBoundingClientRect();
+  return r && r.height > 0 ? r.top : window.innerHeight;
+}
+
 export function PostMenu({
   shouldOfferTranslate,
   showTranslation,
@@ -40,48 +73,61 @@ export function PostMenu({
 }: PostMenuProps) {
   const { t, language } = useLanguage();
   const [open, setOpen] = useState(false);
-  const [coords, setCoords] = useState<{ top: number; left: number; placement: "bottom" | "top" }>({
-    top: 80,
-    left: 140,
-    placement: "bottom",
-  });
+  const [coords, setCoords] = useState<MenuCoords>({ top: 0, left: 0, placement: "bottom" });
 
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
-  const updateMenuPosition = () => {
-    if (!triggerRef.current || typeof window === "undefined") return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    const menuWidth = 212;
-    const ownerItems = isOwnPost ? (onEditPost ? 1 : 0) + (onArchivePost ? 1 : 0) + (onDeletePost ? 1 : 0) : 0;
-    const estimatedHeight = (shouldOfferTranslate ? 4 : 3) * 46 + ownerItems * 46 + 16;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
+  // Item count is known before layout, so the estimated height is exact:
+  // every item is a 44px row.
+  const itemCount =
+    (shouldOfferTranslate ? 1 : 0) +
+    1 + // copy text
+    (isOwnPost
+      ? (onEditPost ? 1 : 0) + (onArchivePost ? 1 : 0) + (onDeletePost ? 1 : 0)
+      : 1 + 1); // Hide post + Report are always rendered for other people's posts
+  const estimatedHeight = itemCount * ROW_H + 16;
 
-    const spaceBelow = vh - rect.bottom - 12;
+  const updateMenuPosition = useCallback(() => {
+    const trigger = triggerRef.current;
+    if (!trigger || typeof window === "undefined") return;
+    // Re-read the rect at open time (never reuse a stale one) and convert it
+    // into the frame's coordinate space.
+    const rect = trigger.getBoundingClientRect();
+    const frame = frameRect();
+    const relTriggerTop = rect.top - frame.top;
+    const relTriggerBottom = rect.bottom - frame.top;
+    const relTriggerRight = rect.right - frame.left;
+
+    const navLimit = navTop() - frame.top;
+    const spaceBelow = navLimit - relTriggerBottom - GAP;
+    const spaceAbove = relTriggerTop - GAP;
     const placement: "bottom" | "top" =
-      spaceBelow < estimatedHeight && rect.top > estimatedHeight + 12
+      spaceBelow < estimatedHeight && spaceAbove >= estimatedHeight
         ? "top"
         : "bottom";
 
     const top =
       placement === "bottom"
-        ? Math.min(vh - estimatedHeight - 8, rect.bottom + 6)
-        : Math.max(8, rect.top - estimatedHeight - 6);
+        ? Math.min(relTriggerBottom + GAP, navLimit - estimatedHeight)
+        : Math.max(FRAME_MARGIN, relTriggerTop - GAP - estimatedHeight);
 
     const left = Math.max(
-      10,
-      Math.min(rect.right - menuWidth, vw - menuWidth - 10),
+      FRAME_MARGIN,
+      Math.min(relTriggerRight - MENU_WIDTH, frame.width - MENU_WIDTH - FRAME_MARGIN),
     );
 
     setCoords({ top, left, placement });
-  };
+  }, [estimatedHeight]);
 
   useLayoutEffect(() => {
     if (!open) return;
     updateMenuPosition();
-  }, [open, shouldOfferTranslate]);
+  }, [open, updateMenuPosition]);
 
+  // Keep the menu glued to the trigger while it is open (layout shifts,
+  // scroll of any ancestor, resize). Closing on scroll is also spec'd; we do
+  // both: reposition first so it never appears stranded.
   useEffect(() => {
     if (!open) return;
 
@@ -98,10 +144,21 @@ export function PostMenu({
       if (e.key === "Escape") {
         setOpen(false);
         triggerRef.current?.focus();
+        return;
+      }
+      // Arrow keys move between menu items (roving focus).
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        const items = [...(menuRef.current?.querySelectorAll<HTMLButtonElement>("button[role='menuitem']:not([disabled])") || [])];
+        if (items.length === 0) return;
+        e.preventDefault();
+        const idx = items.indexOf(document.activeElement as HTMLButtonElement);
+        const next = e.key === "ArrowDown" ? (idx + 1 + items.length) % items.length : (idx - 1 + items.length) % items.length;
+        items[idx === -1 ? 0 : next]?.focus();
       }
     };
     const handleScrollOrResize = () => {
       setOpen(false);
+      triggerRef.current?.focus();
     };
 
     document.addEventListener("mousedown", handleOutside);
@@ -118,6 +175,29 @@ export function PostMenu({
     };
   }, [open]);
 
+  // Route changes unmount the card, which unmounts the portal — nothing to
+  // do; but closing on visibility loss keeps state sane.
+  useEffect(() => {
+    if (!open) return;
+    const onHide = () => setOpen(false);
+    document.addEventListener("visibilitychange", onHide);
+    return () => document.removeEventListener("visibilitychange", onHide);
+  }, [open]);
+
+  // Move focus into the menu on open.
+  useEffect(() => {
+    if (!open) return;
+    const t2 = window.setTimeout(() => {
+      menuRef.current?.querySelector<HTMLButtonElement>("button[role='menuitem']")?.focus();
+    }, 30);
+    return () => window.clearTimeout(t2);
+  }, [open]);
+
+  const closeWithFocus = useCallback(() => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  }, []);
+
   const copyLabel =
     language === "Bahasa Melayu"
       ? "Salin teks"
@@ -131,6 +211,8 @@ export function PostMenu({
       : language === "中文"
         ? "隐藏此帖"
         : "Hide post";
+
+  const portalTarget = typeof document !== "undefined" ? (document.querySelector(".phone") || document.body) : null;
 
   return (
     <div className="post-overflow-wrap">
@@ -160,15 +242,17 @@ export function PostMenu({
       </button>
 
       {open &&
-        typeof document !== "undefined" &&
+        portalTarget &&
         createPortal(
           <div
             ref={menuRef}
-            className={`ony-portal-menu post-card-portal-menu placement-${coords.placement}`}
+            className={`ony-portal-menu post-card-portal-menu placement-${coords.placement}${prefersReducedMotion() ? " no-anim" : ""}`}
             role="menu"
+            aria-label={language === "Bahasa Melayu" ? "Pilihan siaran" : language === "中文" ? "帖子选项" : "Post options"}
             style={{
               top: `${coords.top}px`,
               left: `${coords.left}px`,
+              width: `${MENU_WIDTH}px`,
             }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -179,7 +263,7 @@ export function PostMenu({
                 className="ony-portal-menu-item"
                 disabled={isTranslating}
                 onClick={() => {
-                  setOpen(false);
+                  closeWithFocus();
                   onToggleTranslation();
                 }}
               >
@@ -203,7 +287,7 @@ export function PostMenu({
               role="menuitem"
               className="ony-portal-menu-item"
               onClick={() => {
-                setOpen(false);
+                closeWithFocus();
                 onCopyPost();
               }}
             >
@@ -216,33 +300,13 @@ export function PostMenu({
               <span className="ony-portal-menu-label">{copyLabel}</span>
             </button>
 
-            {/* BUG 2: "Hide post" only on OTHER people's posts. */}
-            {!isOwnPost && (
-              <button
-                type="button"
-                role="menuitem"
-                className="ony-portal-menu-item"
-                onClick={() => {
-                  setOpen(false);
-                  onHidePost();
-                }}
-              >
-                <span className="ony-portal-menu-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" className="post-menu-svg">
-                    <path d="M17.9 17.9A10.9 10.9 0 0 1 12 20c-6 0-10-8-10-8a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A10.6 10.6 0 0 1 12 4c6 0 10 8 10 8a18.5 18.5 0 0 1-2.2 3.2M2 2l20 20" />
-                  </svg>
-                </span>
-                <span className="ony-portal-menu-label">{hideLabel}</span>
-              </button>
-            )}
-
             {isOwnPost && onEditPost && (
               <button
                 type="button"
                 role="menuitem"
                 className="ony-portal-menu-item"
                 onClick={() => {
-                  setOpen(false);
+                  closeWithFocus();
                   onEditPost();
                 }}
               >
@@ -263,7 +327,7 @@ export function PostMenu({
                 role="menuitem"
                 className="ony-portal-menu-item"
                 onClick={() => {
-                  setOpen(false);
+                  closeWithFocus();
                   onArchivePost();
                 }}
               >
@@ -282,38 +346,58 @@ export function PostMenu({
             )}
 
             {isOwnPost && onDeletePost && (
-              <button
-                type="button"
-                role="menuitem"
-                className="ony-portal-menu-item danger"
-                onClick={() => {
-                  setOpen(false);
-                  onDeletePost();
-                }}
-              >
-                <span className="ony-portal-menu-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" className="post-menu-svg">
-                    <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6" />
-                  </svg>
-                </span>
-                <span className="ony-portal-menu-label">
-                  {language === "Bahasa Melayu" ? "Padam siaran" : language === "中文" ? "删除帖子" : "Delete post"}
-                </span>
-              </button>
-            )}
-
-            {/* BUG 2: "Report" only on OTHER people's posts; own posts show
-                only Edit, Archive/Unarchive, Delete, Copy text. */}
-            {!isOwnPost && (
               <>
                 <div className="ony-portal-menu-divider" role="separator" />
-
                 <button
                   type="button"
                   role="menuitem"
                   className="ony-portal-menu-item danger"
                   onClick={() => {
-                    setOpen(false);
+                    closeWithFocus();
+                    onDeletePost();
+                  }}
+                >
+                  <span className="ony-portal-menu-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" className="post-menu-svg">
+                      <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6" />
+                    </svg>
+                  </span>
+                  <span className="ony-portal-menu-label">
+                    {language === "Bahasa Melayu" ? "Padam siaran" : language === "中文" ? "删除帖子" : "Delete post"}
+                  </span>
+                </button>
+              </>
+            )}
+
+            {/* Hide + Report only on OTHER people's posts. */}
+            {!isOwnPost && (
+              <button
+                type="button"
+                role="menuitem"
+                className="ony-portal-menu-item"
+                onClick={() => {
+                  closeWithFocus();
+                  onHidePost();
+                }}
+              >
+                <span className="ony-portal-menu-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" className="post-menu-svg">
+                    <path d="M17.9 17.9A10.9 10.9 0 0 1 12 20c-6 0-10-8-10-8a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A10.6 10.6 0 0 1 12 4c6 0 10 8 10 8a18.5 18.5 0 0 1-2.2 3.2M2 2l20 20" />
+                  </svg>
+                </span>
+                <span className="ony-portal-menu-label">{hideLabel}</span>
+              </button>
+            )}
+
+            {!isOwnPost && (
+              <>
+                <div className="ony-portal-menu-divider" role="separator" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="ony-portal-menu-item danger"
+                  onClick={() => {
+                    closeWithFocus();
                     onOpenReportSheet();
                   }}
                 >
@@ -327,7 +411,7 @@ export function PostMenu({
               </>
             )}
           </div>,
-          document.body,
+          portalTarget,
         )}
     </div>
   );
