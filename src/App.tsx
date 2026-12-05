@@ -8579,9 +8579,11 @@ function Community({
           onArchivePost={(post) => void handleArchiveCommunityPost(post, !(post.archived === true))}
           onDeletePost={(post) => setDeleteConfirmPost(post)}
           statusChipFor={(post) =>
-            post.archived === true
-              ? { label: language === "Bahasa Melayu" ? "Diarkib" : language === "中文" ? "已归档" : "Archived", kind: "archived" as const }
-              : { label: language === "Bahasa Melayu" ? "Diterbitkan" : language === "中文" ? "已发布" : "Published", kind: "published" as const }
+            post.moderationStatus === "flagged_review" || post.crisisFlagged === true
+              ? { label: language === "Bahasa Melayu" ? "Menunggu semakan" : language === "中文" ? "待审核" : "Awaiting review", kind: "archived" as const }
+              : post.archived === true
+                ? { label: language === "Bahasa Melayu" ? "Diarkib" : language === "中文" ? "已归档" : "Archived", kind: "archived" as const }
+                : { label: language === "Bahasa Melayu" ? "Diterbitkan" : language === "中文" ? "已发布" : "Published", kind: "published" as const }
           }
           onOpenHelp={() => navigate("help")}
           onCreatePost={() => openCreatePostFlow(undefined)}
@@ -8607,16 +8609,38 @@ function Community({
         </div>
         {savedPostIds.size === 0 ? (
           <p className="mine-saved-empty">{t.community_empty_saved}</p>
-        ) : savedPostCountUnavailable > 0 && savedPostCountVisible === 0 ? (
-          <p className="mine-saved-empty">
-            {language === "Bahasa Melayu"
-              ? "Siaran tersimpan tidak lagi tersedia."
-              : language === "中文"
-                ? "保存的帖子已不可用。"
-                : "Saved posts are no longer available."}
-          </p>
         ) : (
-          <PostFeed
+          <>
+            {savedPostCountVisible > 0 && (
+              <p className="mine-count-text" aria-live="polite">
+                {`${savedPostCountVisible} ${language === "Bahasa Melayu" ? "hantaran disimpan" : language === "中文" ? "条已保存" : "saved posts"}`}
+              </p>
+            )}
+            {[...savedPostIds].filter((id) => !posts.some((p) => p.id === id)).map((id) => (
+              <div key={id} className="saved-unavailable-card">
+                <span className="saved-unavailable-icon" aria-hidden="true">🗂</span>
+                <div className="saved-unavailable-copy">
+                  <strong>
+                    {language === "Bahasa Melayu" ? "Tiada lagi tersedia" : language === "中文" ? "已不可用" : "No longer available"}
+                  </strong>
+                  <small>
+                    {language === "Bahasa Melayu"
+                      ? "Siaran ini telah dipadam atau disembunyikan oleh penulisnya."
+                      : language === "中文"
+                        ? "这条帖子已被作者删除或隐藏。"
+                        : "This post was deleted or hidden by its author."}
+                  </small>
+                </div>
+                <button
+                  type="button"
+                  className="saved-remove-btn"
+                  onClick={() => void onToggleSavedPost?.(id, false)}
+                >
+                  {language === "Bahasa Melayu" ? "Buang" : language === "中文" ? "移除" : "Remove"}
+                </button>
+              </div>
+            ))}
+            <PostFeed
             posts={posts.filter((p) => savedPostIds.has(p.id)).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))}
             selectedCategory="All"
             viewMode={postsViewMode}
@@ -8642,6 +8666,7 @@ function Community({
             notify={(msg) => notify(msg)}
             language={language}
           />
+          </>
         )}
       </div>
     )}

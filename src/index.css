@@ -23328,3 +23328,47 @@ input, textarea, select {
   outline: none;
 }
 .mine-saved-head .icon-btn { flex: none; }
+
+/* BUG 4: Saved "No longer available" cards */
+.saved-unavailable-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px dashed var(--theme-border);
+  background: color-mix(in srgb, var(--theme-text-secondary) 5%, var(--theme-surface));
+  margin-bottom: 12px;
+}
+.saved-unavailable-icon {
+  font-size: 20px;
+  flex: none;
+}
+.saved-unavailable-copy {
+  flex: 1;
+  min-width: 0;
+}
+.saved-unavailable-copy strong {
+  display: block;
+  font-size: calc(12px * var(--font-scale, 1));
+  color: var(--theme-text-primary);
+}
+.saved-unavailable-copy small {
+  display: block;
+  margin-top: 2px;
+  font-size: calc(10.5px * var(--font-scale, 1));
+  color: var(--theme-text-secondary);
+  line-height: 1.4;
+}
+.saved-remove-btn {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--theme-border);
+  background: var(--theme-surface);
+  color: var(--theme-primary);
+  font-size: calc(11.5px * var(--font-scale, 1));
+  font-weight: 700;
+  cursor: pointer;
+}
