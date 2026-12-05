@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FirestoreCommunityPost } from "../../firebase/firestore";
 import type { AppLanguage } from "../../i18n/translations";
 import { getCategoryLabel, formatFriendlyTime } from "../../i18n/translations";
+import { PostMenu } from "./PostMenu";
 import { prefersReducedMotion } from "../../utils/communityPostHelpers";
 import type { SupportiveReactionType } from "../../utils/communityPostHelpers";
 
@@ -160,7 +161,8 @@ export function MinePostCard({
   );
 }
 
-// Thin wrapper over the shared PostMenu (same item rules as feed cards).
+// ITEM 1/2: real PostMenu on my-posts/saved cards (same item rules as feed
+// cards; action sheet below 600px, popover at 600+).
 function MenuSlot(props: {
   post: FirestoreCommunityPost;
   language: AppLanguage;
@@ -175,9 +177,30 @@ function MenuSlot(props: {
   onArchivePost?: (post: FirestoreCommunityPost) => void;
   onDeletePost?: (post: FirestoreCommunityPost) => void;
 }) {
-  // The full PostMenu component is heavy; reuse it via a tiny bridge.
-  void props;
-  return null;
+  const { post, isOwn, archived, onOpenComments, onSaveToVault, onReportPost, onHidePost, onEditPost, onArchivePost, onDeletePost } = props;
+  return (
+    <PostMenu
+      post={post}
+      shouldOfferTranslate={false}
+      showTranslation={false}
+      hasTranslatedCache={false}
+      isTranslating={false}
+      onToggleTranslation={() => {}}
+      onCopyPost={() => {
+        const text = `${post.title}
+
+${post.body}`;
+        void navigator.clipboard?.writeText(text).catch(() => {});
+      }}
+      onHidePost={() => onHidePost(post.id)}
+      onOpenReportSheet={() => onReportPost(post)}
+      isOwnPost={isOwn}
+      isArchived={archived}
+      onEditPost={onEditPost ? () => onEditPost(post) : undefined}
+      onArchivePost={onArchivePost ? () => onArchivePost(post) : undefined}
+      onDeletePost={onDeletePost ? () => onDeletePost(post) : undefined}
+    />
+  );
 }
 
 export interface MineSavedPageProps {

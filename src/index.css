@@ -22095,17 +22095,11 @@ input, textarea, select {
 
 /* Room sheet (themed bottom sheet for a room) */
 .room-sheet-backdrop {
-  position: fixed;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 430px;
-  /* BUG 2: sheet stops at the top of the bottom nav so the sticky action bar
-     ("Save changes"/"Delete post"/"Cancel") is always visible directly above
-     the nav, matching the room-sheet pattern. */
-  bottom: var(--nav-height, calc(64px + env(safe-area-inset-bottom, 0px)));
-  z-index: 250;
+  position: absolute;
+  inset: 0;
+  /* ITEM 1: the backdrop lives in the OverlayLayer and covers the nav while
+     open; sheets sit at the very bottom of the frame. */
+  z-index: 1;
   background: var(--theme-backdrop-strong);
   display: flex;
   align-items: flex-end;
@@ -22114,9 +22108,16 @@ input, textarea, select {
 .room-sheet {
   width: 100%;
   max-width: 430px;
-  /* content-sized: height follows content, capped at 85dvh */
+  /* ITEM 1: inside the OverlayLayer the sheet is pinned to the frame bottom
+     (bottom: 0) and covers the nav while open; content-sized up to 88dvh
+     with a scrollable body and sticky action bar. */
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0 auto;
   height: auto;
-  max-height: 85dvh;
+  max-height: 88dvh;
   background: var(--theme-surface);
   color: var(--theme-text-primary);
   border-radius: 24px 24px 0 0;
@@ -22124,7 +22125,7 @@ input, textarea, select {
   flex-direction: column;
   overflow: hidden;
   box-shadow: var(--theme-shadow-up);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
 }
 .room-sheet-head {
   flex: none;
@@ -23838,3 +23839,177 @@ input, textarea, select {
   gap: 8px;
   margin-bottom: 12px;
 }
+
+/* ==========================================================================
+   ITEM 1: shared OverlayLayer — child of .phone, inset 0, above the nav.
+   Bottom sheets sit at the frame bottom and cover the nav while open.
+   ========================================================================== */
+.overlay-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 300; /* above .bottom-nav (200) and room-sheet-backdrop (250) */
+  pointer-events: none;
+}
+.overlay-layer > * {
+  pointer-events: auto;
+}
+/* Backdrop rendered inside the layer: dims everything incl. the nav. */
+.overlay-layer .overlay-dim {
+  position: absolute;
+  inset: 0;
+  background: var(--theme-backdrop-strong, rgba(10, 12, 11, 0.55));
+}
+/* Bottom sheet inside the layer: pinned to the frame bottom. */
+.overlay-layer .overlay-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--theme-surface);
+  border-radius: 24px 24px 0 0;
+  box-shadow: var(--theme-shadow-up);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  overflow: hidden;
+}
+.overlay-layer .overlay-sheet-body {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+.overlay-layer .overlay-sticky-bar {
+  flex: none;
+  position: sticky;
+  bottom: 0;
+  background: var(--theme-surface);
+  padding: 10px 14px calc(2px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  gap: 10px;
+}
+.overlay-layer .overlay-sticky-bar > * { flex: 1; }
+/* Centered dialog inside the layer. */
+.overlay-layer .overlay-dialog {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+/* Toasts sit near the top inside the frame (or just above a sheet). */
+.overlay-layer .overlay-toast {
+  position: absolute;
+  top: calc(56px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  right: 12px;
+  z-index: 320;
+}
+/* Keyboard-open: shift the sheet so the focused field + action bar stay
+   visible (visualViewport height is mirrored on --vvh by AppInner). */
+.phone.virtual-keyboard-open .overlay-sheet {
+  max-height: calc(var(--vvh, 100dvh) - 8px);
+}
+
+/* ==========================================================================
+   ITEM 2: three-dot menu — bottom action sheet (<600px) / CSS popover (>=600)
+   ========================================================================== */
+.action-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--theme-surface);
+  border-radius: 24px 24px 0 0;
+  box-shadow: var(--theme-shadow-up);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  animation: action-sheet-in 160ms ease-out;
+  overflow: hidden;
+}
+.action-sheet.no-anim { animation: none; }
+@keyframes action-sheet-in {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .action-sheet { animation: none; }
+}
+.action-sheet-handle {
+  flex: none;
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--theme-border);
+  margin: 10px auto 4px;
+}
+.action-sheet-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px 8px;
+  border-bottom: 1px solid var(--theme-border);
+}
+.action-sheet-title {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(13px * var(--font-scale, 1));
+  font-weight: 800;
+  color: var(--theme-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.action-sheet-close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--theme-text-secondary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.action-sheet-rows {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 8px;
+}
+.action-sheet-rows .ony-portal-menu-item {
+  min-height: 52px;
+  border-radius: 14px;
+}
+.action-sheet-cancel {
+  flex: none;
+  width: calc(100% - 16px);
+  margin: 8px;
+  min-height: 52px;
+  border-radius: 16px;
+  border: 1.5px solid var(--theme-border);
+  background: var(--theme-surface);
+  color: var(--theme-text-primary);
+  font-weight: 700;
+  font-size: calc(13px * var(--font-scale, 1));
+  cursor: pointer;
+}
+/* Wide-frame popover anchored in the trigger's own wrapper */
+.post-overflow-wrap { position: relative; }
+.post-card-popover {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 6px;
+  width: 220px;
+  z-index: 90;
+  transform-origin: top right;
+  animation: menu-anchored-in 120ms ease-out;
+}
+.post-card-popover.no-anim { animation: none; }

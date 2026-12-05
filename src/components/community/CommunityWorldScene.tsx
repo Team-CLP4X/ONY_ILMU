@@ -16,6 +16,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { OverlayPortal } from "./OverlayLayer";
 import type { FirestoreCommunityPost } from "../../firebase/firestore";
 import {
   formatFriendlyTime,
@@ -642,8 +643,8 @@ export function CommunityWorldScene({
         </>
       )}
 
-      {openRoom &&
-        createPortal(
+      {openRoom && (
+        <OverlayPortal>
         <div className="room-sheet-backdrop" onClick={(e) => { if (e.target === e.currentTarget) closeRoomSheet(); }}>
           <div
             className={`room-sheet ${reducedMotion ? "reduced" : ""}`}
@@ -713,7 +714,7 @@ export function CommunityWorldScene({
             </footer>
           </div>
         </div>,
-        document.body,
+        </OverlayPortal>
       )}
     </div>
   );

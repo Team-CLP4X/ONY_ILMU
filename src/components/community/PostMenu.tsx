@@ -4,6 +4,7 @@ import type { FirestoreCommunityPost } from "../../firebase/firestore";
 import { useLanguage } from "../../i18n/LanguageContext";
 import type { AppLanguage } from "../../i18n/translations";
 import { COMMUNITY_REPORT_REASONS } from "../../utils/communityPostHelpers";
+import { OverlayPortal } from "./OverlayLayer";
 import { prefersReducedMotion } from "../../utils/communityPostHelpers";
 
 export interface PostMenuProps {
@@ -24,39 +25,21 @@ export interface PostMenuProps {
   onDeletePost?: () => void;
 }
 
-interface MenuCoords {
-  top: number;
-  left: number;
-  placement: "bottom" | "top";
-}
-
-// ITEM 1: the menu is anchored to the trigger in the APP FRAME's coordinate
-// space (the portal target), not raw viewport space — so a centered desktop
-// frame or any transformed container positions correctly. It opens directly
-// below the trigger (6px gap), right-aligned to the trigger's right edge,
-// flips above when there is no room above the nav bar, and clamps inside the
-// frame with an 8px margin.
-const MENU_WIDTH = 220;
-const ROW_H = 44;
-const GAP = 6;
-const FRAME_MARGIN = 8;
-
-function frameRect(): { left: number; top: number; right: number; bottom: number; width: number } {
-  const frame = document.querySelector(".phone");
-  const r = frame?.getBoundingClientRect();
-  if (r && r.width > 0) {
-    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width };
-  }
-  return { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight, width: window.innerWidth };
-}
-
-function navTop(): number {
-  const nav = document.querySelector(".bottom-nav");
-  const r = nav?.getBoundingClientRect();
-  return r && r.height > 0 ? r.top : window.innerHeight;
+// ITEM 2: below 600px the menu renders as a bottom action sheet in the shared
+// OverlayLayer; at 600px and up it renders as a plain CSS popover anchored in
+// the trigger's own wrapper (top: 100%, right: 0) — no coordinates maths.
+function usePhoneMode(): boolean {
+  const [phone, setPhone] = useState(() => typeof window === "undefined" ? true : window.innerWidth < 600);
+  useEffect(() => {
+    const sync = () => setPhone(window.innerWidth < 600);
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, []);
+  return phone;
 }
 
 export function PostMenu({
+  post,
   shouldOfferTranslate,
   showTranslation,
   hasTranslatedCache,
@@ -73,61 +56,11 @@ export function PostMenu({
 }: PostMenuProps) {
   const { t, language } = useLanguage();
   const [open, setOpen] = useState(false);
-  const [coords, setCoords] = useState<MenuCoords>({ top: 0, left: 0, placement: "bottom" });
+  const phoneMode = usePhoneMode();
 
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
-  // Item count is known before layout, so the estimated height is exact:
-  // every item is a 44px row.
-  const itemCount =
-    (shouldOfferTranslate ? 1 : 0) +
-    1 + // copy text
-    (isOwnPost
-      ? (onEditPost ? 1 : 0) + (onArchivePost ? 1 : 0) + (onDeletePost ? 1 : 0)
-      : 1 + 1); // Hide post + Report are always rendered for other people's posts
-  const estimatedHeight = itemCount * ROW_H + 16;
-
-  const updateMenuPosition = useCallback(() => {
-    const trigger = triggerRef.current;
-    if (!trigger || typeof window === "undefined") return;
-    // Re-read the rect at open time (never reuse a stale one) and convert it
-    // into the frame's coordinate space.
-    const rect = trigger.getBoundingClientRect();
-    const frame = frameRect();
-    const relTriggerTop = rect.top - frame.top;
-    const relTriggerBottom = rect.bottom - frame.top;
-    const relTriggerRight = rect.right - frame.left;
-
-    const navLimit = navTop() - frame.top;
-    const spaceBelow = navLimit - relTriggerBottom - GAP;
-    const spaceAbove = relTriggerTop - GAP;
-    const placement: "bottom" | "top" =
-      spaceBelow < estimatedHeight && spaceAbove >= estimatedHeight
-        ? "top"
-        : "bottom";
-
-    const top =
-      placement === "bottom"
-        ? Math.min(relTriggerBottom + GAP, navLimit - estimatedHeight)
-        : Math.max(FRAME_MARGIN, relTriggerTop - GAP - estimatedHeight);
-
-    const left = Math.max(
-      FRAME_MARGIN,
-      Math.min(relTriggerRight - MENU_WIDTH, frame.width - MENU_WIDTH - FRAME_MARGIN),
-    );
-
-    setCoords({ top, left, placement });
-  }, [estimatedHeight]);
-
-  useLayoutEffect(() => {
-    if (!open) return;
-    updateMenuPosition();
-  }, [open, updateMenuPosition]);
-
-  // Keep the menu glued to the trigger while it is open (layout shifts,
-  // scroll of any ancestor, resize). Closing on scroll is also spec'd; we do
-  // both: reposition first so it never appears stranded.
   useEffect(() => {
     if (!open) return;
 
@@ -198,6 +131,8 @@ export function PostMenu({
     triggerRef.current?.focus();
   }, []);
 
+  // Shared menu items used by both the action sheet (phone) and the popover
+  // (wide frames) so the item rules stay identical.
   const copyLabel =
     language === "Bahasa Melayu"
       ? "Salin teks"
@@ -212,50 +147,14 @@ export function PostMenu({
         ? "隐藏此帖"
         : "Hide post";
 
-  const portalTarget = typeof document !== "undefined" ? (document.querySelector(".phone") || document.body) : null;
 
-  return (
-    <div className="post-overflow-wrap">
-      <button
-        ref={triggerRef}
-        type="button"
-        className={`post-overflow-btn ${open ? "is-active" : ""}`}
-        onClick={(e) => {
-          e.stopPropagation();
-          setOpen((prev) => !prev);
-        }}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={
-          language === "Bahasa Melayu"
-            ? "Lagi pilihan siaran"
-            : language === "中文"
-              ? "更多帖子选项"
-              : "More post options"
-        }
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="post-overflow-svg">
-          <circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none" />
-          <circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none" />
-          <circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none" />
-        </svg>
-      </button>
 
-      {open &&
-        portalTarget &&
-        createPortal(
-          <div
-            ref={menuRef}
-            className={`ony-portal-menu post-card-portal-menu placement-${coords.placement}${prefersReducedMotion() ? " no-anim" : ""}`}
-            role="menu"
-            aria-label={language === "Bahasa Melayu" ? "Pilihan siaran" : language === "中文" ? "帖子选项" : "Post options"}
-            style={{
-              top: `${coords.top}px`,
-              left: `${coords.left}px`,
-              width: `${MENU_WIDTH}px`,
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
+
+  // Shared menu items used by both the action sheet (phone) and the popover
+  // (wide frames) so the item rules stay identical.
+  const items = (
+    <>
+
             {shouldOfferTranslate && (
               <button
                 type="button"
@@ -410,9 +309,73 @@ export function PostMenu({
                 </button>
               </>
             )}
-          </div>,
-          portalTarget,
-        )}
+            
+    </>
+  );
+
+  return (
+    <div className="post-overflow-wrap">
+      <button
+        ref={triggerRef}
+        type="button"
+        className={`post-overflow-btn ${open ? "is-active" : ""}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen((prev) => !prev);
+        }}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={
+          language === "Bahasa Melayu"
+            ? "Lagi pilihan siaran"
+            : language === "中文"
+              ? "更多帖子选项"
+              : "More post options"
+        }
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="post-overflow-svg">
+          <circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none" />
+          <circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none" />
+          <circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none" />
+        </svg>
+      </button>
+
+      {open && phoneMode && (
+        <OverlayPortal>
+          <div className="overlay-dim" onClick={() => closeWithFocus()} />
+          <div
+            ref={menuRef}
+            className={"action-sheet" + (prefersReducedMotion() ? " no-anim" : "")}
+            role="menu"
+            aria-label={language === "Bahasa Melayu" ? "Pilihan siaran" : language === "中文" ? "帖子选项" : "Post options"}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="action-sheet-handle" aria-hidden="true" />
+            <header className="action-sheet-head">
+              <span className="action-sheet-title">{post.title || (language === "Bahasa Melayu" ? "Pilihan" : language === "中文" ? "选项" : "Options")}</span>
+              <button type="button" className="action-sheet-close" onClick={() => closeWithFocus()} aria-label={language === "Bahasa Melayu" ? "Tutup" : language === "中文" ? "关闭" : "Close"}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="icon"><path d="M18 6 6 18M6 6l12 12" /></svg>
+              </button>
+            </header>
+            <div className="action-sheet-rows">{items}</div>
+            <button type="button" className="action-sheet-cancel" onClick={() => closeWithFocus()}>
+              {language === "Bahasa Melayu" ? "Batal" : language === "中文" ? "取消" : "Cancel"}
+            </button>
+          </div>
+        </OverlayPortal>
+      )}
+
+      {open && !phoneMode && (
+        <div
+          ref={menuRef}
+          className={"ony-portal-menu post-card-popover" + (prefersReducedMotion() ? " no-anim" : "")}
+          role="menu"
+          aria-label={language === "Bahasa Melayu" ? "Pilihan siaran" : language === "中文" ? "帖子选项" : "Post options"}
+          onClick={(e) => e.stopPropagation()}
+        >
+      {items}
+        </div>
+      )}
     </div>
   );
 }
@@ -503,7 +466,8 @@ export function ReportReasonSheet({
     onClose();
   };
 
-  return createPortal(
+  return (
+    <OverlayPortal>
     <div
       className="report-sheet-backdrop"
       role="presentation"
@@ -588,8 +552,8 @@ export function ReportReasonSheet({
           </button>
         </div>
       </div>
-    </div>,
-    document.body,
+    </div>
+    </OverlayPortal>
   );
 }
 

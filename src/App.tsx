@@ -200,6 +200,7 @@ import { PostDetailScreen } from "./components/community/PostDetailScreen";
 import { ReportReasonSheet } from "./components/community/PostMenu";
 import { PostFeed } from "./components/community/PostFeed";
 import { ConfirmDialog } from "./components/community/ConfirmDialog";
+import { OverlayPortal } from "./components/community/OverlayLayer";
 import { MineSavedPage } from "./components/community/MineSavedPage";
 import { CommentSheet } from "./components/community/CommentSheet";
 import {
@@ -8576,7 +8577,8 @@ function Community({
     {/* BUG 2: owner sheets + dialogs render ONCE at the Community root,
         outside any view branch, portaled INTO the phone frame so they align
         with the app frame and sit above the bottom nav. */}
-    {(editingPost || deleteConfirmPost) && createPortal(
+    {(editingPost || deleteConfirmPost) && (
+      <OverlayPortal>
       <>
         {editingPost && (
           <div className="room-sheet-backdrop" onClick={(e) => { if (e.target === e.currentTarget && !editSaving) closeEditSheet(); }}>
@@ -8678,8 +8680,8 @@ function Community({
             }}
           />
         )}
-      </>,
-      document.querySelector(".phone") || document.body,
+      </>
+      </OverlayPortal>
     )}
   </section></>;
 }

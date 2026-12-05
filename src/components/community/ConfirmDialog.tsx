@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { prefersReducedMotion } from "../../utils/communityPostHelpers";
+import { OverlayPortal } from "./OverlayLayer";
 
 export interface ConfirmDialogStrings {
   title: string;
@@ -123,9 +124,8 @@ export function ConfirmDialog({
   }, [open, busy, handleCancel]);
 
   if (!open) return null;
-  const target = document.querySelector(".phone") || document.body;
-
-  return createPortal(
+  return (
+    <OverlayPortal>
     <div
       className="confirm-backdrop"
       onClick={(e) => { if (e.target === e.currentTarget && !busy) handleCancel(); }}
@@ -191,8 +191,8 @@ export function ConfirmDialog({
           </button>
         </div>
       </div>
-    </div>,
-    target,
+    </div>
+    </OverlayPortal>
   );
 }
 
