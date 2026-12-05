@@ -1,7 +1,6 @@
-// DEV-ONLY on-screen debug panel (?debug=1).
-// Shows live viewport/nav/element geometry and the last caught error from the
-// error boundary. Renders nothing for normal users (import.meta.env.DEV gate)
-// and logs no personal data.
+// On-screen debug panel (?debug=1, available in production builds).
+// Shows the build identity, live viewport/nav/element geometry and the last
+// caught error from the error boundary. No personal data is logged.
 import { useEffect, useState } from "react";
 
 export function useDebugMode(): boolean {
@@ -42,6 +41,7 @@ export function DebugPanel() {
         };
       };
       setFrame({
+        build: `${__ONY_BUILD_HASH__} @ ${__ONY_BUILD_TIME__}`,
         time: new Date().toLocaleTimeString(),
         innerW: window.innerWidth,
         innerH: window.innerHeight,

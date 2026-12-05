@@ -1,3 +1,4 @@
+import { execSync } from "node:child_process"
 import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
@@ -8,7 +9,26 @@ import path from "node:path"
 export default defineConfig(({ mode }) => {
   const emitSourcemaps = mode === "development"
 
+  // Build identity: prefer the deploy platform's commit SHA, fall back to the
+  // local git hash so any build can be identified on-screen.
+  let __gitHash = "unknown"
+  try {
+    __gitHash =
+      process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ||
+      execSync("git rev-parse --short HEAD").toString().trim()
+  } catch {
+    __gitHash = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || "unknown"
+  }
+  const buildInfo = {
+    hash: __gitHash,
+    time: new Date().toISOString(),
+  }
+
   return {
+    define: {
+      __ONY_BUILD_HASH__: JSON.stringify(buildInfo.hash),
+      __ONY_BUILD_TIME__: JSON.stringify(buildInfo.time),
+    },
     base: "/",
 
     build: {

@@ -9931,6 +9931,11 @@ function Profile({
             : "ONY Platform · Your privacy is protected with secure encryption."}
         </p>
 
+        {/* Build identity so any tester can report which build they see. */}
+        <p className="build-foot" data-testid="ony-build-foot">
+          build {__ONY_BUILD_HASH__} · {new Date(__ONY_BUILD_TIME__).toLocaleString()}
+        </p>
+
         {/* LOG OUT CONFIRMATION DIALOG */}
         {showLogoutModal && (
           <div className="settings-modal-overlay" onClick={() => setShowLogoutModal(false)}>
