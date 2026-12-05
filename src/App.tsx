@@ -200,6 +200,7 @@ import { PostDetailScreen } from "./components/community/PostDetailScreen";
 import { ReportReasonSheet } from "./components/community/PostMenu";
 import { PostFeed } from "./components/community/PostFeed";
 import { ConfirmDialog } from "./components/community/ConfirmDialog";
+import { MineSavedPage } from "./components/community/MineSavedPage";
 import { CommentSheet } from "./components/community/CommentSheet";
 import {
   clearCommunityPostCaches,
@@ -8472,172 +8473,36 @@ function Community({
 
       </div>
     )}
-    {view === "mine" && (
-      <div className="posts-stage-shell">
-        <div className="mine-saved-head">
-          <Button variant="ghost" className="icon-btn" onClick={() => { setView("posts"); setSelectedCategory(null); }} aria-label={t.common_back}>
-            <Icon name="back" />
-          </Button>
-          <h3 className="mine-saved-title">{t.community_tab_mine}</h3>
-        </div>
-        <div className="mine-filter-chips" role="group" aria-label={t.community_tab_mine}>
-          {(["all", "published", "archived"] as const).map((f) => (
-            <button
-              key={f}
-              type="button"
-              className={"mine-filter-chip" + (mineFilter === f ? " active" : "")}
-              onClick={() => setMineFilter(f)}
-              aria-pressed={mineFilter === f}
-            >
-              {f === "all"
-                ? (language === "Bahasa Melayu" ? "Semua" : language === "中文" ? "全部" : "All")
-                : f === "published"
-                  ? (language === "Bahasa Melayu" ? "Diterbitkan" : language === "中文" ? "已发布" : "Published")
-                  : (language === "Bahasa Melayu" ? "Diarkib" : language === "中文" ? "已归档" : "Archived")}
-            </button>
-          ))}
-        </div>
-        <div className="mine-search-field">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
-          </svg>
-          <input
-            type="search"
-            value={mineSearch}
-            onChange={(e) => setMineSearch(e.target.value)}
-            placeholder={language === "Bahasa Melayu" ? "Cari hantaran saya" : language === "中文" ? "搜索我的帖子" : "Search my posts"}
-            aria-label={language === "Bahasa Melayu" ? "Cari hantaran saya" : language === "中文" ? "搜索我的帖子" : "Search my posts"}
-          />
-        </div>
-        <p className="mine-count-text" aria-live="polite">
-          {(() => {
-            const mine = posts.filter((p) => p.authorId === currentUid.trim());
-            const filtered = mine.filter((p) => (mineFilter === "all" || (mineFilter === "archived" ? p.archived === true : p.archived !== true)) && (!mineSearch.trim() || `${p.title} ${p.body}`.toLowerCase().includes(mineSearch.trim().toLowerCase())));
-            const label = language === "Bahasa Melayu" ? "hantaran" : language === "中文" ? "条帖子" : "posts";
-            return `${filtered.length} ${label}`;
-          })()}
-        </p>
-        <PostFeed
-          posts={posts
-            .filter((p) => p.authorId === currentUid.trim())
-            .filter((p) => (mineFilter === "all" || (mineFilter === "archived" ? p.archived === true : p.archived !== true)) && (!mineSearch.trim() || `${p.title} ${p.body}`.toLowerCase().includes(mineSearch.trim().toLowerCase())))
-            .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))}
-          selectedCategory="All"
-          viewMode={postsViewMode}
-          loading={Boolean(dbSyncing)}
-          hasSearchQuery={false}
-          currentUid={currentUid}
-          currentUserName={currentUserName}
-          savedPostIds={savedPostIds}
-          onPostViewed={markPostViewed}
-          onOpenPostDetail={(post) => { markPostViewed(post.id); openPost(post); }}
-          onSelectReaction={handleSelectPostReaction}
-          onOpenComments={(postId) => setActiveCommentPostId(postId)}
-          onSaveToVault={handleSavePostToVaultClick}
-          onReportPost={handleReportCommunityPost}
-          onHidePost={handleHideCommunityPost}
-          onEditPost={openEditFor}
-          onArchivePost={(post) => void handleArchiveCommunityPost(post, !(post.archived === true))}
-          onDeletePost={(post) => {
+    {(view === "mine" || view === "saved") && (
+      <MineSavedPage
+        kind={view === "mine" ? "mine" : "saved"}
+        language={language}
+        posts={posts}
+        savedPostIds={savedPostIds}
+        currentUid={currentUid}
+        loading={Boolean(dbSyncing)}
+        error={null}
+        onBack={() => { setView("posts"); setSelectedCategory(null); }}
+        onCreatePost={() => openCreatePostFlow(undefined)}
+        onRetry={() => void handleRefreshPosts()}
+        cardProps={{
+          onOpenPost: (post) => { markPostViewed(post.id); openPost(post); },
+          onSelectReaction: handleSelectPostReaction,
+          onOpenComments: (postId) => setActiveCommentPostId(postId),
+          onSaveToVault: handleSavePostToVaultClick,
+          onReportPost: handleReportCommunityPost,
+          onHidePost: handleHideCommunityPost,
+          onEditPost: openEditFor,
+          onArchivePost: (post) => void handleArchiveCommunityPost(post, !(post.archived === true)),
+          onDeletePost: (post) => {
             const t = document.activeElement;
             deleteTriggerRef.current = t instanceof HTMLButtonElement ? t : null;
             setDeleteConfirmPost(post);
-          }}
-          statusChipFor={(post) =>
-            post.moderationStatus === "flagged_review" || post.crisisFlagged === true
-              ? { label: language === "Bahasa Melayu" ? "Menunggu semakan" : language === "中文" ? "待审核" : "Awaiting review", kind: "archived" as const }
-              : post.archived === true
-                ? { label: language === "Bahasa Melayu" ? "Diarkib" : language === "中文" ? "已归档" : "Archived", kind: "archived" as const }
-                : { label: language === "Bahasa Melayu" ? "Diterbitkan" : language === "中文" ? "已发布" : "Published", kind: "published" as const }
-          }
-          onOpenHelp={() => navigate("help")}
-          onCreatePost={() => openCreatePostFlow(undefined)}
-          onResetSearch={() => {}}
-          onRefresh={handleRefreshPosts}
-          notify={(msg) => notify(msg)}
-          language={language}
-        />
-      </div>
-    )}
-    {view === "saved" && (
-      <div className="posts-stage-shell">
-        <div className="mine-saved-head">
-          <Button variant="ghost" className="icon-btn" onClick={() => { setView("posts"); setSelectedCategory(null); }} aria-label={t.common_back}>
-            <Icon name="back" />
-          </Button>
-          <h3 className="mine-saved-title">{t.community_tab_saved}</h3>
-        </div>
-        <div className="mine-filter-chips" role="group" aria-label={t.community_tab_saved}>
-          <button type="button" className="mine-filter-chip active" aria-pressed="true">
-            {language === "Bahasa Melayu" ? "Semua" : language === "中文" ? "全部" : "All"}
-          </button>
-        </div>
-        {savedPostIds.size === 0 ? (
-          <p className="mine-saved-empty">{t.community_empty_saved}</p>
-        ) : (
-          <>
-            {savedPostCountVisible > 0 && (
-              <p className="mine-count-text" aria-live="polite">
-                {`${savedPostCountVisible} ${language === "Bahasa Melayu" ? "hantaran disimpan" : language === "中文" ? "条已保存" : "saved posts"}`}
-              </p>
-            )}
-            {[...savedPostIds].filter((id) => !posts.some((p) => p.id === id)).map((id) => (
-              <div key={id} className="saved-unavailable-card">
-                <span className="saved-unavailable-icon" aria-hidden="true">🗂</span>
-                <div className="saved-unavailable-copy">
-                  <strong>
-                    {language === "Bahasa Melayu" ? "Tiada lagi tersedia" : language === "中文" ? "已不可用" : "No longer available"}
-                  </strong>
-                  <small>
-                    {language === "Bahasa Melayu"
-                      ? "Siaran ini telah dipadam atau disembunyikan oleh penulisnya."
-                      : language === "中文"
-                        ? "这条帖子已被作者删除或隐藏。"
-                        : "This post was deleted or hidden by its author."}
-                  </small>
-                </div>
-                <button
-                  type="button"
-                  className="saved-remove-btn"
-                  onClick={() => void onToggleSavedPost?.(id, false)}
-                >
-                  {language === "Bahasa Melayu" ? "Buang" : language === "中文" ? "移除" : "Remove"}
-                </button>
-              </div>
-            ))}
-            <PostFeed
-            posts={posts.filter((p) => savedPostIds.has(p.id)).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))}
-            selectedCategory="All"
-            viewMode={postsViewMode}
-            loading={Boolean(dbSyncing)}
-            hasSearchQuery={false}
-            currentUid={currentUid}
-            currentUserName={currentUserName}
-            savedPostIds={savedPostIds}
-            onPostViewed={markPostViewed}
-            onOpenPostDetail={(post) => { markPostViewed(post.id); openPost(post); }}
-            onSelectReaction={handleSelectPostReaction}
-            onOpenComments={(postId) => setActiveCommentPostId(postId)}
-            onSaveToVault={handleSavePostToVaultClick}
-            onReportPost={handleReportCommunityPost}
-            onHidePost={handleHideCommunityPost}
-            onEditPost={openEditFor}
-            onArchivePost={(post) => void handleArchiveCommunityPost(post, !(post.archived === true))}
-            onDeletePost={(post) => {
-            const t = document.activeElement;
-            deleteTriggerRef.current = t instanceof HTMLButtonElement ? t : null;
-            setDeleteConfirmPost(post);
-          }}
-            onOpenHelp={() => navigate("help")}
-            onCreatePost={() => openCreatePostFlow(undefined)}
-            onResetSearch={() => {}}
-            onRefresh={handleRefreshPosts}
-            notify={(msg) => notify(msg)}
-            language={language}
-          />
-          </>
-        )}
-      </div>
+          },
+          onRestore: (post) => void handleArchiveCommunityPost(post, false),
+        }}
+        onRemoveSaved={(id) => void onToggleSavedPost?.(id, false)}
+      />
     )}
     </AppErrorBoundary>
     <AppErrorBoundary title="Your node screen hit a snag" backLabel="Back to the garden" onBack={() => { setView("globe"); setSelectedCategory(null); }} retryKey={"myNode-" + visibleMySupportMessages.length}>
