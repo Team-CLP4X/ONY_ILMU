@@ -8,6 +8,8 @@
     "build": "node scripts/build-api.mjs && vite build",
     "start": "node server.ts",
     "preview": "vite preview --host 0.0.0.0 --port 3000",
+    "build:mock": "vite build --mode mock",
+    "preview:mock": "vite preview --mode mock --host 0.0.0.0 --port 3300",
     "lint": "eslint src/ --format stylish",
     "format": "oxfmt",
     "audit:theme": "node scripts/audit-theme-compliance.mjs",

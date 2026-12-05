@@ -40,9 +40,56 @@ export function DebugPanel() {
           zIndex: cs.zIndex,
         };
       };
+      // ITEM (STEP 0): when an overlay (sheet/dialog/menu/docked card) is
+      // open, print its geometry plus the nav top, frame rect and trigger
+      // rect — numbers only, so the user can screenshot this from a phone.
+      const overlay = (() => {
+        const el =
+          document.querySelector(".room-sheet-backdrop .room-sheet") ||
+          document.querySelector(".confirm-dialog") ||
+          document.querySelector(".post-card-portal-menu") ||
+          document.querySelector(".mine-card") ||
+          null;
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return {
+          overlay: el.className.split(" ")[0],
+          top: Math.round(r.top), bottom: Math.round(r.bottom),
+          left: Math.round(r.left), right: Math.round(r.right),
+        };
+      })();
+      const navTop = (() => {
+        const n = document.querySelector(".bottom-nav");
+        return n ? Math.round(n.getBoundingClientRect().top) : null;
+      })();
+      const frame = (() => {
+        const f = document.querySelector(".phone")?.getBoundingClientRect();
+        return f ? { top: Math.round(f.top), bottom: Math.round(f.bottom), left: Math.round(f.left), right: Math.round(f.right) } : null;
+      })();
+      const trigger = (() => {
+        const t = document.querySelector(".post-overflow-btn.is-active") || document.querySelector("[data-debug-trigger]");
+        if (!t) return null;
+        const r = t.getBoundingClientRect();
+        return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) };
+      })();
+      const globeCard = (() => {
+        // Docked status card on the globe: measure vs map container + nav.
+        const card = document.querySelector("[class*='status-card'], [class*='node-status'], [data-globe-card]");
+        const map = document.querySelector(".maplibregl-map, .globe-stage-shell");
+        if (!card) return null;
+        const cr = card.getBoundingClientRect();
+        const mr = map?.getBoundingClientRect();
+        return {
+          cardBottom: Math.round(cr.bottom),
+          mapBottom: mr ? Math.round(mr.bottom) : null,
+          mapLeft: mr ? Math.round(mr.left) : null,
+          mapRight: mr ? Math.round(mr.right) : null,
+        };
+      })();
       setFrame({
         build: `${__ONY_BUILD_HASH__} @ ${__ONY_BUILD_TIME__}`,
         time: new Date().toLocaleTimeString(),
+        overlay, navTop, frame, trigger, globeCard,
         innerW: window.innerWidth,
         innerH: window.innerHeight,
         vv: window.visualViewport

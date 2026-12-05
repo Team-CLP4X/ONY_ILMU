@@ -46,6 +46,33 @@ export default defineConfig(({ mode }) => {
 
     plugins: [
       react(),
+      // MOCK MODE (--mode mock): alias every Firebase surface (SDK packages and
+      // the app's data-layer modules) to in-memory fakes so the REAL app shell
+      // runs on seeded data with no network and no production writes. Never
+      // active in a production build; the production bundle contains none of
+      // this code.
+      mode === "mock" && {
+        name: "ony-mock-firebase-alias",
+        enforce: "pre" as const,
+        resolveId(source) {
+          if (source === "firebase/auth" || source === "firebase/firestore" || source === "firebase/app") {
+            return path.resolve(import.meta.dirname, "./src/mock/firebaseSdkMock.ts");
+          }
+          if (source === "firebase/storage") {
+            return path.resolve(import.meta.dirname, "./src/mock/firebaseStorageSdkMock.ts");
+          }
+          if (source.endsWith("src/firebase/config") || source.endsWith("src/firebase/config.ts")) {
+            return path.resolve(import.meta.dirname, "./src/mock/firebaseConfigMock.ts");
+          }
+          if (source.endsWith("src/firebase/auth") || source.endsWith("src/firebase/auth.ts")) {
+            return path.resolve(import.meta.dirname, "./src/mock/firebaseAppAuthMock.ts");
+          }
+          if (source.endsWith("src/firebase/storage") || source.endsWith("src/firebase/storage.ts")) {
+            return path.resolve(import.meta.dirname, "./src/mock/firebaseStorageMock.ts");
+          }
+          return null;
+        },
+      },
       tailwindcss(),
       VitePWA({
         registerType: "prompt",
