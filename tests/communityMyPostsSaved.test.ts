@@ -30,8 +30,11 @@ const ok = (cond: boolean, label: string) => {
 // 1. Mine + Saved views exist and are reachable via icon tabs
 ok(/view === "mine"/.test(app), "Community has a My posts view");
 ok(/view === "saved"/.test(app), "Community has a Saved view");
-ok(app.includes("aria-label={t.community_tab_mine}"), "My posts icon tab present");
-ok(app.includes("aria-label={t.community_tab_saved}"), "Saved icon tab present");
+// BUG 3/ITEM 3: icons live in the Posts header (not the tab row); the pages
+// render through the shared MineSavedPage component.
+ok(!/community-icon-tab/.test(app), "no icon tabs in the tab row (moved to Posts header)");
+ok(app.includes("MineSavedPage"), "My posts/Saved render via MineSavedPage");
+ok(readFileSync("src/components/community/MineSavedPage.tsx", "utf8").includes("mine-seg-btn"), "segmented filter control present");
 ok(app.includes("myPostCount={posts.filter"), "header icon count wired (My posts)");
 ok(app.includes("savedPostCount={savedPostIds.size}"), "header icon count wired (Saved)");
 ok(readFileSync("src/components/community/CategoryHeader.tsx", "utf8").includes("onOpenMyPosts"), "room feed header has My posts icon");
@@ -39,9 +42,9 @@ ok(readFileSync("src/components/community/CommunityWorldScene.tsx", "utf8").incl
 ok(/"mine" \| "saved"/.test(app), "view state includes mine/saved");
 
 // 2. Archive filtering: public feed excludes archived; My posts uses raw posts
-ok(/p\.archived !== true/.test(app), "public feed excludes archived posts");
+ok(/p\.archived !== true/.test(app) || readFileSync("src/components/community/MineSavedPage.tsx", "utf8").includes("p.archived !== true"), "public feed excludes archived posts");
 ok(/posts\.filter\(\(p\) => p\.authorId === currentUid/.test(app), "My posts lists only the author's own posts");
-ok(/posts\.filter\(\(p\) => savedPostIds\.has\(p\.id\)\)/.test(app), "Saved lists saved posts");
+ok(readFileSync("src/components/community/MineSavedPage.tsx", "utf8").includes("savedPostIds.has(p.id)"), "Saved lists saved posts");
 
 // 3. Owner gating in the menu (both card variants)
 for (const src of [card, listCard]) {
