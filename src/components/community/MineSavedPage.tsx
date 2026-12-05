@@ -133,7 +133,16 @@ export function MinePostCard({
       )}
 
       <div className="mine-card-footer">
-        <span className="mine-card-room">{getCategoryLabel(post.category || "General", language as never)}</span>
+        <span className="mine-card-room">
+          {getCategoryLabel(post.category || "General", language as never)}
+          {post.audioUrl && (
+            <span className="mine-audio-badge" aria-label={zh ? "包含语音" : bm ? "mengandungi audio" : "has audio"}>
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+              </svg>
+            </span>
+          )}
+        </span>
         <span className="mine-card-stats">
           <span aria-label={`${reactions} reactions`}>🤗 {reactions}</span>
           <span aria-label={`${comments} comments`}>💬 {comments}</span>
@@ -327,10 +336,20 @@ export function MineSavedPage({
     return groups;
   }, [visible, language]);
 
-  const countLabel =
-    kind === "mine"
-      ? `${visible.length} ${zh ? "条帖子" : bm ? "hantaran" : "posts"}`
-      : `${visible.length} ${zh ? "条已保存" : bm ? "disimpan" : "saved"}`;
+  // ITEM 5: i18n plural rules — "1 post" / "5 posts" / "No posts";
+  // "1 saved post" / "3 saved posts" / "No saved posts". BM has no plural
+  // inflection; ZH has none either.
+  const countLabel = (() => {
+    const n = visible.length;
+    if (kind === "mine") {
+      if (n === 0) return zh ? "暂无帖子" : bm ? "Tiada hantaran" : "No posts";
+      if (n === 1) return zh ? "1 条帖子" : bm ? "1 hantaran" : "1 post";
+      return zh ? `${n} 条帖子` : bm ? `${n} hantaran` : `${n} posts`;
+    }
+    if (n === 0) return zh ? "暂无保存" : bm ? "Tiada simpanan" : "No saved posts";
+    if (n === 1) return zh ? "1 条已保存" : bm ? "1 simpanan" : "1 saved post";
+    return zh ? `${n} 条已保存` : bm ? `${n} simpanan` : `${n} saved posts`;
+  })();
 
   const seg = (label: string, key: MineFilter, n: number) => (
     <button
@@ -382,7 +401,7 @@ export function MineSavedPage({
         </div>
       )}
 
-      {kind === "mine" && counts && (
+      {kind === "mine" && counts && counts.all > 0 && (
         <div className="mine-seg" role="group" aria-label={zh ? "筛选" : bm ? "Tapis" : "Filter"}>
           {seg(zh ? "全部" : bm ? "Semua" : "All", "all", counts.all)}
           {seg(zh ? "已发布" : bm ? "Diterbitkan" : "Published", "published", counts.published)}

@@ -23579,7 +23579,15 @@ input, textarea, select {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 4px 10px;
+  padding: 2px 4px 6px;
+}
+.mine-seg { padding: 0 4px 6px; }
+/* ITEM 5: audio badge on cards for old posts that have audio */
+.mine-audio-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  color: var(--theme-primary);
 }
 .mine-back-btn {
   flex: none;
@@ -23632,13 +23640,14 @@ input, textarea, select {
 .mine-seg::-webkit-scrollbar { display: none; }
 .mine-seg-btn {
   flex: none;
-  min-height: 38px;
-  padding: 0 14px;
-  border-radius: 999px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 12px;
   border: 1px solid var(--theme-border);
   background: var(--theme-surface);
   color: var(--theme-text-secondary);
-  font-size: calc(11.5px * var(--font-scale, 1));
+  font-size: calc(11px * var(--font-scale, 1));
   font-weight: 700;
   cursor: pointer;
 }
