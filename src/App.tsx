@@ -8692,26 +8692,10 @@ export function CreatePost({
   const [posted, setPosted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [postAs, setPostAs] = useState(draft?.postAs || "Anonymous");
-  const [media, setMedia] = useState<"text" | "image" | "voice">("text");
   const [guidelineError, setGuidelineError] = useState<string | null>(null);
   const [moodPick, setMoodPick] = useState<number | null>(null);
   const [moodBlockOpen, setMoodBlockOpen] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
-  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imageFileName, setImageFileName] = useState("");
-  const [imageAlt, setImageAlt] = useState("");
-
-  // Voice state (same as before)
-  const [recording, setRecording] = useState(false);
-  const [recordingSeconds, setRecordingSeconds] = useState(0);
-  const [volumeLevel, setVolumeLevel] = useState(0.1);
-  const [recordedAudio, setRecordedAudio] = useState<{ blob: Blob; dataUrl: string; duration: number } | null>(null);
-  const [uploadStatus, setUploadStatus] = useState<string | null>(null);
-  const [isPlayingPreview, setIsPlayingPreview] = useState(false);
-  const [micError, setMicError] = useState<string | null>(null);
-  const recorderRef = useRef<VoiceRecorder | null>(null);
-  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
 
   // Draft autosave (debounced)
   useEffect(() => {
@@ -8723,79 +8707,6 @@ export function CreatePost({
     }, 800);
     return () => window.clearTimeout(timer);
   }, [title, body, category, postAs, currentUid, posted]);
-
-  // Voice cap 60s
-  useEffect(() => {
-    if (recording && recordingSeconds >= 60) void handleStopRecording();
-  }, [recording, recordingSeconds]);
-
-  useEffect(() => {
-    return () => {
-      if (recorderRef.current) recorderRef.current.cancel();
-      if (previewAudioRef.current) previewAudioRef.current.pause();
-    };
-  }, []);
-
-  const handleStartRecording = async () => {
-    try {
-      if (!recorderRef.current) recorderRef.current = new VoiceRecorder();
-      setMicError(null);
-      setRecording(true);
-      setRecordingSeconds(0);
-      setRecordedAudio(null);
-      setIsPlayingPreview(false);
-      await recorderRef.current.start({
-        onVolumeChange: (vol) => setVolumeLevel(vol),
-        onTimeUpdate: (sec) => setRecordingSeconds(sec),
-        maxDurationSeconds: 60,
-        onMaxDurationReached: () => handleStopRecording(),
-      });
-    } catch (err: any) {
-      setRecording(false);
-      const errMsg = err?.message || (isBm ? "Akses mikrofon terhad." : isZh ? "麦克风访问受限。" : "Microphone access is restricted in this preview frame.");
-      setMicError(errMsg);
-      notify(errMsg);
-    }
-  };
-
-  const handleStopRecording = async () => {
-    if (!recorderRef.current || !recording) return;
-    try {
-      setRecording(false);
-      const res = await recorderRef.current.stop();
-      if (!res || !res.blob || res.blob.size === 0) {
-        notify(isBm ? "Rakaman tidak tersimpan. Cuba lagi." : isZh ? "录音未保存，请重试。" : "Recording didn't save. Please try again.");
-        return;
-      }
-      setRecordedAudio(res);
-    } catch {
-      notify(isBm ? "Gagal menyimpan rakaman" : isZh ? "保存录音失败" : "Failed to save audio recording");
-    }
-  };
-
-  const handleTogglePreview = () => {
-    if (!recordedAudio) return;
-    if (!previewAudioRef.current) {
-      const audio = new Audio(recordedAudio.dataUrl);
-      audio.onended = () => setIsPlayingPreview(false);
-      previewAudioRef.current = audio;
-    }
-    if (isPlayingPreview) {
-      previewAudioRef.current.pause();
-      setIsPlayingPreview(false);
-    } else {
-      previewAudioRef.current.play().then(() => setIsPlayingPreview(true)).catch(() => {
-        notify(isBm ? 'Pratonton tidak dapat dimainkan' : isZh ? '无法播放试听' : 'Unable to play preview');
-      });
-    }
-  };
-
-  const handleDiscardRecording = () => {
-    if (previewAudioRef.current) { previewAudioRef.current.pause(); previewAudioRef.current = null; }
-    setRecordedAudio(null);
-    setRecordingSeconds(0);
-    setIsPlayingPreview(false);
-  };
 
   const selectedRoom = CREATE_POST_ROOMS.find((r) => r.category === category) || CREATE_POST_ROOMS[0];
   const moodOptions = [0, 1, 2, 3, 4];
@@ -8813,9 +8724,10 @@ export function CreatePost({
   const titleValid = titleCheck.valid;
   const bodyCheck = body.trim() ? validateCommunityCommentText(body) : { valid: true };
   const bodyValid = bodyCheck.valid;
+  // Text-only composer: a post needs actual text.
   const canPublish =
     !submitting &&
-    (title.trim() || body.trim() || imageFile || recordedAudio) &&
+    Boolean(title.trim() || body.trim()) &&
     titleValid && bodyValid;
 
   if (posted) {
@@ -8986,90 +8898,8 @@ export function CreatePost({
           </>
         )}
 
-        {/* Attachments */}
-        <div className="create-attachments-row">
-          <input type="file" id="post-image-picker" accept="image/*" style={{ display: "none" }} onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) {
-              setImageFile(f);
-              const r = new FileReader();
-              r.onload = () => { setUploadedImage(r.result as string); setImageFileName(f.name); };
-              r.readAsDataURL(f);
-            }
-            // Reset so selecting the same file twice fires the change event
-            e.target.value = "";
-          }} />
-          <button type="button" className="create-attachment-btn" onClick={() => document.getElementById("post-image-picker")?.click()} aria-label={isBm ? "Tambah foto" : isZh ? "添加照片" : "Add photo"}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>
-            <span>{isBm ? "Tambah foto" : isZh ? "添加照片" : "Add photo"}</span>
-          </button>
-          <button type="button" className="create-attachment-btn" onClick={() => void handleStartRecording()} disabled={recording} aria-label={isBm ? "Tambah nota suara" : isZh ? "添加语音" : "Add voice"}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8" /></svg>
-            <span>{isBm ? "Tambah suara" : isZh ? "添加语音" : "Add voice"}</span>
-          </button>
-        </div>
-        {imageFile && uploadedImage && (
-          <div className="create-image-preview">
-            <img src={uploadedImage} alt={imageAlt || "Post preview"} style={{ width: "100%", maxHeight: "200px", objectFit: "contain", borderRadius: "14px" }} />
-            <TextInput value={imageAlt} onChange={(e) => setImageAlt(e.target.value)} placeholder={isBm ? "Penerangan imej (pilihan)" : isZh ? "图片描述（可选）" : "Image description (optional)"} aria-label={isBm ? "Penerangan imej" : isZh ? "图片描述" : "Image description"} />
-            <button type="button" className="globe-sheet-text-link" onClick={() => { setImageFile(null); setUploadedImage(null); setImageFileName(""); setImageAlt(""); }}>
-              {isBm ? "Buang imej" : isZh ? "移除图片" : "Remove image"}
-            </button>
-          </div>
-        )}
-        {(recording || recordedAudio) && (
-          <div className="voice-record-card">
-            {!recordedAudio ? (
-              <>
-                <button type="button" className={recording ? "recording" : ""} onClick={recording ? handleStopRecording : handleStartRecording} aria-label={recording ? t.chat_voice_stop_speaking : t.community_record_voice}>
-                  <Icon name={recording ? "close" : "mic"} />
-                </button>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <strong>
-                    {recording
-                      ? `${isBm ? "Merakam" : isZh ? "录音中" : "Recording"} · ${formatAudioDuration(recordingSeconds)}`
-                      : (isBm ? "Rakam nota suara" : isZh ? "录制语音" : "Record a voice note")}
-                  </strong>
-                  <small>
-                    {recording
-                      ? t.community_record_hint
-                      : (isBm ? "Bercakap dengan tenang · maksimum 60 saat" : isZh ? "轻声诉说 · 最长 60 秒" : "Speak gently · up to 60 seconds")}
-                  </small>
-                  {recording && (
-                    <div className="voice-live-waves mini">
-                      <span style={{ height: `${Math.max(4, volumeLevel * 22)}px` }} />
-                      <span style={{ height: `${Math.max(6, volumeLevel * 30)}px` }} />
-                      <span style={{ height: `${Math.max(4, volumeLevel * 18)}px` }} />
-                      <span style={{ height: `${Math.max(7, volumeLevel * 28)}px` }} />
-                    </div>
-                  )}
-                </div>
-                {recording ? (
-                  <Button variant="danger" onClick={handleStopRecording}>{t.common_done}</Button>
-                ) : (
-                  <Button variant="secondary" onClick={() => void handleStartRecording()}>
-                    <Icon name="mic" />
-                    <span style={{ maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis" }}>
-                      {isBm ? "Rakam" : isZh ? "录制" : "Record"}
-                    </span>
-                  </Button>
-                )}
-                {micError && <div className="voice-mic-inline-help"><small>{micError}</small></div>}
-              </>
-            ) : (
-              <>
-                <button type="button" className="preview-play-btn" onClick={handleTogglePreview} aria-label={isPlayingPreview ? t.common_pause : t.common_play}>
-                  <Icon name={isPlayingPreview ? "pause" : "play"} />
-                </button>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <strong>{t.community_voice_ready} · {formatAudioDuration(recordedAudio.duration)}</strong>
-                  <Button variant="ghost" onClick={handleTogglePreview}>{isPlayingPreview ? t.common_pause : t.common_play}</Button>
-                  <Button variant="ghost" onClick={handleDiscardRecording}>{t.community_re_record}</Button>
-                </div>
-              </>
-            )}
-          </div>
-        )}
+        {/* Text-only composer: no photo/voice attachments (hackathon scope cut).
+            Old posts with imageUrl/audioUrl still render in feed/detail. */}
 
         {/* Guidelines + errors */}
         {guidelineError && (
@@ -9096,7 +8926,7 @@ export function CreatePost({
         {/* Sticky action bar */}
         <div className="create-post-sticky-bar">
           <span className="create-draft-indicator" aria-live="polite">
-            {uploadStatus || (isBm ? "Draf disimpan" : isZh ? "草稿已保存" : "Draft saved")}
+            {isBm ? "Draf disimpan" : isZh ? "草稿已保存" : "Draft saved"}
           </span>
           <Button
             className="full"
@@ -9115,45 +8945,12 @@ export function CreatePost({
               }
               setSubmitting(true);
               try {
-                let hostedImageUrl: string | undefined;
-                let hostedAudioUrl: string | undefined;
-                let effectiveMedia: "image" | "voice" | undefined;
-                // Upload based on what the user actually attached, not the old format switch
-                const UPLOAD_TIMEOUT_MS = 30_000;
-                const uploadWithTimeout = async (fn: () => Promise<string>, stage: string) => {
-                  const timer = new Promise<never>((_, reject) =>
-                    window.setTimeout(() => reject(new Error("UPLOAD_TIMEOUT")), UPLOAD_TIMEOUT_MS),
-                  );
-                  return Promise.race([fn(), timer]).catch((err: unknown) => {
-                    const msg = err instanceof Error ? err.message : "Unknown error";
-                    throw new Error(`${stage}:${msg}`);
-                  });
-                };
-                if (imageFile) {
-                  setUploadStatus(isBm ? "Memuat naik foto…" : isZh ? "上传照片中…" : "Uploading photo…");
-                  hostedImageUrl = await uploadWithTimeout(
-                    async () => (await uploadCommunityMedia(cleanUid, "posts", imageFile)).url,
-                    "photo_upload",
-                  );
-                  effectiveMedia = "image";
-                }
-                if (recordedAudio?.blob) {
-                  setUploadStatus(isBm ? "Memuat naik audio…" : isZh ? "上传音频中…" : "Uploading audio…");
-                  hostedAudioUrl = await uploadWithTimeout(
-                    async () => (await uploadCommunityMedia(cleanUid, "voice", recordedAudio.blob)).url,
-                    "audio_upload",
-                  );
-                  effectiveMedia = hostedImageUrl ? "image" : "voice";
-                }
-                setUploadStatus(null);
                 const authorName = postAs === "Anonymous" ? "Anonymous" : `${displayName} · ONY profile`;
-                // Firestore rules require title >= 1 and body >= 1; the
-                // unified composer allows photo-only / voice-only / untitled
-                // posts, so fall back to the first body line or a localized
-                // label instead of empty strings (rules reject those with
-                // permission-denied, which looks like an upload hang).
+                // Firestore rules require title >= 1 and body >= 1; fall back
+                // to the first body line or a localized label so untitled
+                // posts stay rules-valid.
                 const { title: effectiveTitle, body: effectiveBody } = resolveEffectivePostText({
-                  title, body, hasImage: !!imageFile, hasAudio: !!recordedAudio, lang: langKey,
+                  title, body, hasImage: false, hasAudio: false, lang: langKey,
                 });
                 const postPayload: Omit<FirestoreCommunityPost, "id"> = {
                   author: authorName,
@@ -9162,31 +8959,20 @@ export function CreatePost({
                   body: effectiveBody.slice(0, 4000),
                   category,
                   likes: 0, likeRecords: [], comments: [],
-                  media: effectiveMedia,
-                  imageUrl: hostedImageUrl, audioUrl: hostedAudioUrl,
-                  audioDuration: recordedAudio ? recordedAudio.duration : undefined,
                   createdAt: new Date().toISOString(),
                 };
                 if (onPostCreated) await onPostCreated(postPayload);
                 clearCreatePostDraft(cleanUid);
                 setPosted(true);
               } catch (err) {
-                const msg = err instanceof Error ? err.message : String(err);
-                setUploadStatus(isBm ? "Muat naik gagal" : isZh ? "上传失败" : "Upload failed");
-                if (msg.startsWith("photo_upload:") || msg.startsWith("audio_upload:")) {
-                  notify(isBm
-                    ? "Muat naik gagal atau terlalu lama. Cuba lagi, matikan penyekat iklan, atau terbitkan tanpa lampiran."
-                    : isZh
-                      ? "上传失败或太慢。请重试、关闭广告拦截器，或不带附件发布。"
-                      : "Upload failed or seems blocked. Try again, turn off ad blockers, or post without the attachment.");
-                } else if (msg.includes("permission-denied")) {
-                  notify(isBm ? "Kebenaran ditolak." : isZh ? "权限被拒绝。" : "Permission denied.");
-                } else {
-                  notify(isBm ? "Gagal menerbitkan." : isZh ? "发布失败。" : "Could not publish post.");
-                }
+                // Always return the composer to a usable state with a
+                // plain-language error; the draft is kept for retry.
+                console.warn("[ONY] Publish failed:", err);
+                notify(err instanceof Error && err.message && !err.message.includes("permission")
+                  ? err.message
+                  : (isBm ? "Gagal menerbitkan. Draf anda disimpan — cuba lagi." : isZh ? "发布失败。草稿已保存——请重试。" : "Could not publish. Your draft is saved — please try again."));
               } finally {
                 setSubmitting(false);
-                setUploadStatus(null);
               }
             }}
           >

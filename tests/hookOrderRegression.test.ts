@@ -150,7 +150,7 @@ pass++;
 console.log("PASS: SW cleanupOutdatedCaches + skipWaiting + clientsClaim");
 
 // 8. Create Post: format switch removed, attachments always visible
-console.log("--- Create Post unified composer ---");
+console.log("--- Create Post text-only composer ---");
 const createPostSection = appSrc.slice(
   appSrc.indexOf("function CreatePost"),
   appSrc.indexOf("function CreatePost") + 15000,
@@ -160,12 +160,16 @@ assert.ok(
   "format switch removed",
 );
 assert.ok(
-  createPostSection.includes(".create-attachment-btn") || createPostSection.includes("create-attachments-row"),
-  "attachments row present",
+  !createPostSection.includes("create-attachments-row") && !createPostSection.includes("Add photo"),
+  "attachments row removed (text-only composer)",
 );
 assert.ok(
-  createPostSection.includes("title.trim() || body.trim() || imageFile || recordedAudio"),
-  "Post enabled for text OR image OR voice",
+  !createPostSection.includes("handleStartRecording") && !createPostSection.includes("uploadCommunityMedia"),
+  "no recorder or Storage upload calls in Create Post",
+);
+assert.ok(
+  createPostSection.includes("Boolean(title.trim() || body.trim())"),
+  "Post enabled only for text",
 );
 assert.ok(
   createPostSection.includes("title.trim() ? validateCommunityCommentText(title) : { valid: true }"),
@@ -180,7 +184,7 @@ assert.ok(
   "See it in the garden callback",
 );
 pass++;
-console.log("PASS: unified composer with optional attachments, draft autosave, See it in garden");
+console.log("PASS: text-only composer, draft autosave, See it in garden");
 
 console.log(`\nALL REgression TESTS PASSED (${pass} groups)`);
 process.exit(0);
