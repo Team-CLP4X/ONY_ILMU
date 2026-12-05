@@ -1731,6 +1731,29 @@ function AppInner() {
     };
   }, []);
 
+  // ?debug=1 test hook: lets the UI-test harness inject mock posts into the
+  // real feed state without touching any database. Normal users never pass
+  // the query gate; nothing here runs unless explicitly invoked.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("debug") !== "1") return;
+    (window as unknown as { __onyInjectPosts?: (posts: unknown[]) => void }).__onyInjectPosts = (incoming: unknown[]) => {
+      const normalized = (incoming as FirestoreCommunityPost[]).map((p) => ({
+        ...p,
+        likeRecords: p.likeRecords || [],
+        comments: p.comments || [],
+        likes: p.likes ?? 0,
+      }));
+      setPosts(deduplicateCommunityPostList(normalized));
+    };
+    (window as unknown as { __onyInjectSavedIds?: (ids: string[]) => void }).__onyInjectSavedIds = (ids: string[]) => {
+      setSavedPostIds(ids);
+    };
+    return () => {
+      delete (window as unknown as { __onyInjectPosts?: unknown }).__onyInjectPosts;
+      delete (window as unknown as { __onyInjectSavedIds?: unknown }).__onyInjectSavedIds;
+    };
+  }, []);
+
   // Listen to Firebase Authentication state and hydrate Firestore per-UID data + real-time streams
   useEffect(() => {
     const userUnsubsRef = { current: [] as (() => void)[] };

@@ -60,6 +60,7 @@ export function PostListCard({
   const { language } = useLanguage();
 
   const [showTranslation, setShowTranslation] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [translatedContent, setTranslatedContent] = useState<{
     translatedTitle: string;
     translatedBody: string;
@@ -214,7 +215,19 @@ export function PostListCard({
       <div className="post-list-card-middle">
         <div className="post-list-card-copy">
           <h3 className="post-list-card-title">{displayTitle}</h3>
-          <p className="post-list-card-excerpt">{displayBody}</p>
+          <p className={"post-list-card-excerpt" + (expanded ? " expanded" : "")}>{displayBody}</p>
+          {displayBody.length > 160 && (
+            <button
+              type="button"
+              className="post-read-more-btn"
+              onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v); }}
+              aria-expanded={expanded}
+            >
+              {expanded
+                ? (language === "Bahasa Melayu" ? "Tutup" : language === "中文" ? "收起" : "Read less")
+                : (language === "Bahasa Melayu" ? "Baca lagi" : language === "中文" ? "阅读更多" : "Read more")}
+            </button>
+          )}
         </div>
 
         <div className="post-list-thumb" aria-hidden="true">
