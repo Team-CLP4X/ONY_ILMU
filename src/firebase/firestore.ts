@@ -1931,6 +1931,23 @@ export async function setPostSavedState(uid: string, postId: string, saved: bool
   }
 }
 
+// BUG 5: save writes the private per-user record with a small snapshot so the
+// Saved page can show title/excerpt/room/author. Owner-only by rules
+// (users/{uid}/savedPosts is isOwner).
+export interface SavedPostSnapshot {
+  postId: string;
+  savedAt: string;
+  title: string;
+  excerpt: string;
+  room: string;
+  authorDisplay: string;
+}
+
+export async function setPostSavedSnapshot(uid: string, snapshot: SavedPostSnapshot): Promise<void> {
+  const ref = doc(db, "users", uid, "savedPosts", snapshot.postId);
+  await setDoc(ref, { ...snapshot });
+}
+
 export async function listHiddenPostIds(uid: string): Promise<string[]> {
   if (!uid) return [];
   const snap = await getDocs(collection(db, "users", uid, "hiddenPosts"));

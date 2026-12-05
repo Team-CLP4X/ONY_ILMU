@@ -319,7 +319,9 @@ export function PostListCard({
               onSaveToVault(post);
             }}
             aria-pressed={isSaved}
-            aria-label={isSaved ? "Saved to Memory Vault" : "Save to Memory Vault"}
+            aria-label={isSaved
+              ? (language === "Bahasa Melayu" ? "Disimpan" : language === "中文" ? "已保存" : "Saved")
+              : (language === "Bahasa Melayu" ? "Simpan" : language === "中文" ? "保存" : "Save")}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" className="post-list-footer-svg">
               <path

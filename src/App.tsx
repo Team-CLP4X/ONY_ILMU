@@ -65,6 +65,7 @@ import {
   toggleCommunityPostLike,
   validateCommunityCommentText,
   listSavedPostIds,
+  setPostSavedSnapshot,
   setPostSavedState,
   listHiddenPostIds,
   setPostHiddenState,
@@ -2933,44 +2934,31 @@ function AppInner() {
     }
   };
 
-  const handleSaveCommunityPostToVault = async (post: Post) => {
-    const now = new Date().toISOString();
-    const dateKey = now.slice(0, 10);
-    const contentText = `${post.title}\n\n${post.body}\n\n— Shared by ${post.author} (${post.category})`;
-    const newEntry: FirestoreJournalEntry = {
-      id: `journal_post_${post.id}_${Date.now()}`,
-      title: `Saved Post: ${post.title}`,
-      content: contentText,
-      dateKey,
-      entryDate: dateKey,
-      moodEmoji: "🌿",
-      moodLabel: "Reflective",
-      tags: ["Community", post.category || "General"],
-      createdAt: now,
-      updatedAt: now,
+  // BUG 5: saving a community post must NOT create a Memory Vault item.
+  // Save writes only the private per-user record users/{uid}/savedPosts/
+  // {postId} (postId, savedAt, small snapshot) and updates the Saved page and
+  // count badge. Memory Vault stays chat/AI-only; existing entries untouched.
+  const handleSaveCommunityPostSnapshot = async (post: Post) => {
+    if (!currentUser?.uid) return;
+    const snapshot = {
+      postId: post.id,
+      savedAt: new Date().toISOString(),
+      title: (post.title || "").slice(0, 200),
+      excerpt: (post.body || "").slice(0, 140),
+      room: post.category || "General",
+      authorDisplay: post.author || "Anonymous",
     };
-    setJournalEntries((prev) => [newEntry, ...prev]);
-    if (currentUser) {
-      saveJournalEntry(currentUser.uid, newEntry).catch((err) =>
-        console.warn("[ONY] Journal post save notice:", err),
-      );
+    try {
+      await setPostSavedSnapshot(currentUser.uid, snapshot);
+    } catch (err) {
+      console.warn("[ONY] Saved post snapshot notice:", err);
     }
-    handleSetMemories((prev) => [
-      {
-        id: Date.now(),
-        text: `${post.title} — ${post.body}`,
-        reason: `Saved from ONY Community (${post.category})`,
-        category: post.category || "Community",
-        active: true,
-      },
-      ...prev,
-    ]);
     notify(
       language === "Bahasa Melayu"
-        ? "Disimpan ke Peti Memori"
+        ? "Disimpan ke senarai simpanan anda"
         : language === "中文"
-          ? "已保存到记忆宝库"
-          : "Saved to Memory Vault",
+          ? "已保存到您的收藏"
+          : "Saved to your saved posts",
     );
   };
 
@@ -3275,7 +3263,7 @@ function AppInner() {
                     onSetAutoTranslate={(val) => updateSettings({ autoTranslateMessages: val })}
                     onLikePost={handleLikePost}
                     onPostUpdated={syncUpdatedPostInState}
-                    onSavePostToVault={handleSaveCommunityPostToVault}
+                    onSavePostToVault={handleSaveCommunityPostSnapshot}
                     onRefreshPosts={handleRefreshCommunityPosts}
                     dbSyncing={dbSyncing}
                     latestMood={moodEntries[0]}
@@ -3493,7 +3481,7 @@ function AppInner() {
                 isSaved={savedPostIds.includes(selectedPost.id)}
                 onLikePost={handleLikePost}
                 onPostUpdated={syncUpdatedPostInState}
-                onSavePostToVault={handleSaveCommunityPostToVault}
+                onSavePostToVault={handleSaveCommunityPostSnapshot}
                 onReportPost={async (post, reason) => {
                   if (!currentUser?.uid) return;
                   await submitModerationReport({
@@ -7847,10 +7835,10 @@ function Community({
       if (savedPostIds.has(post.id)) {
         notify(
           language === "Bahasa Melayu"
-            ? "Sudah disimpan dalam Peti Memori"
+            ? "Sudah dalam senarai simpanan"
             : language === "中文"
-              ? "已保存在记忆宝库中"
-              : "Already saved to Memory Vault",
+              ? "已在收藏列表中"
+              : "Already in your saved posts",
         );
         return;
       }
