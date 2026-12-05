@@ -15,6 +15,7 @@ export type MineFilter = "all" | "published" | "archived" | "review";
 export interface MinePostCardProps {
   post: FirestoreCommunityPost;
   language: AppLanguage;
+  collapsing?: boolean;
   savedPostIds: Set<string>;
   currentUid: string;
   onOpenPost: (post: FirestoreCommunityPost) => void;
@@ -50,6 +51,7 @@ function timeBucket(iso: string, language: AppLanguage): { key: string; label: s
 export function MinePostCard({
   post,
   language,
+  collapsing = false,
   savedPostIds,
   currentUid,
   onOpenPost,
@@ -84,7 +86,8 @@ export function MinePostCard({
       className={
         "mine-card" +
         (archived ? " is-archived" : "") +
-        (flagged ? " is-review" : "")
+        (flagged ? " is-review" : "") +
+        (collapsing ? " is-collapsing" : "")
       }
       onClick={() => onOpenPost(post)}
       role="button"
@@ -236,6 +239,7 @@ export function MineSavedPage({
   const bm = language.includes("Melayu");
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [collapsingId, setCollapsingId] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const savedScrollRef = useRef(0);
   const scrollKey = kind === "mine" ? "ony-mine-scroll" : "ony-saved-scroll";
@@ -447,9 +451,21 @@ export function MineSavedPage({
                 key={p.id}
                 post={p}
                 language={language}
+                collapsing={collapsingId === p.id}
                 savedPostIds={savedPostIds}
                 currentUid={currentUid}
                 {...cardProps}
+                onDeletePost={
+                  cardProps.onDeletePost
+                    ? (post) => {
+                        setCollapsingId(post.id);
+                        window.setTimeout(() => {
+                          setCollapsingId(null);
+                          cardProps.onDeletePost?.(post);
+                        }, prefersReducedMotion() ? 0 : 190);
+                      }
+                    : undefined
+                }
               />
             ))}
           </section>

@@ -6994,6 +6994,7 @@ function Community({
   const [editTitle, setEditTitle] = useState("");
   const [editBody, setEditBody] = useState("");
   const [editSaving, setEditSaving] = useState(false);
+  const [editDirty, setEditDirty] = useState(false);
   const [deleteConfirmPost, setDeleteConfirmPost] = useState<Post | null>(null);
   // ITEM 2: focus returns to the "..." trigger after the confirm dialog closes.
   const deleteTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -7966,6 +7967,7 @@ function Community({
   const openEditFor = (post: Post) => {
     setEditTitle(post.title || "");
     setEditBody(post.body || "");
+    setEditDirty(false);
     setEditingPost(post);
   };
 
@@ -8599,7 +8601,7 @@ function Community({
                   id="edit-post-title-input"
                   value={editTitle}
                   maxLength={200}
-                  onChange={(e) => setEditTitle(e.target.value)}
+                  onChange={(e) => { setEditTitle(e.target.value); setEditDirty(true); }}
                 />
                 <span className={"mood-char-counter" + (editTitle.length >= 190 ? " limit" : "")} aria-live="polite">
                   {200 - editTitle.length}
@@ -8610,20 +8612,25 @@ function Community({
                   value={editBody}
                   maxLength={4000}
                   rows={6}
-                  onChange={(e) => setEditBody(e.target.value)}
+                  onChange={(e) => { setEditBody(e.target.value); setEditDirty(true); }}
                 />
                 <span className={"mood-char-counter" + (editBody.length >= 3950 ? " limit" : "")} aria-live="polite">
                   {4000 - editBody.length}
                 </span>
-                <div className="edit-post-actions">
+                {/* ITEM 4: action bar with Save (primary) and Cancel
+                    (secondary outlined, same height) side by side, pinned at
+                    the sheet bottom, always visible above the keyboard. */}
+              </div>
+              <div className="room-sheet-foot">
+                <div className="edit-post-actions edit-post-actions-bar">
                   <Button
-                    className="full"
-                    disabled={editSaving || !editTitle.trim() || !editBody.trim()}
+                    className="edit-save-btn"
+                    disabled={editSaving || !editDirty || !editTitle.trim() || !editBody.trim()}
                     onClick={() => void handleSaveEditedPost()}
                   >
                     {editSaving ? t.common_syncing : t.community_edit_save}
                   </Button>
-                  <button type="button" className="globe-sheet-text-link" onClick={closeEditSheet} disabled={editSaving}>
+                  <button type="button" className="edit-cancel-btn" onClick={closeEditSheet} disabled={editSaving}>
                     {t.community_edit_cancel}
                   </button>
                 </div>
@@ -8631,7 +8638,6 @@ function Community({
             </div>
           </div>
         )}
-
         {/* ITEM 2: polished destructive confirm (shared component). */}
         {deleteConfirmPost && (
           <ConfirmDialog
