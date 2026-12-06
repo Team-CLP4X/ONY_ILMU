@@ -1,0 +1,4710 @@
+{
+ "src/App.tsx": [
+  {
+   "file": "src/App.tsx",
+   "line": 775,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 894,
+   "kind": "attr:aria-label",
+   "text": "Clear area search"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 1210,
+   "kind": "attr:aria-label",
+   "text": "ONY App Lock"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 1249,
+   "kind": "ternary",
+   "text": "PIN"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 1249,
+   "kind": "ternary",
+   "text": "PIN"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 1448,
+   "kind": "ternary",
+   "text": "var(--nav-height)"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 1596,
+   "kind": "JSX text",
+   "text": "120 && ratio"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 2160,
+   "kind": "JSX text",
+   "text": "new Set"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 2342,
+   "kind": "JSX text",
+   "text": "new Set"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 3021,
+   "kind": "ternary",
+   "text": "Post archived. Find it in My posts."
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 3021,
+   "kind": "ternary",
+   "text": "Post restored."
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 3841,
+   "kind": "attr:alt",
+   "text": "Official ONY logo"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 3854,
+   "kind": "JSX text",
+   "text": "Trusted Contact Invite Link"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 3887,
+   "kind": "attr:placeholder",
+   "text": "you@example.com"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 3889,
+   "kind": "attr:placeholder",
+   "text": "At least 6 characters"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 3909,
+   "kind": "attr:placeholder",
+   "text": "you@example.com"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 3911,
+   "kind": "attr:placeholder",
+   "text": "e.g. +60 1X-XXX XXXX"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 3913,
+   "kind": "attr:placeholder",
+   "text": "At least 6 characters"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 3915,
+   "kind": "attr:placeholder",
+   "text": "Repeat your password"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 3929,
+   "kind": "attr:placeholder",
+   "text": "you@example.com"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 3940,
+   "kind": "attr:placeholder",
+   "text": "Write your name or nickname..."
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 3942,
+   "kind": "attr:placeholder",
+   "text": "e.g. +60 1X-XXX XXXX"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4160,
+   "kind": "attr:title",
+   "text": "Moderation Reports"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4160,
+   "kind": "attr:title",
+   "text": "Admin-only queue · open reports"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4162,
+   "kind": "JSX text",
+   "text": "Checking admin permissions…"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4165,
+   "kind": "JSX text",
+   "text": "Admin access required"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4166,
+   "kind": "JSX text",
+   "text": "This screen is only visible to accounts with the admin role."
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4169,
+   "kind": "JSX text",
+   "text": "Loading reports…"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4171,
+   "kind": "JSX text",
+   "text": "No open reports"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4171,
+   "kind": "JSX text",
+   "text": "All clear for now."
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4182,
+   "kind": "JSX text",
+   "text": "Mark reviewed"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4183,
+   "kind": "JSX text",
+   "text": "Mark actioned"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4251,
+   "kind": "attr:alt",
+   "text": "Official ONY cat mascot with green leaves"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4261,
+   "kind": "attr:alt",
+   "text": "Official ONY logo"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4289,
+   "kind": "attr:alt",
+   "text": "Official ONY logo"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4384,
+   "kind": "attr:aria-label",
+   "text": "Select companion mascot"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4474,
+   "kind": "attr:alt",
+   "text": "ONY"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4515,
+   "kind": "attr:aria-label",
+   "text": "Go back"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4532,
+   "kind": "ternary",
+   "text": "${unreadCount} unread notifications"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4532,
+   "kind": "ternary",
+   "text": "Notifications"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4533,
+   "kind": "ternary",
+   "text": "${unreadCount} unread notifications"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4533,
+   "kind": "ternary",
+   "text": "Notifications"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4553,
+   "kind": "JSX text",
+   "text": "= 5 && hour"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4554,
+   "kind": "ternary",
+   "text": "Selamat pagi, ${name} 🌿"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4554,
+   "kind": "ternary",
+   "text": "Selamat pagi 🌿"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4563,
+   "kind": "JSX text",
+   "text": "= 12 && hour"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4564,
+   "kind": "ternary",
+   "text": "Selamat tengah hari, ${name} ☀️"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4564,
+   "kind": "ternary",
+   "text": "Selamat tengah hari ☀️"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4573,
+   "kind": "JSX text",
+   "text": "= 17 && hour"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4574,
+   "kind": "ternary",
+   "text": "Selamat petang, ${name} 🌇"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4574,
+   "kind": "ternary",
+   "text": "Selamat petang 🌇"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4594,
+   "kind": "JSX text",
+   "text": "= 5 && hour"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4604,
+   "kind": "JSX text",
+   "text": "= 12 && hour"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4614,
+   "kind": "JSX text",
+   "text": "= 17 && hour"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4635,
+   "kind": "JSX text",
+   "text": "= 5 && hour"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4636,
+   "kind": "ternary",
+   "text": "Good morning, ${name} 🌿"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4636,
+   "kind": "ternary",
+   "text": "Good morning 🌿"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4645,
+   "kind": "JSX text",
+   "text": "= 12 && hour"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4646,
+   "kind": "ternary",
+   "text": "Good afternoon, ${name} ☀️"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4646,
+   "kind": "ternary",
+   "text": "Good afternoon ☀️"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4655,
+   "kind": "JSX text",
+   "text": "= 17 && hour"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4656,
+   "kind": "ternary",
+   "text": "Good evening, ${name} 🌇"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4656,
+   "kind": "ternary",
+   "text": "Good evening 🌇"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4665,
+   "kind": "ternary",
+   "text": "Quiet night, ${name} 🌙"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4665,
+   "kind": "ternary",
+   "text": "Quiet night 🌙"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4710,
+   "kind": "ternary",
+   "text": "Emotional Wellbeing"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4710,
+   "kind": "ternary",
+   "text": "Other"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 4887,
+   "kind": "JSX text",
+   "text": "120 && ratio"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 5653,
+   "kind": "attr:aria-label",
+   "text": "Available & online"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 5689,
+   "kind": "ternary",
+   "text": "Pause calming audio"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 5689,
+   "kind": "ternary",
+   "text": "Play calming audio"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 6110,
+   "kind": "attr:alt",
+   "text": "ONY"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 6120,
+   "kind": "JSX text",
+   "text": "You checked in today as"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 6342,
+   "kind": "ternary",
+   "text": "ON (manual only)"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 6342,
+   "kind": "ternary",
+   "text": "OFF (automatic allowed)"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 6372,
+   "kind": "ternary",
+   "text": "ENABLED"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 6372,
+   "kind": "ternary",
+   "text": "DISABLED"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 6405,
+   "kind": "ternary",
+   "text": "ALL_MEMORIES_RESUMED"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 6405,
+   "kind": "ternary",
+   "text": "ALL_MEMORIES_PAUSED"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 6406,
+   "kind": "ternary",
+   "text": "Resumed"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 6406,
+   "kind": "ternary",
+   "text": "Paused"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 6543,
+   "kind": "attr:aria-label",
+   "text": "Clear search"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 6544,
+   "kind": "attr:title",
+   "text": "Clear search"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 6896,
+   "kind": "attr:alt",
+   "text": "Memory preview"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 6978,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 6979,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 6981,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 6983,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 6991,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 8079,
+   "kind": "attr:title",
+   "text": "The community globe hit a snag"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 8146,
+   "kind": "ternary",
+   "text": "globe-floating-controls sheet-open"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 8273,
+   "kind": "attr:aria-label",
+   "text": "Close"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 8324,
+   "kind": "attr:title",
+   "text": "Community posts hit a snag"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 8569,
+   "kind": "attr:title",
+   "text": "Your node screen hit a snag"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 8765,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 8886,
+   "kind": "ternary",
+   "text": "rotate(180deg)"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9037,
+   "kind": "ternary",
+   "text": "Anonymous"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9037,
+   "kind": "ternary",
+   "text": "${displayName} · ONY profile"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9145,
+   "kind": "ternary",
+   "text": "Pause voice message"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9145,
+   "kind": "ternary",
+   "text": "Play voice message"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9322,
+   "kind": "attr:aria-label",
+   "text": "Clear search"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9323,
+   "kind": "attr:title",
+   "text": "Clear search"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9512,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9786,
+   "kind": "attr:title",
+   "text": "${getCompanionLabel(companion, currentLang)} · ${getPersonaDetails(persona, personaOptions"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9812,
+   "kind": "attr:title",
+   "text": "ACCOUNT"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9815,
+   "kind": "attr:title",
+   "text": "Edit Profile"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9816,
+   "kind": "attr:title",
+   "text": "Display username, avatar, bio & pronouns"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9827,
+   "kind": "attr:title",
+   "text": "Change Password"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9828,
+   "kind": "attr:title",
+   "text": "Update sign-in credentials"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9833,
+   "kind": "attr:title",
+   "text": "Connected Accounts"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9834,
+   "kind": "attr:title",
+   "text": "Google, Apple & registered email"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9840,
+   "kind": "attr:title",
+   "text": "PREFERENCES"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9855,
+   "kind": "attr:title",
+   "text": "Appearance"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9856,
+   "kind": "attr:title",
+   "text": "Color theme & text size slider"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9861,
+   "kind": "attr:title",
+   "text": "Notifications"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9871,
+   "kind": "attr:title",
+   "text": "Sound & Haptics"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9872,
+   "kind": "attr:title",
+   "text": "Audio cues, tactile vibration & voice volume"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9878,
+   "kind": "attr:title",
+   "text": "PRIVACY & SECURITY"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9893,
+   "kind": "attr:title",
+   "text": "App Lock"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9894,
+   "kind": "attr:title",
+   "text": "Passcode PIN & biometric verification"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9906,
+   "kind": "attr:title",
+   "text": "SUPPORT"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9915,
+   "kind": "attr:title",
+   "text": "Send Feedback"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9916,
+   "kind": "attr:title",
+   "text": "Share ideas and reflections with ONY team"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9921,
+   "kind": "attr:title",
+   "text": "Report a Problem"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9922,
+   "kind": "attr:title",
+   "text": "Report a glitch, sync error or issue"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9928,
+   "kind": "attr:title",
+   "text": "ABOUT"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9943,
+   "kind": "attr:title",
+   "text": "Terms of Service"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9944,
+   "kind": "attr:title",
+   "text": "Terms, conditions & platform rules"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9949,
+   "kind": "attr:title",
+   "text": "Privacy Policy"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9950,
+   "kind": "attr:title",
+   "text": "Malaysian PDPA & user privacy standards"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9956,
+   "kind": "attr:title",
+   "text": "DATA"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9959,
+   "kind": "attr:title",
+   "text": "Export My Data"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9960,
+   "kind": "attr:title",
+   "text": "Download complete personal wellness archive"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9966,
+   "kind": "attr:title",
+   "text": "Delete Account"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9967,
+   "kind": "attr:title",
+   "text": "Permanently erase your account and all data"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 9977,
+   "kind": "attr:aria-label",
+   "text": "Log out of ONY account"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 10003,
+   "kind": "JSX text",
+   "text": "Log Out of ONY?"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 10110,
+   "kind": "ternary",
+   "text": "2px solid var(--theme-accent)"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 10110,
+   "kind": "ternary",
+   "text": "1px solid var(--theme-border)"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 10111,
+   "kind": "ternary",
+   "text": "var(--theme-surface-elevated)"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 10111,
+   "kind": "ternary",
+   "text": "var(--theme-surface)"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 10137,
+   "kind": "ternary",
+   "text": "6px solid var(--theme-accent)"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 10137,
+   "kind": "ternary",
+   "text": "2px solid var(--theme-border)"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 10365,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 11124,
+   "kind": "attr:title",
+   "text": "Kita Creative Studio"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 11132,
+   "kind": "JSX text",
+   "text": "Kita Creative Studio · Kuala Lumpur"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 11134,
+   "kind": "JSX text",
+   "text": "Kuala Lumpur"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 11585,
+   "kind": "attr:aria-label",
+   "text": "Clear search"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 11692,
+   "kind": "ternary",
+   "text": "var(--theme-success-soft)"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 11692,
+   "kind": "ternary",
+   "text": "var(--theme-surface-soft)"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 11693,
+   "kind": "ternary",
+   "text": "var(--theme-success)"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 11693,
+   "kind": "ternary",
+   "text": "var(--theme-primary)"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 11759,
+   "kind": "attr:title",
+   "text": "Open live navigation in Google Maps"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 11870,
+   "kind": "ternary",
+   "text": "var(--theme-error-soft)"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 11870,
+   "kind": "ternary",
+   "text": "var(--theme-success-soft)"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 11871,
+   "kind": "ternary",
+   "text": "var(--theme-error)"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 11871,
+   "kind": "ternary",
+   "text": "var(--theme-success)"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 12017,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 12080,
+   "kind": "ternary",
+   "text": "${window.location.origin}${window.location.pathname}"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 12080,
+   "kind": "ternary",
+   "text": "https://ony.app/"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 12369,
+   "kind": "attr:placeholder",
+   "text": "e.g. +60 1X-XXX XXXX"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 12414,
+   "kind": "attr:placeholder",
+   "text": "e.g. +60 1X-XXX XXXX"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 12490,
+   "kind": "attr:placeholder",
+   "text": "Paste https://.../?inviteTrusted=... link here"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 12702,
+   "kind": "attr:placeholder",
+   "text": "e.g. +60 1X-XXX XXXX"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 12740,
+   "kind": "JSX text",
+   "text": "ONY Account:"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 12970,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 13761,
+   "kind": "attr:aria-label",
+   "text": "Dismiss notice"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 13779,
+   "kind": "attr:aria-label",
+   "text": "Switch to typing keyboard"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 13796,
+   "kind": "attr:aria-label",
+   "text": "Start recording audio"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 13797,
+   "kind": "attr:title",
+   "text": "Record audio support"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 13825,
+   "kind": "attr:aria-label",
+   "text": "Stop recording audio"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 13826,
+   "kind": "attr:title",
+   "text": "Stop recording"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 13854,
+   "kind": "ternary",
+   "text": "var(--ink)"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 13854,
+   "kind": "ternary",
+   "text": "var(--sage)"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 13859,
+   "kind": "ternary",
+   "text": "Pause preview"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 13859,
+   "kind": "ternary",
+   "text": "Play preview"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 13860,
+   "kind": "ternary",
+   "text": "Pause"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 13860,
+   "kind": "ternary",
+   "text": "Play preview"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 13937,
+   "kind": "attr:title",
+   "text": "Done recording"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 13938,
+   "kind": "attr:aria-label",
+   "text": "Done recording"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 14282,
+   "kind": "attr:alt",
+   "text": "Official ONY logo"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 14430,
+   "kind": "attr:title",
+   "text": "Download standard .log file"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 14463,
+   "kind": "attr:title",
+   "text": "Refresh log stream"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 14472,
+   "kind": "JSX text",
+   "text": "ai-studio-onypwa…"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 14484,
+   "kind": "JSX text",
+   "text": "RFC-5424 Syslog / JSON"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 14520,
+   "kind": "ternary",
+   "text": "Sistem"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 14520,
+   "kind": "ternary",
+   "text": "Ralat"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 14561,
+   "kind": "JSX text",
+   "text": "ID:"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 14565,
+   "kind": "JSX text",
+   "text": "User:"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 14570,
+   "kind": "JSX text",
+   "text": "Platform:"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 14628,
+   "kind": "attr:aria-label",
+   "text": "Main navigation"
+  }
+ ],
+ "src/billing/billingApi.ts": [
+  {
+   "file": "src/billing/billingApi.ts",
+   "line": 52,
+   "kind": "ternary",
+   "text": "STUDENT_EMAIL_REQUIRED"
+  },
+  {
+   "file": "src/billing/billingApi.ts",
+   "line": 52,
+   "kind": "ternary",
+   "text": "LIVE_BILLING_DISABLED"
+  }
+ ],
+ "src/components/CalmingMusicPlayer.tsx": [
+  {
+   "file": "src/components/CalmingMusicPlayer.tsx",
+   "line": 50,
+   "kind": "attr:aria-label",
+   "text": "Calming audio player"
+  },
+  {
+   "file": "src/components/CalmingMusicPlayer.tsx",
+   "line": 114,
+   "kind": "attr:aria-label",
+   "text": "Previous track"
+  },
+  {
+   "file": "src/components/CalmingMusicPlayer.tsx",
+   "line": 139,
+   "kind": "ternary",
+   "text": "Pause music"
+  },
+  {
+   "file": "src/components/CalmingMusicPlayer.tsx",
+   "line": 139,
+   "kind": "ternary",
+   "text": "Play music"
+  },
+  {
+   "file": "src/components/CalmingMusicPlayer.tsx",
+   "line": 158,
+   "kind": "attr:aria-label",
+   "text": "Next track"
+  },
+  {
+   "file": "src/components/CalmingMusicPlayer.tsx",
+   "line": 171,
+   "kind": "attr:aria-label",
+   "text": "Soundscape list"
+  },
+  {
+   "file": "src/components/CalmingMusicPlayer.tsx",
+   "line": 188,
+   "kind": "attr:aria-label",
+   "text": "Close audio player"
+  },
+  {
+   "file": "src/components/CalmingMusicPlayer.tsx",
+   "line": 295,
+   "kind": "attr:aria-label",
+   "text": "Close"
+  },
+  {
+   "file": "src/components/CalmingMusicPlayer.tsx",
+   "line": 310,
+   "kind": "ternary",
+   "text": "Unmute"
+  },
+  {
+   "file": "src/components/CalmingMusicPlayer.tsx",
+   "line": 310,
+   "kind": "ternary",
+   "text": "Mute"
+  },
+  {
+   "file": "src/components/CalmingMusicPlayer.tsx",
+   "line": 430,
+   "kind": "JSX text",
+   "text": "432Hz Binaural Drone · Vagus Nerve"
+  },
+  {
+   "file": "src/components/CalmingMusicPlayer.tsx",
+   "line": 433,
+   "kind": "JSX text",
+   "text": "Filtered Pink Noise · Thunder Pings"
+  },
+  {
+   "file": "src/components/CalmingMusicPlayer.tsx",
+   "line": 436,
+   "kind": "JSX text",
+   "text": "0.1Hz Wave Cycle · 5s In / 5s Out"
+  },
+  {
+   "file": "src/components/CalmingMusicPlayer.tsx",
+   "line": 439,
+   "kind": "JSX text",
+   "text": "216Hz/432Hz Partials · Bamboo Chimes"
+  },
+  {
+   "file": "src/components/CalmingMusicPlayer.tsx",
+   "line": 442,
+   "kind": "JSX text",
+   "text": "Maj9 Rhodes Chords · Vinyl Warmth"
+  },
+  {
+   "file": "src/components/CalmingMusicPlayer.tsx",
+   "line": 460,
+   "kind": "ternary",
+   "text": "Pause this track"
+  },
+  {
+   "file": "src/components/CalmingMusicPlayer.tsx",
+   "line": 460,
+   "kind": "ternary",
+   "text": "Play this track"
+  }
+ ],
+ "src/components/ChatComponents.tsx": [
+  {
+   "file": "src/components/ChatComponents.tsx",
+   "line": 325,
+   "kind": "JSX text",
+   "text": "ONY"
+  },
+  {
+   "file": "src/components/ChatComponents.tsx",
+   "line": 720,
+   "kind": "attr:aria-label",
+   "text": "Reply pages"
+  },
+  {
+   "file": "src/components/ChatComponents.tsx",
+   "line": 875,
+   "kind": "ternary",
+   "text": "ony-msg-${latestOnyIndex}"
+  },
+  {
+   "file": "src/components/ChatComponents.tsx",
+   "line": 1065,
+   "kind": "attr:aria-label",
+   "text": "Suggested starters"
+  },
+  {
+   "file": "src/components/ChatComponents.tsx",
+   "line": 1368,
+   "kind": "attr:aria-label",
+   "text": "ONY is typing"
+  },
+  {
+   "file": "src/components/ChatComponents.tsx",
+   "line": 1995,
+   "kind": "attr:aria-label",
+   "text": "Dismiss notice"
+  },
+  {
+   "file": "src/components/ChatComponents.tsx",
+   "line": 2025,
+   "kind": "attr:aria-label",
+   "text": "Switch to typing keyboard"
+  },
+  {
+   "file": "src/components/ChatComponents.tsx",
+   "line": 2050,
+   "kind": "ternary",
+   "text": "Stop and send speech"
+  },
+  {
+   "file": "src/components/ChatComponents.tsx",
+   "line": 2050,
+   "kind": "ternary",
+   "text": "Tap to speak"
+  },
+  {
+   "file": "src/components/ChatComponents.tsx",
+   "line": 2144,
+   "kind": "attr:aria-label",
+   "text": "Message ONY"
+  },
+  {
+   "file": "src/components/ChatComponents.tsx",
+   "line": 2278,
+   "kind": "attr:aria-label",
+   "text": "Chat view mode"
+  },
+  {
+   "file": "src/components/ChatComponents.tsx",
+   "line": 2317,
+   "kind": "attr:aria-label",
+   "text": "Auto-organize chats"
+  }
+ ],
+ "src/components/community/CategoryHeader.tsx": [
+  {
+   "file": "src/components/community/CategoryHeader.tsx",
+   "line": 404,
+   "kind": "attr:aria-label",
+   "text": "Clear search"
+  },
+  {
+   "file": "src/components/community/CategoryHeader.tsx",
+   "line": 446,
+   "kind": "attr:aria-label",
+   "text": "Sort posts"
+  },
+  {
+   "file": "src/components/community/CategoryHeader.tsx",
+   "line": 586,
+   "kind": "attr:aria-label",
+   "text": "Close"
+  }
+ ],
+ "src/components/community/CommentComposer.tsx": [
+  {
+   "file": "src/components/community/CommentComposer.tsx",
+   "line": 33,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/components/community/CommentComposer.tsx",
+   "line": 38,
+   "kind": "JSX text",
+   "text": "Promise"
+  }
+ ],
+ "src/components/community/CommentSheet.tsx": [
+  {
+   "file": "src/components/community/CommentSheet.tsx",
+   "line": 69,
+   "kind": "JSX text",
+   "text": "Promise"
+  }
+ ],
+ "src/components/community/CommunityWorldScene.tsx": [
+  {
+   "file": "src/components/community/CommunityWorldScene.tsx",
+   "line": 376,
+   "kind": "attr:aria-label",
+   "text": "Clear search"
+  }
+ ],
+ "src/components/community/ConfirmDialog.tsx": [
+  {
+   "file": "src/components/community/ConfirmDialog.tsx",
+   "line": 35,
+   "kind": "JSX text",
+   "text": "Promise"
+  }
+ ],
+ "src/components/community/MineSavedPage.tsx": [
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 47,
+   "kind": "ternary",
+   "text": "Hari ini"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 47,
+   "kind": "ternary",
+   "text": "Today"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 48,
+   "kind": "ternary",
+   "text": "Minggu ini"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 48,
+   "kind": "ternary",
+   "text": "This week"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 49,
+   "kind": "ternary",
+   "text": "Bulan ini"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 49,
+   "kind": "ternary",
+   "text": "This month"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 50,
+   "kind": "ternary",
+   "text": "Lebih awal"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 50,
+   "kind": "ternary",
+   "text": "Earlier"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 78,
+   "kind": "ternary",
+   "text": "Menunggu semakan"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 78,
+   "kind": "ternary",
+   "text": "Awaiting review"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 80,
+   "kind": "ternary",
+   "text": "Diarkib"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 80,
+   "kind": "ternary",
+   "text": "Archived"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 81,
+   "kind": "ternary",
+   "text": "Diterbitkan"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 81,
+   "kind": "ternary",
+   "text": "Published"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 108,
+   "kind": "ternary",
+   "text": "Edited"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 112,
+   "kind": "ternary",
+   "text": "Diterbitkan tanpa nama"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 112,
+   "kind": "ternary",
+   "text": "Posted anonymously"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 116,
+   "kind": "ternary",
+   "text": "Tanpa nama"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 116,
+   "kind": "ternary",
+   "text": "Anonymous"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 135,
+   "kind": "ternary",
+   "text": "(no title)"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 157,
+   "kind": "ternary",
+   "text": "mengandungi audio"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 157,
+   "kind": "ternary",
+   "text": "has audio"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 176,
+   "kind": "ternary",
+   "text": "Pulihkan"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 176,
+   "kind": "ternary",
+   "text": "Restore"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 353,
+   "kind": "ternary",
+   "text": "No posts"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 354,
+   "kind": "ternary",
+   "text": "1 post"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 355,
+   "kind": "ternary",
+   "text": "${n} posts"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 357,
+   "kind": "ternary",
+   "text": "No saved posts"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 358,
+   "kind": "ternary",
+   "text": "1 simpanan"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 358,
+   "kind": "ternary",
+   "text": "1 saved post"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 359,
+   "kind": "ternary",
+   "text": "${n} simpanan"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 359,
+   "kind": "ternary",
+   "text": "${n} saved posts"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 377,
+   "kind": "ternary",
+   "text": "Back"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 383,
+   "kind": "ternary",
+   "text": "Disimpan"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 383,
+   "kind": "ternary",
+   "text": "My posts"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 383,
+   "kind": "ternary",
+   "text": "Saved"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 391,
+   "kind": "ternary",
+   "text": "Cari"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 391,
+   "kind": "ternary",
+   "text": "Search"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 406,
+   "kind": "ternary",
+   "text": "Cari…"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 406,
+   "kind": "ternary",
+   "text": "Search…"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 407,
+   "kind": "ternary",
+   "text": "Cari"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 407,
+   "kind": "ternary",
+   "text": "Search"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 413,
+   "kind": "ternary",
+   "text": "Tapis"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 413,
+   "kind": "ternary",
+   "text": "Filter"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 414,
+   "kind": "ternary",
+   "text": "All"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 415,
+   "kind": "ternary",
+   "text": "Diterbitkan"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 415,
+   "kind": "ternary",
+   "text": "Published"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 416,
+   "kind": "ternary",
+   "text": "Diarkib"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 416,
+   "kind": "ternary",
+   "text": "Archived"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 417,
+   "kind": "ternary",
+   "text": "Menunggu semakan"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 417,
+   "kind": "ternary",
+   "text": "Awaiting review"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 425,
+   "kind": "ternary",
+   "text": "Retry"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 446,
+   "kind": "ternary",
+   "text": "No posts match your search"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 451,
+   "kind": "ternary",
+   "text": "Nothing archived."
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 452,
+   "kind": "ternary",
+   "text": "Archived posts stay private to you and can be restored anytime."
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 457,
+   "kind": "ternary",
+   "text": "You haven"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 458,
+   "kind": "ternary",
+   "text": "Small is fine — the community welcomes you."
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 460,
+   "kind": "ternary",
+   "text": "Create post"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 469,
+   "kind": "ternary",
+   "text": "Posts you save will appear here"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 509,
+   "kind": "ternary",
+   "text": "No longer available"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 510,
+   "kind": "ternary",
+   "text": "This post was deleted or hidden by its author."
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 513,
+   "kind": "ternary",
+   "text": "Buang"
+  },
+  {
+   "file": "src/components/community/MineSavedPage.tsx",
+   "line": 513,
+   "kind": "ternary",
+   "text": "Remove"
+  }
+ ],
+ "src/components/community/PostDetailScreen.tsx": [
+  {
+   "file": "src/components/community/PostDetailScreen.tsx",
+   "line": 55,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/components/community/PostDetailScreen.tsx",
+   "line": 189,
+   "kind": "JSX text",
+   "text": "Promise"
+  }
+ ],
+ "src/components/community/PostFeed.tsx": [
+  {
+   "file": "src/components/community/PostFeed.tsx",
+   "line": 38,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/components/community/PostFeed.tsx",
+   "line": 100,
+   "kind": "JSX text",
+   "text": "= el.scrollHeight - 240 && visibleListCount"
+  }
+ ],
+ "src/components/CompanionPreviewSheet.tsx": [
+  {
+   "file": "src/components/CompanionPreviewSheet.tsx",
+   "line": 146,
+   "kind": "attr:aria-label",
+   "text": "Companion Characters Showcase"
+  },
+  {
+   "file": "src/components/CompanionPreviewSheet.tsx",
+   "line": 260,
+   "kind": "ternary",
+   "text": "var(--theme-primary)"
+  },
+  {
+   "file": "src/components/CompanionPreviewSheet.tsx",
+   "line": 261,
+   "kind": "ternary",
+   "text": "var(--theme-on-primary)"
+  },
+  {
+   "file": "src/components/CompanionPreviewSheet.tsx",
+   "line": 276,
+   "kind": "ternary",
+   "text": "var(--theme-primary)"
+  },
+  {
+   "file": "src/components/CompanionPreviewSheet.tsx",
+   "line": 277,
+   "kind": "ternary",
+   "text": "var(--theme-on-primary)"
+  },
+  {
+   "file": "src/components/CompanionPreviewSheet.tsx",
+   "line": 292,
+   "kind": "ternary",
+   "text": "var(--theme-primary)"
+  },
+  {
+   "file": "src/components/CompanionPreviewSheet.tsx",
+   "line": 293,
+   "kind": "ternary",
+   "text": "var(--theme-on-primary)"
+  },
+  {
+   "file": "src/components/CompanionPreviewSheet.tsx",
+   "line": 303,
+   "kind": "attr:aria-label",
+   "text": "Close"
+  },
+  {
+   "file": "src/components/CompanionPreviewSheet.tsx",
+   "line": 568,
+   "kind": "ternary",
+   "text": "var(--theme-primary)"
+  }
+ ],
+ "src/components/ContextualVoucherCard.tsx": [
+  {
+   "file": "src/components/ContextualVoucherCard.tsx",
+   "line": 36,
+   "kind": "attr:aria-label",
+   "text": "Marketplace suggestion"
+  }
+ ],
+ "src/components/DigitalJournal.tsx": [
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 876,
+   "kind": "JSX text",
+   "text": "& Record"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 980,
+   "kind": "ternary",
+   "text": "${prefix}${selectedText}${suffix}"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 980,
+   "kind": "ternary",
+   "text": "${prefix}${type}${suffix}"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 1814,
+   "kind": "ternary",
+   "text": "ON (manual only)"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 1814,
+   "kind": "ternary",
+   "text": "OFF (automatic allowed)"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 1840,
+   "kind": "ternary",
+   "text": "ENABLED"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 1840,
+   "kind": "ternary",
+   "text": "DISABLED"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 2052,
+   "kind": "attr:placeholder",
+   "text": "RRGGBB"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 2262,
+   "kind": "attr:aria-label",
+   "text": "Clear search"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 2286,
+   "kind": "attr:aria-label",
+   "text": "Filters active"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 2302,
+   "kind": "attr:aria-label",
+   "text": "Remove date filter"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 2495,
+   "kind": "attr:title",
+   "text": "Manage shelf"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 2731,
+   "kind": "attr:aria-label",
+   "text": "Clear search"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3035,
+   "kind": "attr:aria-label",
+   "text": "More options"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3036,
+   "kind": "attr:title",
+   "text": "More options"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3168,
+   "kind": "JSX text",
+   "text": "ONY Reflection Vault"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3193,
+   "kind": "attr:title",
+   "text": "Bookmark"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3321,
+   "kind": "attr:alt",
+   "text": "Journal photo"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3330,
+   "kind": "attr:title",
+   "text": "Remove photo"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3331,
+   "kind": "attr:aria-label",
+   "text": "Remove photo"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3362,
+   "kind": "attr:title",
+   "text": "Turn to next page"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3363,
+   "kind": "attr:aria-label",
+   "text": "Turn page"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3386,
+   "kind": "attr:title",
+   "text": "Bold"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3387,
+   "kind": "attr:aria-label",
+   "text": "Bold text"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3395,
+   "kind": "attr:title",
+   "text": "Italic"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3396,
+   "kind": "attr:aria-label",
+   "text": "Italic text"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3404,
+   "kind": "attr:title",
+   "text": "Heading"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3405,
+   "kind": "attr:aria-label",
+   "text": "Heading format"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3413,
+   "kind": "attr:title",
+   "text": "Bullet list"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3414,
+   "kind": "attr:aria-label",
+   "text": "Bullet list"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3422,
+   "kind": "attr:title",
+   "text": "Quote block"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3423,
+   "kind": "attr:aria-label",
+   "text": "Quote block"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3435,
+   "kind": "attr:title",
+   "text": "Attach photo"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3436,
+   "kind": "attr:aria-label",
+   "text": "Attach photo"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3449,
+   "kind": "attr:aria-label",
+   "text": "Previous page"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3459,
+   "kind": "attr:aria-label",
+   "text": "Open page index directory"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3473,
+   "kind": "attr:aria-label",
+   "text": "Next page"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3528,
+   "kind": "attr:aria-label",
+   "text": "Close"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3667,
+   "kind": "attr:aria-label",
+   "text": "Close"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 3846,
+   "kind": "attr:aria-label",
+   "text": "Close"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 4014,
+   "kind": "attr:aria-label",
+   "text": "Close"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 4150,
+   "kind": "attr:aria-label",
+   "text": "Close calendar"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 4164,
+   "kind": "attr:aria-label",
+   "text": "Previous month"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 4173,
+   "kind": "attr:aria-label",
+   "text": "Next month"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 4216,
+   "kind": "attr:aria-label",
+   "text": "Has entry"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 4323,
+   "kind": "attr:aria-label",
+   "text": "Close sheet"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 4547,
+   "kind": "attr:aria-label",
+   "text": "Close page index"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 4589,
+   "kind": "ternary",
+   "text": "var(--coral-dark)"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 4589,
+   "kind": "ternary",
+   "text": "var(--muted)"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 4684,
+   "kind": "attr:aria-label",
+   "text": "Close modal"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 4988,
+   "kind": "attr:alt",
+   "text": "Enlarged view"
+  },
+  {
+   "file": "src/components/DigitalJournal.tsx",
+   "line": 4993,
+   "kind": "attr:aria-label",
+   "text": "Close enlarged photo"
+  }
+ ],
+ "src/components/globe/ClusterLayer.tsx": [
+  {
+   "file": "src/components/globe/ClusterLayer.tsx",
+   "line": 48,
+   "kind": "attr:aria-label",
+   "text": "Interactive globe markers"
+  },
+  {
+   "file": "src/components/globe/ClusterLayer.tsx",
+   "line": 230,
+   "kind": "attr:aria-label",
+   "text": "Regions list view"
+  }
+ ],
+ "src/components/globe/Fallback2DMap.tsx": [
+  {
+   "file": "src/components/globe/Fallback2DMap.tsx",
+   "line": 178,
+   "kind": "JSX text",
+   "text": "= -36 && pt.x"
+  },
+  {
+   "file": "src/components/globe/Fallback2DMap.tsx",
+   "line": 178,
+   "kind": "JSX text",
+   "text": "= -36 && pt.y"
+  },
+  {
+   "file": "src/components/globe/Fallback2DMap.tsx",
+   "line": 187,
+   "kind": "JSX text",
+   "text": "= -24 && pt.x"
+  },
+  {
+   "file": "src/components/globe/Fallback2DMap.tsx",
+   "line": 187,
+   "kind": "JSX text",
+   "text": "= -24 && pt.y"
+  },
+  {
+   "file": "src/components/globe/Fallback2DMap.tsx",
+   "line": 199,
+   "kind": "JSX text",
+   "text": "size.w - 24 || pt.y"
+  },
+  {
+   "file": "src/components/globe/Fallback2DMap.tsx",
+   "line": 335,
+   "kind": "attr:aria-label",
+   "text": "Interactive 2D community world map"
+  }
+ ],
+ "src/components/globe/GlobeBreadcrumb.tsx": [
+  {
+   "file": "src/components/globe/GlobeBreadcrumb.tsx",
+   "line": 32,
+   "kind": "attr:aria-label",
+   "text": "Globe location path"
+  },
+  {
+   "file": "src/components/globe/GlobeBreadcrumb.tsx",
+   "line": 34,
+   "kind": "attr:aria-label",
+   "text": "Region breadcrumb"
+  }
+ ],
+ "src/components/globe/GlobeControls.tsx": [
+  {
+   "file": "src/components/globe/GlobeControls.tsx",
+   "line": 127,
+   "kind": "attr:aria-label",
+   "text": "Map controls"
+  },
+  {
+   "file": "src/components/globe/GlobeControls.tsx",
+   "line": 228,
+   "kind": "attr:aria-label",
+   "text": "Close"
+  },
+  {
+   "file": "src/components/globe/GlobeControls.tsx",
+   "line": 259,
+   "kind": "attr:aria-label",
+   "text": "Manage node visibility"
+  },
+  {
+   "file": "src/components/globe/GlobeControls.tsx",
+   "line": 291,
+   "kind": "attr:aria-label",
+   "text": "Close"
+  }
+ ],
+ "src/components/globe/GlobeView.tsx": [
+  {
+   "file": "src/components/globe/GlobeView.tsx",
+   "line": 206,
+   "kind": "JSX text",
+   "text": "= -28 && pt.x"
+  },
+  {
+   "file": "src/components/globe/GlobeView.tsx",
+   "line": 206,
+   "kind": "JSX text",
+   "text": "= -28 && pt.y"
+  },
+  {
+   "file": "src/components/globe/GlobeView.tsx",
+   "line": 216,
+   "kind": "JSX text",
+   "text": "= -24 && pt.x"
+  },
+  {
+   "file": "src/components/globe/GlobeView.tsx",
+   "line": 216,
+   "kind": "JSX text",
+   "text": "= -24 && pt.y"
+  },
+  {
+   "file": "src/components/globe/GlobeView.tsx",
+   "line": 233,
+   "kind": "JSX text",
+   "text": "r.x0 && box.y0"
+  },
+  {
+   "file": "src/components/globe/GlobeView.tsx",
+   "line": 243,
+   "kind": "JSX text",
+   "text": "width - 24 || pt.y"
+  },
+  {
+   "file": "src/components/globe/GlobeView.tsx",
+   "line": 262,
+   "kind": "JSX text",
+   "text": "width - 24 || pt.y"
+  }
+ ],
+ "src/components/globe/InboxFilterChips.tsx": [
+  {
+   "file": "src/components/globe/InboxFilterChips.tsx",
+   "line": 100,
+   "kind": "attr:aria-label",
+   "text": "Filter support messages"
+  }
+ ],
+ "src/components/globe/MessageRow.tsx": [
+  {
+   "file": "src/components/globe/MessageRow.tsx",
+   "line": 419,
+   "kind": "ternary",
+   "text": "Deselect message"
+  },
+  {
+   "file": "src/components/globe/MessageRow.tsx",
+   "line": 419,
+   "kind": "ternary",
+   "text": "Select message"
+  }
+ ],
+ "src/components/globe/MyNodeTab.tsx": [
+  {
+   "file": "src/components/globe/MyNodeTab.tsx",
+   "line": 51,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/components/globe/MyNodeTab.tsx",
+   "line": 53,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/components/globe/MyNodeTab.tsx",
+   "line": 56,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/components/globe/MyNodeTab.tsx",
+   "line": 57,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/components/globe/MyNodeTab.tsx",
+   "line": 763,
+   "kind": "attr:aria-label",
+   "text": "Selected messages actions"
+  }
+ ],
+ "src/components/globe/NodeSettingsScreen.tsx": [
+  {
+   "file": "src/components/globe/NodeSettingsScreen.tsx",
+   "line": 267,
+   "kind": "ternary",
+   "text": "rotate(90deg)"
+  },
+  {
+   "file": "src/components/globe/NodeSettingsScreen.tsx",
+   "line": 267,
+   "kind": "ternary",
+   "text": "rotate(0deg)"
+  }
+ ],
+ "src/components/globe/NodeSheet.tsx": [
+  {
+   "file": "src/components/globe/NodeSheet.tsx",
+   "line": 212,
+   "kind": "ternary",
+   "text": "globe-node-collapsed-text is-hidden"
+  },
+  {
+   "file": "src/components/globe/NodeSheet.tsx",
+   "line": 214,
+   "kind": "ternary",
+   "text": "tap for details"
+  },
+  {
+   "file": "src/components/globe/NodeSheet.tsx",
+   "line": 234,
+   "kind": "ternary",
+   "text": "Expand details"
+  },
+  {
+   "file": "src/components/globe/NodeSheet.tsx",
+   "line": 235,
+   "kind": "ternary",
+   "text": "Collapse details"
+  },
+  {
+   "file": "src/components/globe/NodeSheet.tsx",
+   "line": 238,
+   "kind": "ternary",
+   "text": "globe-node-body is-hidden"
+  },
+  {
+   "file": "src/components/globe/NodeSheet.tsx",
+   "line": 245,
+   "kind": "ternary",
+   "text": " · ${copy.statusHidden}"
+  },
+  {
+   "file": "src/components/globe/NodeSheet.tsx",
+   "line": 245,
+   "kind": "ternary",
+   "text": " · ${copy.statusVisible}"
+  }
+ ],
+ "src/components/MoodIcon.tsx": [
+  {
+   "file": "src/components/MoodIcon.tsx",
+   "line": 199,
+   "kind": "ternary",
+   "text": "mood-orb selected"
+  }
+ ],
+ "src/components/RootErrorBoundary.tsx": [
+  {
+   "file": "src/components/RootErrorBoundary.tsx",
+   "line": 119,
+   "kind": "JSX text",
+   "text": "Clearing…"
+  }
+ ],
+ "src/components/SettingsComponents.tsx": [
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 59,
+   "kind": "ternary",
+   "text": "ony_profile_customization_v2_${clean}"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 383,
+   "kind": "attr:title",
+   "text": "Edit Profile"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 386,
+   "kind": "JSX text",
+   "text": "Edit"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 714,
+   "kind": "attr:aria-label",
+   "text": "Go back"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 719,
+   "kind": "JSX text",
+   "text": "Edit Profile"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 720,
+   "kind": "JSX text",
+   "text": "Customize your personal identity & appearance"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 727,
+   "kind": "attr:aria-label",
+   "text": "Save profile changes"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 729,
+   "kind": "ternary",
+   "text": "Saving..."
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 729,
+   "kind": "ternary",
+   "text": "Save"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 738,
+   "kind": "attr:alt",
+   "text": "Avatar Preview"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 762,
+   "kind": "JSX text",
+   "text": "Upload Photo"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 778,
+   "kind": "JSX text",
+   "text": "Choose Preset"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 787,
+   "kind": "JSX text",
+   "text": "Initials"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 806,
+   "kind": "attr:placeholder",
+   "text": "e.g. Nadia"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 826,
+   "kind": "attr:placeholder",
+   "text": "e.g. Lex"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 828,
+   "kind": "JSX text",
+   "text": "What ONY calls you during warm reflections."
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 844,
+   "kind": "attr:placeholder",
+   "text": "A few gentle words about yourself, things that keep you grounded, or your current focus..."
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 860,
+   "kind": "JSX text",
+   "text": "Under 18"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 861,
+   "kind": "JSX text",
+   "text": "18 - 24 years"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 862,
+   "kind": "JSX text",
+   "text": "25 - 34 years"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 863,
+   "kind": "JSX text",
+   "text": "35 - 44 years"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 864,
+   "kind": "JSX text",
+   "text": "45+ years"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 865,
+   "kind": "JSX text",
+   "text": "Prefer not to say"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 880,
+   "kind": "JSX text",
+   "text": "she / her"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 881,
+   "kind": "JSX text",
+   "text": "he / him"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 882,
+   "kind": "JSX text",
+   "text": "they / them"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 883,
+   "kind": "JSX text",
+   "text": "Prefer not to say"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 884,
+   "kind": "JSX text",
+   "text": "Custom..."
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 893,
+   "kind": "attr:placeholder",
+   "text": "Enter your pronouns (e.g. ze/zir)"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 902,
+   "kind": "JSX text",
+   "text": "Registered Account Email"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 916,
+   "kind": "JSX text",
+   "text": "Choose Companion Preset"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 917,
+   "kind": "JSX text",
+   "text": "Select a friendly emblem for your profile"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 961,
+   "kind": "JSX text",
+   "text": "Discard changes?"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1056,
+   "kind": "attr:aria-label",
+   "text": "Go back"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1060,
+   "kind": "JSX text",
+   "text": "Appearance"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1061,
+   "kind": "JSX text",
+   "text": "Theme mode, color palette & reading text size"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1067,
+   "kind": "attr:title",
+   "text": "THEME MODE"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1077,
+   "kind": "JSX text",
+   "text": "Light"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1078,
+   "kind": "JSX text",
+   "text": "Crisp & warm daylight"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1090,
+   "kind": "JSX text",
+   "text": "Dark"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1091,
+   "kind": "JSX text",
+   "text": "Calm & soothing contrast"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1103,
+   "kind": "JSX text",
+   "text": "System"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1111,
+   "kind": "attr:title",
+   "text": "CHAT DISPLAY MODE"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1138,
+   "kind": "JSX text",
+   "text": "Companion View"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1139,
+   "kind": "JSX text",
+   "text": "Centered plushie & speech bubble"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1163,
+   "kind": "JSX text",
+   "text": "Classic Chat"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1164,
+   "kind": "JSX text",
+   "text": "Full scrolling message thread"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1175,
+   "kind": "attr:title",
+   "text": "CALMING COLOR PALETTE"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1203,
+   "kind": "ternary",
+   "text": "2px solid var(--theme-primary)"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1203,
+   "kind": "ternary",
+   "text": "1.5px solid var(--theme-border)"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1204,
+   "kind": "ternary",
+   "text": "var(--theme-surface-elevated)"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1204,
+   "kind": "ternary",
+   "text": "var(--theme-surface)"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1205,
+   "kind": "ternary",
+   "text": "0 4px 12px var(--theme-shadow)"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1307,
+   "kind": "attr:title",
+   "text": "TEXT SIZE & ACCESSIBILITY"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1310,
+   "kind": "JSX text",
+   "text": "Text scale factor"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1355,
+   "kind": "attr:aria-label",
+   "text": "Text size scale slider"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1361,
+   "kind": "JSX text",
+   "text": "85% (Small)"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1362,
+   "kind": "JSX text",
+   "text": "100% (Default)"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1363,
+   "kind": "JSX text",
+   "text": "115% (Large)"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1364,
+   "kind": "JSX text",
+   "text": "150% (Max)"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1409,
+   "kind": "JSX text",
+   "text": "ONY Companion"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1410,
+   "kind": "JSX text",
+   "text": "Just now"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1545,
+   "kind": "attr:aria-label",
+   "text": "Go back"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1549,
+   "kind": "JSX text",
+   "text": "Notification Settings"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1550,
+   "kind": "JSX text",
+   "text": "Daily check-ins, quiet hours, and alerts"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1559,
+   "kind": "attr:title",
+   "text": "DAILY WELLNESS CHECK-IN"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1563,
+   "kind": "attr:label",
+   "text": "Daily Reminder"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1572,
+   "kind": "JSX text",
+   "text": "Reminder Time"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1585,
+   "kind": "attr:title",
+   "text": "QUIET HOURS & SLEEP"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1589,
+   "kind": "attr:label",
+   "text": "Quiet Hours"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1599,
+   "kind": "JSX text",
+   "text": "Sleep Time (From)"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1609,
+   "kind": "JSX text",
+   "text": "Wake Time (Until)"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1623,
+   "kind": "JSX text",
+   "text": "Emergency trusted contact alerts always bypass quiet hours for safety."
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1628,
+   "kind": "attr:title",
+   "text": "NOTIFICATION CATEGORIES"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1632,
+   "kind": "attr:label",
+   "text": "Reminders & Reflections"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1642,
+   "kind": "attr:label",
+   "text": "Community Interaction"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1652,
+   "kind": "attr:label",
+   "text": "Marketplace & Wellness Perks"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1662,
+   "kind": "attr:label",
+   "text": "System & Security"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1744,
+   "kind": "ternary",
+   "text": "App Lock enabled and secured with PIN hash!"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1744,
+   "kind": "ternary",
+   "text": "App Lock disabled"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1751,
+   "kind": "attr:aria-label",
+   "text": "Go back"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1755,
+   "kind": "JSX text",
+   "text": "App Lock & Security"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1756,
+   "kind": "JSX text",
+   "text": "Protect your private diary and companion chats"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1764,
+   "kind": "attr:title",
+   "text": "SECURITY PROTECTION"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1771,
+   "kind": "attr:label",
+   "text": "Enable App Lock"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1781,
+   "kind": "attr:title",
+   "text": "PASSCODE PIN"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1785,
+   "kind": "JSX text",
+   "text": "4-Digit Passcode Active (SHA-256 Secured)"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1786,
+   "kind": "JSX text",
+   "text": "•••• (Cryptographically hashed)"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1803,
+   "kind": "JSX text",
+   "text": "Enter 4-Digit PIN"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1819,
+   "kind": "JSX text",
+   "text": "Confirm 4-Digit PIN"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1840,
+   "kind": "attr:title",
+   "text": "BIOMETRIC UNLOCK"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1844,
+   "kind": "attr:label",
+   "text": "Biometric Authentication"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1853,
+   "kind": "attr:title",
+   "text": "LOCK TIMEOUT DELAY"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1935,
+   "kind": "attr:aria-label",
+   "text": "Go back"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1939,
+   "kind": "JSX text",
+   "text": "Sound & Haptics"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1940,
+   "kind": "JSX text",
+   "text": "Audio cues, tactile feedback, and voice volume"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1948,
+   "kind": "attr:title",
+   "text": "TACTILE & AUDIO FEEDBACK"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1952,
+   "kind": "attr:label",
+   "text": "Sound Effects"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1962,
+   "kind": "attr:label",
+   "text": "Haptic Vibration"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1971,
+   "kind": "JSX text",
+   "text": "Test Vibration"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1972,
+   "kind": "JSX text",
+   "text": "Verify device haptic motor"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1980,
+   "kind": "attr:title",
+   "text": "ONY VOICE OUTPUT VOLUME"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1984,
+   "kind": "JSX text",
+   "text": "Voice Volume Level"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 1994,
+   "kind": "attr:aria-label",
+   "text": "ONY speech volume slider"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2003,
+   "kind": "attr:title",
+   "text": "CALMING AMBIENT MUSIC"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2006,
+   "kind": "attr:title",
+   "text": "Ambient Soundscapes Player"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2007,
+   "kind": "attr:title",
+   "text": "Listen to rain, gentle stream, lo-fi café, or Tibetan singing bowls"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2108,
+   "kind": "attr:aria-label",
+   "text": "Go back"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2112,
+   "kind": "JSX text",
+   "text": "Change Password"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2113,
+   "kind": "JSX text",
+   "text": "Update your account access credentials"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2122,
+   "kind": "JSX text",
+   "text": "Current Password"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2129,
+   "kind": "attr:placeholder",
+   "text": "Enter current password"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2136,
+   "kind": "attr:aria-label",
+   "text": "Toggle password visibility"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2144,
+   "kind": "JSX text",
+   "text": "New Password (min 6 characters)"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2151,
+   "kind": "attr:placeholder",
+   "text": "Enter new password"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2158,
+   "kind": "attr:aria-label",
+   "text": "Toggle password visibility"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2166,
+   "kind": "JSX text",
+   "text": "Confirm New Password"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2172,
+   "kind": "attr:placeholder",
+   "text": "Re-type new password"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2189,
+   "kind": "ternary",
+   "text": "Sending reset email..."
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2189,
+   "kind": "ternary",
+   "text": "Send password reset email"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2200,
+   "kind": "ternary",
+   "text": "Updating Password..."
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2200,
+   "kind": "ternary",
+   "text": "Update Password"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2255,
+   "kind": "attr:aria-label",
+   "text": "Go back"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2259,
+   "kind": "JSX text",
+   "text": "Connected Accounts"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2260,
+   "kind": "JSX text",
+   "text": "Sign-in methods linked to your ONY account"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2265,
+   "kind": "attr:title",
+   "text": "ACTIVE SIGN-IN METHODS"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2272,
+   "kind": "JSX text",
+   "text": "Email & Password"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2276,
+   "kind": "ternary",
+   "text": "Connected"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2276,
+   "kind": "ternary",
+   "text": "Not set"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2286,
+   "kind": "JSX text",
+   "text": "Google Account"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2287,
+   "kind": "ternary",
+   "text": "Sign in with Google active"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2287,
+   "kind": "ternary",
+   "text": "Not connected"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2297,
+   "kind": "ternary",
+   "text": "Updating..."
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2297,
+   "kind": "ternary",
+   "text": "Disconnect"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2300,
+   "kind": "JSX text",
+   "text": "Connected"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2309,
+   "kind": "ternary",
+   "text": "Connecting..."
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2309,
+   "kind": "ternary",
+   "text": "Connect"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2332,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2379,
+   "kind": "attr:aria-label",
+   "text": "Go back"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2383,
+   "kind": "JSX text",
+   "text": "Delete Account"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2384,
+   "kind": "JSX text",
+   "text": "Irreversible and permanent removal"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2392,
+   "kind": "JSX text",
+   "text": "Warning: This action cannot be undone"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2398,
+   "kind": "JSX text",
+   "text": "All personal journal entries, photos, and private diary reflections"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2399,
+   "kind": "JSX text",
+   "text": "All daily mood logs and weekly emotional trend reports"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2400,
+   "kind": "JSX text",
+   "text": "All saved chatbot conversational memories and AI context vaults"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2401,
+   "kind": "JSX text",
+   "text": "All community light messages, anonymous posts, and hugs"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2402,
+   "kind": "JSX text",
+   "text": "All claimed wellness vouchers and partner digital passes"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2415,
+   "kind": "attr:placeholder",
+   "text": "Type "
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2429,
+   "kind": "ternary",
+   "text": "Erasing Data..."
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2429,
+   "kind": "ternary",
+   "text": "Permanently Delete My Account"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2440,
+   "kind": "JSX text",
+   "text": "Final Confirmation"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2446,
+   "kind": "JSX text",
+   "text": "Confirm Password (if required)"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2452,
+   "kind": "attr:placeholder",
+   "text": "Enter your password"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2473,
+   "kind": "ternary",
+   "text": "Erasing..."
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2473,
+   "kind": "ternary",
+   "text": "Yes, Delete Everything"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2539,
+   "kind": "attr:aria-label",
+   "text": "Go back"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2543,
+   "kind": "JSX text",
+   "text": "Export My Data"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2544,
+   "kind": "JSX text",
+   "text": "Download your complete wellness history"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2553,
+   "kind": "JSX text",
+   "text": "Download Personal Wellness Archive"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2559,
+   "kind": "JSX text",
+   "text": "Profile metadata, settings & preferences"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2560,
+   "kind": "JSX text",
+   "text": "Daily mood check-ins & AI companion conversations"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2561,
+   "kind": "JSX text",
+   "text": "Digital journal shelves, books, entries & photo links"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2562,
+   "kind": "JSX text",
+   "text": "Voucher claims, toolkit completions & community posts"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2590,
+   "kind": "JSX text",
+   "text": "✓ Archive downloaded to your device!"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2620,
+   "kind": "ternary",
+   "text": "General Experience"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2620,
+   "kind": "ternary",
+   "text": "Bug or Glitch"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2694,
+   "kind": "ternary",
+   "text": "Feedback"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2694,
+   "kind": "ternary",
+   "text": "Bug"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2702,
+   "kind": "ternary",
+   "text": "USER_FEEDBACK_SUBMITTED"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2702,
+   "kind": "ternary",
+   "text": "USER_BUG_REPORTED"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2723,
+   "kind": "attr:aria-label",
+   "text": "Go back"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2727,
+   "kind": "ternary",
+   "text": "Send Feedback"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2727,
+   "kind": "ternary",
+   "text": "Report a Problem"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2728,
+   "kind": "ternary",
+   "text": "Share ideas or reflections"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2728,
+   "kind": "ternary",
+   "text": "Let us know if something isn"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2735,
+   "kind": "JSX text",
+   "text": "Category"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2751,
+   "kind": "JSX text",
+   "text": "Message"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2770,
+   "kind": "JSX text",
+   "text": "Optional Screenshot"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2773,
+   "kind": "attr:alt",
+   "text": "Attached screenshot"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2792,
+   "kind": "JSX text",
+   "text": "Attach Screenshot"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2810,
+   "kind": "ternary",
+   "text": "Submit Feedback"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2810,
+   "kind": "ternary",
+   "text": "Submit Report"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2826,
+   "kind": "attr:aria-label",
+   "text": "Go back"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2830,
+   "kind": "JSX text",
+   "text": "Terms of Service"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2831,
+   "kind": "JSX text",
+   "text": "Usage agreement and platform guidelines"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2837,
+   "kind": "JSX text",
+   "text": "1. Purpose of the Platform"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2842,
+   "kind": "JSX text",
+   "text": "2. Non-Emergency Notice"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2844,
+   "kind": "JSX text",
+   "text": "Befrienders KL (03-7627 2929)"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2844,
+   "kind": "JSX text",
+   "text": "Talian Kasih (15999)"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2847,
+   "kind": "JSX text",
+   "text": "3. Community Standards"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2852,
+   "kind": "JSX text",
+   "text": "4. Intellectual Property & License"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2866,
+   "kind": "attr:aria-label",
+   "text": "Go back"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2870,
+   "kind": "JSX text",
+   "text": "Privacy Policy"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2871,
+   "kind": "JSX text",
+   "text": "Malaysian PDPA & user data security"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2877,
+   "kind": "JSX text",
+   "text": "1. Data Protection Commitment"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2882,
+   "kind": "JSX text",
+   "text": "2. What We Collect"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2887,
+   "kind": "JSX text",
+   "text": "3. Zero Data Brokering"
+  },
+  {
+   "file": "src/components/SettingsComponents.tsx",
+   "line": 2892,
+   "kind": "JSX text",
+   "text": "4. Your Rights: Access & Deletion"
+  }
+ ],
+ "src/components/SuggestedToolkitCard.tsx": [
+  {
+   "file": "src/components/SuggestedToolkitCard.tsx",
+   "line": 125,
+   "kind": "attr:aria-label",
+   "text": "Dismiss recommendation"
+  }
+ ],
+ "src/components/SupportiveMessageBubble.tsx": [
+  {
+   "file": "src/components/SupportiveMessageBubble.tsx",
+   "line": 54,
+   "kind": "ternary",
+   "text": "Ahli Tanpa Nama ${idSuffix}"
+  },
+  {
+   "file": "src/components/SupportiveMessageBubble.tsx",
+   "line": 54,
+   "kind": "ternary",
+   "text": "Ahli Tanpa Nama"
+  },
+  {
+   "file": "src/components/SupportiveMessageBubble.tsx",
+   "line": 59,
+   "kind": "ternary",
+   "text": "Anonymous Member ${idSuffix}"
+  },
+  {
+   "file": "src/components/SupportiveMessageBubble.tsx",
+   "line": 59,
+   "kind": "ternary",
+   "text": "Anonymous Member"
+  },
+  {
+   "file": "src/components/SupportiveMessageBubble.tsx",
+   "line": 364,
+   "kind": "attr:aria-label",
+   "text": "Message options"
+  },
+  {
+   "file": "src/components/SupportiveMessageBubble.tsx",
+   "line": 365,
+   "kind": "attr:title",
+   "text": "Message options"
+  },
+  {
+   "file": "src/components/SupportiveMessageBubble.tsx",
+   "line": 464,
+   "kind": "ternary",
+   "text": "Pause voice message"
+  },
+  {
+   "file": "src/components/SupportiveMessageBubble.tsx",
+   "line": 464,
+   "kind": "ternary",
+   "text": "Play voice message"
+  }
+ ],
+ "src/components/ToolkitComponents.tsx": [
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 108,
+   "kind": "ternary",
+   "text": "var(--theme-shadow-primary)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 108,
+   "kind": "ternary",
+   "text": "var(--theme-shadow-xs)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 164,
+   "kind": "attr:title",
+   "text": "Playing audio"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 217,
+   "kind": "attr:aria-label",
+   "text": "Filter guides by how you are feeling"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 244,
+   "kind": "ternary",
+   "text": "var(--theme-on-primary)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 244,
+   "kind": "ternary",
+   "text": "var(--theme-text-primary)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 274,
+   "kind": "ternary",
+   "text": "var(--theme-on-primary)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 274,
+   "kind": "ternary",
+   "text": "var(--theme-text-primary)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 548,
+   "kind": "ternary",
+   "text": "transform 4s cubic-bezier(0.4, 0, 0.2, 1)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 578,
+   "kind": "ternary",
+   "text": "opacity 0.5s ease"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 578,
+   "kind": "ternary",
+   "text": "transform 4s cubic-bezier(0.4, 0, 0.2, 1)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 813,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 955,
+   "kind": "ternary",
+   "text": "var(--theme-success)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 955,
+   "kind": "ternary",
+   "text": "var(--theme-primary)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 956,
+   "kind": "ternary",
+   "text": "var(--theme-on-dark)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 956,
+   "kind": "ternary",
+   "text": "var(--theme-on-primary)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 1029,
+   "kind": "attr:aria-label",
+   "text": "Malaysian crisis helplines and immediate support"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 1129,
+   "kind": "attr:title",
+   "text": "Copy number"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 1154,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 1159,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 1232,
+   "kind": "attr:aria-label",
+   "text": "Back to Toolkit"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 1310,
+   "kind": "ternary",
+   "text": "var(--theme-primary)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 1311,
+   "kind": "ternary",
+   "text": "var(--theme-on-primary)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 1326,
+   "kind": "ternary",
+   "text": "var(--theme-primary)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 1327,
+   "kind": "ternary",
+   "text": "var(--theme-on-primary)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 1469,
+   "kind": "ternary",
+   "text": "var(--theme-success-soft)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 1469,
+   "kind": "ternary",
+   "text": "var(--theme-surface)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 1494,
+   "kind": "ternary",
+   "text": "var(--theme-warning-soft)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 1494,
+   "kind": "ternary",
+   "text": "var(--theme-surface)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 1519,
+   "kind": "ternary",
+   "text": "var(--theme-danger-soft)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 1519,
+   "kind": "ternary",
+   "text": "var(--theme-surface)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 1615,
+   "kind": "attr:aria-label",
+   "text": "Mood rating 1 to 5"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 1627,
+   "kind": "ternary",
+   "text": "2px solid var(--theme-primary)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 1627,
+   "kind": "ternary",
+   "text": "1px solid var(--theme-border)"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 1628,
+   "kind": "ternary",
+   "text": "var(--theme-primary-soft, var(--theme-surface))"
+  },
+  {
+   "file": "src/components/ToolkitComponents.tsx",
+   "line": 1628,
+   "kind": "ternary",
+   "text": "var(--theme-bg)"
+  }
+ ],
+ "src/components/ToolkitPage.tsx": [
+  {
+   "file": "src/components/ToolkitPage.tsx",
+   "line": 31,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/components/ToolkitPage.tsx",
+   "line": 36,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/components/ToolkitPage.tsx",
+   "line": 210,
+   "kind": "attr:aria-label",
+   "text": "Go back"
+  },
+  {
+   "file": "src/components/ToolkitPage.tsx",
+   "line": 256,
+   "kind": "attr:aria-label",
+   "text": "Jump to crisis helplines"
+  },
+  {
+   "file": "src/components/ToolkitPage.tsx",
+   "line": 377,
+   "kind": "ternary",
+   "text": "Active"
+  },
+  {
+   "file": "src/components/ToolkitPage.tsx",
+   "line": 377,
+   "kind": "ternary",
+   "text": "Music"
+  }
+ ],
+ "src/data/merchants.ts": [
+  {
+   "file": "src/data/merchants.ts",
+   "line": 54,
+   "kind": "JSX text",
+   "text": "11 || day"
+  }
+ ],
+ "src/data/worldRegions.ts": [
+  {
+   "file": "src/data/worldRegions.ts",
+   "line": 395,
+   "kind": "JSX text",
+   "text": "= 92 && lon"
+  },
+  {
+   "file": "src/data/worldRegions.ts",
+   "line": 395,
+   "kind": "JSX text",
+   "text": "= -11 && lat"
+  },
+  {
+   "file": "src/data/worldRegions.ts",
+   "line": 396,
+   "kind": "JSX text",
+   "text": "= 95 && lon"
+  },
+  {
+   "file": "src/data/worldRegions.ts",
+   "line": 396,
+   "kind": "JSX text",
+   "text": "20 && lat"
+  },
+  {
+   "file": "src/data/worldRegions.ts",
+   "line": 397,
+   "kind": "JSX text",
+   "text": "= 60 && lon"
+  },
+  {
+   "file": "src/data/worldRegions.ts",
+   "line": 397,
+   "kind": "JSX text",
+   "text": "= 5 && lat"
+  },
+  {
+   "file": "src/data/worldRegions.ts",
+   "line": 398,
+   "kind": "JSX text",
+   "text": "= 110 && lat"
+  },
+  {
+   "file": "src/data/worldRegions.ts",
+   "line": 401,
+   "kind": "JSX text",
+   "text": "= -25 && lon"
+  },
+  {
+   "file": "src/data/worldRegions.ts",
+   "line": 576,
+   "kind": "JSX text",
+   "text": "lat && lon"
+  },
+  {
+   "file": "src/data/worldRegions.ts",
+   "line": 644,
+   "kind": "JSX text",
+   "text": "= c.bbox[0] - 0.35 && lon"
+  },
+  {
+   "file": "src/data/worldRegions.ts",
+   "line": 644,
+   "kind": "JSX text",
+   "text": "= c.bbox[1] - 0.35 && lat"
+  }
+ ],
+ "src/debug/DebugHarness.tsx": [
+  {
+   "file": "src/debug/DebugHarness.tsx",
+   "line": 142,
+   "kind": "JSX text",
+   "text": "MyNodeTab (Locate + filter)"
+  },
+  {
+   "file": "src/debug/DebugHarness.tsx",
+   "line": 162,
+   "kind": "JSX text",
+   "text": "PostDetailScreen fixtures"
+  },
+  {
+   "file": "src/debug/DebugHarness.tsx",
+   "line": 189,
+   "kind": "JSX text",
+   "text": "CreatePost (unified composer)"
+  }
+ ],
+ "src/debug/DebugPanel.tsx": [
+  {
+   "file": "src/debug/DebugPanel.tsx",
+   "line": 148,
+   "kind": "JSX text",
+   "text": "[ONY debug]"
+  }
+ ],
+ "src/firebase/firestore.ts": [
+  {
+   "file": "src/firebase/firestore.ts",
+   "line": 330,
+   "kind": "JSX text",
+   "text": "(obj: T): Record"
+  },
+  {
+   "file": "src/firebase/firestore.ts",
+   "line": 926,
+   "kind": "JSX text",
+   "text": "stripUndefinedFields(f as unknown as Record"
+  },
+  {
+   "file": "src/firebase/firestore.ts",
+   "line": 1137,
+   "kind": "JSX text",
+   "text": "mapGlobeDocToUser(d.id, d.data() as Partial"
+  },
+  {
+   "file": "src/firebase/firestore.ts",
+   "line": 1419,
+   "kind": "JSX text",
+   "text": "mapDocToCommunityPost(d.id, d.data() as Record"
+  },
+  {
+   "file": "src/firebase/firestore.ts",
+   "line": 1437,
+   "kind": "JSX text",
+   "text": "mapDocToCommunityPost(d.id, d.data() as Record"
+  },
+  {
+   "file": "src/firebase/firestore.ts",
+   "line": 1462,
+   "kind": "JSX text",
+   "text": "now - ts"
+  }
+ ],
+ "src/firebase/storage.ts": [
+  {
+   "file": "src/firebase/storage.ts",
+   "line": 86,
+   "kind": "ternary",
+   "text": "image/png"
+  },
+  {
+   "file": "src/firebase/storage.ts",
+   "line": 86,
+   "kind": "ternary",
+   "text": "image/webp"
+  }
+ ],
+ "src/main.tsx": [
+  {
+   "file": "src/main.tsx",
+   "line": 12,
+   "kind": "JSX text",
+   "text": "Promise"
+  }
+ ],
+ "src/mock/firebaseAuthMock.ts": [
+  {
+   "file": "src/mock/firebaseAuthMock.ts",
+   "line": 264,
+   "kind": "JSX text",
+   "text": "Promise"
+  }
+ ],
+ "src/mock/firebaseConfigMock.ts": [
+  {
+   "file": "src/mock/firebaseConfigMock.ts",
+   "line": 10,
+   "kind": "JSX text",
+   "text": "Promise"
+  }
+ ],
+ "src/mock/firebaseSdkMock.ts": [
+  {
+   "file": "src/mock/firebaseSdkMock.ts",
+   "line": 161,
+   "kind": "JSX text",
+   "text": "Promise"
+  }
+ ],
+ "src/server/app.ts": [
+  {
+   "file": "src/server/app.ts",
+   "line": 72,
+   "kind": "JSX text",
+   "text": "now - ts"
+  }
+ ],
+ "src/services/bookshelfService.ts": [
+  {
+   "file": "src/services/bookshelfService.ts",
+   "line": 89,
+   "kind": "ternary",
+   "text": "Sebentar tadi"
+  },
+  {
+   "file": "src/services/bookshelfService.ts",
+   "line": 89,
+   "kind": "ternary",
+   "text": "Just now"
+  }
+ ],
+ "src/services/chatSuggestions.ts": [
+  {
+   "file": "src/services/chatSuggestions.ts",
+   "line": 544,
+   "kind": "JSX text",
+   "text": "0 && candidateMap.size"
+  }
+ ],
+ "src/services/communityTranslationService.ts": [
+  {
+   "file": "src/services/communityTranslationService.ts",
+   "line": 86,
+   "kind": "JSX text",
+   "text": "= 2 || (bmHits === 1 && tokens.length"
+  }
+ ],
+ "src/services/offlineQueue.ts": [
+  {
+   "file": "src/services/offlineQueue.ts",
+   "line": 194,
+   "kind": "JSX text",
+   "text": "Promise"
+  }
+ ],
+ "src/services/vaultService.ts": [
+  {
+   "file": "src/services/vaultService.ts",
+   "line": 342,
+   "kind": "JSX text",
+   "text": "): Promise"
+  },
+  {
+   "file": "src/services/vaultService.ts",
+   "line": 453,
+   "kind": "JSX text",
+   "text": "): Promise"
+  }
+ ],
+ "src/theme/palettes.ts": [
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1078,
+   "kind": "ternary",
+   "text": "rgba(248, 113, 113, 0.18)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1078,
+   "kind": "ternary",
+   "text": "#fee2e2"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1082,
+   "kind": "ternary",
+   "text": "rgba(248, 113, 113, 0.18)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1082,
+   "kind": "ternary",
+   "text": "#fee2e2"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1086,
+   "kind": "ternary",
+   "text": "rgba(248, 113, 113, 0.35)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1086,
+   "kind": "ternary",
+   "text": "rgba(185, 28, 28, 0.25)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1090,
+   "kind": "ternary",
+   "text": "rgba(74, 222, 128, 0.18)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1090,
+   "kind": "ternary",
+   "text": "#dcfce7"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1094,
+   "kind": "ternary",
+   "text": "rgba(74, 222, 128, 0.35)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1094,
+   "kind": "ternary",
+   "text": "rgba(21, 128, 61, 0.25)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1098,
+   "kind": "ternary",
+   "text": "rgba(251, 191, 36, 0.18)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1098,
+   "kind": "ternary",
+   "text": "#fef3c7"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1102,
+   "kind": "ternary",
+   "text": "rgba(251, 191, 36, 0.35)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1102,
+   "kind": "ternary",
+   "text": "rgba(180, 83, 9, 0.25)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1104,
+   "kind": "ternary",
+   "text": "#38bdf8"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1107,
+   "kind": "ternary",
+   "text": "rgba(56, 189, 248, 0.16)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1107,
+   "kind": "ternary",
+   "text": "#e0f2fe"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1136,
+   "kind": "ternary",
+   "text": "rgba(4, 7, 11, 0.72)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1136,
+   "kind": "ternary",
+   "text": "rgba(25, 18, 14, 0.46)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1140,
+   "kind": "ternary",
+   "text": "rgba(4, 7, 11, 0.85)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1140,
+   "kind": "ternary",
+   "text": "rgba(25, 18, 14, 0.62)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1144,
+   "kind": "ternary",
+   "text": "rgba(18, 22, 28, 0.88)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1144,
+   "kind": "ternary",
+   "text": "rgba(255, 255, 255, 0.90)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1148,
+   "kind": "ternary",
+   "text": "rgba(255, 255, 255, 0.08)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1148,
+   "kind": "ternary",
+   "text": "rgba(255, 255, 255, 0.55)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1152,
+   "kind": "ternary",
+   "text": "rgba(255, 255, 255, 0.14)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1152,
+   "kind": "ternary",
+   "text": "rgba(255, 255, 255, 0.75)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1156,
+   "kind": "ternary",
+   "text": "rgba(0, 0, 0, 0.52)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1156,
+   "kind": "ternary",
+   "text": "rgba(0, 0, 0, 0.35)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1160,
+   "kind": "ternary",
+   "text": "rgba(255, 255, 255, 0.22)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1160,
+   "kind": "ternary",
+   "text": "rgba(255, 255, 255, 0.72)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1162,
+   "kind": "ternary",
+   "text": "#fef3c7"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1162,
+   "kind": "ternary",
+   "text": "#fde68a"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1175,
+   "kind": "ternary",
+   "text": "rgba(255, 255, 255, 0.18)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1175,
+   "kind": "ternary",
+   "text": "rgba(0, 0, 0, 0.10)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1179,
+   "kind": "ternary",
+   "text": "0 1px 3px rgba(0, 0, 0, 0.32)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1179,
+   "kind": "ternary",
+   "text": "0 1px 3px rgba(0, 0, 0, 0.05)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1183,
+   "kind": "ternary",
+   "text": "0 4px 12px rgba(0, 0, 0, 0.38)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1183,
+   "kind": "ternary",
+   "text": "0 2px 8px rgba(0, 0, 0, 0.06)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1187,
+   "kind": "ternary",
+   "text": "0 8px 24px rgba(0, 0, 0, 0.48)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1187,
+   "kind": "ternary",
+   "text": "0 8px 20px rgba(0, 0, 0, 0.08)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1191,
+   "kind": "ternary",
+   "text": "0 20px 50px rgba(0, 0, 0, 0.65)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1191,
+   "kind": "ternary",
+   "text": "0 16px 40px rgba(0, 0, 0, 0.14)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1195,
+   "kind": "ternary",
+   "text": "0 -4px 16px rgba(0, 0, 0, 0.42)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1195,
+   "kind": "ternary",
+   "text": "0 -3px 12px rgba(0, 0, 0, 0.06)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1199,
+   "kind": "ternary",
+   "text": "rgba(0, 0, 0, 0.42)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1199,
+   "kind": "ternary",
+   "text": "rgba(0, 0, 0, 0.12)"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1203,
+   "kind": "ternary",
+   "text": "#be4e3b"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1204,
+   "kind": "ternary",
+   "text": "#2dd4bf"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1205,
+   "kind": "ternary",
+   "text": "#7cc485"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1206,
+   "kind": "ternary",
+   "text": "#b79cf7"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1207,
+   "kind": "ternary",
+   "text": "#fb923c"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1208,
+   "kind": "ternary",
+   "text": "#fbbf24"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1287,
+   "kind": "ternary",
+   "text": "#F5A0AD"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1287,
+   "kind": "ternary",
+   "text": "#F8B2BE"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1288,
+   "kind": "ternary",
+   "text": "#FBB7C7"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1289,
+   "kind": "ternary",
+   "text": "#E2AC8D"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1297,
+   "kind": "ternary",
+   "text": "#F5DEC9"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1297,
+   "kind": "ternary",
+   "text": "#FBE2CC"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1299,
+   "kind": "ternary",
+   "text": "#F8E0CF"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1299,
+   "kind": "ternary",
+   "text": "#FFF1E5"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1300,
+   "kind": "ternary",
+   "text": "#FCEFE2"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1300,
+   "kind": "ternary",
+   "text": "#FFF3E5"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1308,
+   "kind": "ternary",
+   "text": "#EFEAE7"
+  },
+  {
+   "file": "src/theme/palettes.ts",
+   "line": 1311,
+   "kind": "ternary",
+   "text": "#F08FA3"
+  }
+ ],
+ "src/theme/ThemeContext.tsx": [
+  {
+   "file": "src/theme/ThemeContext.tsx",
+   "line": 221,
+   "kind": "attr:alt",
+   "text": "ony_wellness_secure_pin_salt_v1:"
+  },
+  {
+   "file": "src/theme/ThemeContext.tsx",
+   "line": 453,
+   "kind": "JSX text",
+   "text": "UserSettingsDoc) | Partial"
+  },
+  {
+   "file": "src/theme/ThemeContext.tsx",
+   "line": 453,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/theme/ThemeContext.tsx",
+   "line": 454,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/theme/ThemeContext.tsx",
+   "line": 456,
+   "kind": "JSX text",
+   "text": "Promise"
+  },
+  {
+   "file": "src/theme/ThemeContext.tsx",
+   "line": 654,
+   "kind": "JSX text",
+   "text": "UserSettingsDoc) | Partial"
+  }
+ ],
+ "src/utils/bookColorUtils.ts": [
+  {
+   "file": "src/utils/bookColorUtils.ts",
+   "line": 118,
+   "kind": "JSX text",
+   "text": "= 0 && hNorm"
+  },
+  {
+   "file": "src/utils/bookColorUtils.ts",
+   "line": 121,
+   "kind": "JSX text",
+   "text": "= 60 && hNorm"
+  },
+  {
+   "file": "src/utils/bookColorUtils.ts",
+   "line": 124,
+   "kind": "JSX text",
+   "text": "= 120 && hNorm"
+  },
+  {
+   "file": "src/utils/bookColorUtils.ts",
+   "line": 127,
+   "kind": "JSX text",
+   "text": "= 180 && hNorm"
+  },
+  {
+   "file": "src/utils/bookColorUtils.ts",
+   "line": 130,
+   "kind": "JSX text",
+   "text": "= 240 && hNorm"
+  }
+ ],
+ "src/utils/communityPostHelpers.ts": [
+  {
+   "file": "src/utils/communityPostHelpers.ts",
+   "line": 802,
+   "kind": "JSX text",
+   "text": "(Array.isArray(p.comments) ? p.comments.length : 0)"
+  }
+ ],
+ "src/utils/nodeInboxHelpers.ts": [
+  {
+   "file": "src/utils/nodeInboxHelpers.ts",
+   "line": 133,
+   "kind": "ternary",
+   "text": "Ahli Tanpa Nama ${idSuffix}"
+  },
+  {
+   "file": "src/utils/nodeInboxHelpers.ts",
+   "line": 133,
+   "kind": "ternary",
+   "text": "Ahli Tanpa Nama"
+  },
+  {
+   "file": "src/utils/nodeInboxHelpers.ts",
+   "line": 138,
+   "kind": "ternary",
+   "text": "Anonymous Member ${idSuffix}"
+  },
+  {
+   "file": "src/utils/nodeInboxHelpers.ts",
+   "line": 138,
+   "kind": "ternary",
+   "text": "Anonymous Member"
+  },
+  {
+   "file": "src/utils/nodeInboxHelpers.ts",
+   "line": 253,
+   "kind": "ternary",
+   "text": "1 message"
+  },
+  {
+   "file": "src/utils/nodeInboxHelpers.ts",
+   "line": 253,
+   "kind": "ternary",
+   "text": "${count} messages"
+  }
+ ]
+}
