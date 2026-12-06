@@ -59,6 +59,8 @@ export interface CommunityWorldSceneProps {
   onOpenFeedWithSearch: () => void;
   onCreatePostInRoom: (category: string) => void;
   onOpenPost: (post: FirestoreCommunityPost) => void;
+  /** ITEM 2: switch to the accessible grid view ("List of places"). */
+  onShowGrid?: () => void;
   /** Header icon buttons: My posts / Saved */
   myPostCount?: number;
   savedPostCount?: number;
@@ -79,6 +81,7 @@ export function CommunityWorldScene({
   onOpenFeedWithSearch,
   onCreatePostInRoom,
   onOpenPost,
+  onShowGrid,
   myPostCount = 0,
   savedPostCount = 0,
   onOpenMyPosts,
@@ -480,9 +483,7 @@ export function CommunityWorldScene({
                   With the stretched sky (preserveAspectRatio:none), an
                   aspect-ratio of 360/(640*SCENE_HEIGHT_FACTOR) paints every
                   pixel of the canvas. */}
-              <div
-                className="diorama-canvas diorama-canvas-fill"
-              >
+              <div className="diorama-canvas diorama-canvas-fill">
                 {/* Sky layer (in-flow: canvas height follows width, never height) */}
                 <div className="diorama-layer-sky diorama-sky-flow" aria-hidden="true">
                   <svg viewBox="0 0 360 640" preserveAspectRatio="none" className="diorama-svg" fill="none">
@@ -629,7 +630,7 @@ export function CommunityWorldScene({
             <div className="world-bottom-cta-card">
               <div className="world-bottom-cta-copy">
                 <p className="world-bottom-cta-text">{bottomPrompt}</p>
-                <button type="button" className="world-list-switch-link" onClick={handleToggleListMode} aria-pressed={listMode}>
+                <button type="button" className="world-list-switch-link" onClick={() => onShowGrid?.()} aria-pressed={listMode}>
                   {listSwitchLabel}
                 </button>
               </div>

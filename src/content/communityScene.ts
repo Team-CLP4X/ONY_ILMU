@@ -68,7 +68,7 @@ export interface SceneRoomConfig {
 // ITEM 6: compact island. Scene is 360x560 units (aspect-ratio canvas); with
 // the 390px viewport that is ~610px tall, all 7 rooms reachable with a short
 // scroll and 6 visible without one.
-export const SCENE_HEIGHT_FACTOR = 0.62;
+export const SCENE_HEIGHT_FACTOR = 0.85;
 
 export const SCENE_ROOMS: SceneRoomConfig[] = [
   {
@@ -77,8 +77,8 @@ export const SCENE_ROOMS: SceneRoomConfig[] = [
     artKind: "notice-board",
     imagePath: null,
     xPercent: 26,
-    yPercent: 20,
-    widthPercent: 24,
+    yPercent: 15,
+    widthPercent: 17,
     glowColor: "var(--theme-companion-glow)",
     zLayer: 2,
   },
@@ -88,8 +88,8 @@ export const SCENE_ROOMS: SceneRoomConfig[] = [
     artKind: "campfire",
     imagePath: null,
     xPercent: 78,
-    yPercent: 20,
-    widthPercent: 24,
+    yPercent: 15,
+    widthPercent: 17,
     glowColor: "var(--theme-accent)",
     zLayer: 2,
   },
@@ -99,8 +99,8 @@ export const SCENE_ROOMS: SceneRoomConfig[] = [
     artKind: "library",
     imagePath: null,
     xPercent: 26,
-    yPercent: 42,
-    widthPercent: 23,
+    yPercent: 43,
+    widthPercent: 16,
     glowColor: "var(--theme-primary)",
     zLayer: 2,
   },
@@ -110,8 +110,8 @@ export const SCENE_ROOMS: SceneRoomConfig[] = [
     artKind: "garden-bench",
     imagePath: null,
     xPercent: 50,
-    yPercent: 42,
-    widthPercent: 24,
+    yPercent: 43,
+    widthPercent: 17,
     glowColor: "var(--theme-primary)",
     zLayer: 2,
   },
@@ -121,8 +121,8 @@ export const SCENE_ROOMS: SceneRoomConfig[] = [
     artKind: "desk-lamp",
     imagePath: null,
     xPercent: 74,
-    yPercent: 42,
-    widthPercent: 30,
+    yPercent: 43,
+    widthPercent: 21,
     glowColor: "var(--theme-companion-glow-secondary)",
     zLayer: 2,
   },
@@ -132,8 +132,8 @@ export const SCENE_ROOMS: SceneRoomConfig[] = [
     artKind: "moon-tower",
     imagePath: null,
     xPercent: 26,
-    yPercent: 70,
-    widthPercent: 25,
+    yPercent: 71,
+    widthPercent: 17,
     glowColor: "var(--theme-companion-glow)",
     zLayer: 2,
   },
@@ -143,15 +143,15 @@ export const SCENE_ROOMS: SceneRoomConfig[] = [
     artKind: "flower-pond",
     imagePath: null,
     xPercent: 74,
-    yPercent: 70,
-    widthPercent: 32,
+    yPercent: 71,
+    widthPercent: 22,
     glowColor: "var(--theme-accent)",
     zLayer: 2,
   },
 ];
 
 /** ONY mascot placement (percent of scene canvas). */
-export const MASCOT_POSITION = { xPercent: 50, yPercent: 50 };
+export const MASCOT_POSITION = { xPercent: 50, yPercent: 61 };
 
 /** Parallax factors per depth layer (CSS transform multipliers). */
 export const PARALLAX_LAYERS = {

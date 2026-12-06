@@ -7057,6 +7057,15 @@ function Community({
     }
   }, [selectedCategory]);
 
+  // ITEM 2: garden view mode — "scene" (default) or "grid" ("List of places",
+  // and the automatic view under prefers-reduced-motion or a short screen).
+  const [gardenMode, setGardenMode] = useState<"scene" | "grid">(() => {
+    try {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "grid";
+      if (window.innerHeight < 600) return "grid";
+    } catch { /* ignore */ }
+    return "scene";
+  });
   const [view, setView] = useState<"globe" | "posts" | "myNode" | "mine" | "saved">(() => {
     const showPosts = sessionStorage.getItem("ony-show-posts") === "true";
     if (showPosts) {
@@ -8304,7 +8313,7 @@ function Community({
     <AppErrorBoundary title="Community posts hit a snag" backLabel="Back to the garden" onBack={() => { setSelectedCategory(null); setView("globe"); }} retryKey={"posts-" + posts.length}>
     {view === "posts" && (
       <div className="posts-stage-shell">
-        {selectedCategory === null && (typeof window === "undefined" || window.localStorage.getItem("ony-enable-diorama") !== "1") ? (
+        {selectedCategory === null && gardenMode === "grid" ? (
           <div className="posts-garden-fallback">
             <RoomGrid
               categories={worldCategories}
@@ -8330,12 +8339,7 @@ function Community({
                   setSelectedCategory(pickRoom.category);
                 }
               }}
-              onListPlaces={() => {
-                // Toggling list mode lives inside the scene; in grid mode show
-                // the accessible list by enabling the flag then switching view.
-                window.localStorage.setItem("ony-enable-diorama", "1");
-                window.location.reload();
-              }}
+              onListPlaces={() => setGardenMode("grid")}
               language={language}
             />
           </div>
@@ -8374,6 +8378,7 @@ function Community({
             savedPostCount={savedPostIds.size}
             onOpenMyPosts={() => setView("mine")}
             onOpenSavedPosts={() => setView("saved")}
+            onShowGrid={() => setGardenMode("grid")}
             onOpenPost={(post) => {
               markPostViewed(post.id);
               openPost(post);

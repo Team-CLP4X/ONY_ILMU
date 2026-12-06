@@ -21943,6 +21943,7 @@ input, textarea, select {
   transform: translate(-50%, -50%);
   min-width: 44px;
   min-height: 44px;
+  max-width: 30%;
   padding: 2px;
   border: none;
   border-radius: 18px;
@@ -21986,6 +21987,8 @@ input, textarea, select {
 .diorama-object-art .world-landmark-svg {
   width: 100%;
   height: auto;
+  /* ITEM 2: cap art height so 3 rows fit the compact island. */
+  max-height: 74px;
   filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--theme-primary-dark, var(--theme-primary)) 28%, transparent));
 }
 .diorama-object-glow {
@@ -24361,4 +24364,15 @@ input, textarea, select {
 }
 .app-header-back {
   /* back variant: arrow replaces the logo; same height/padding/type */
+}
+
+/* ITEM 2 (restored scene): canvas fills the viewport; rooms spread by
+   percent so the whole island is always visible — no clipping, no scroll. */
+.diorama-canvas-fill {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.diorama-canvas-fill .diorama-layer-sky {
+  flex: 1 1 0%;
 }
