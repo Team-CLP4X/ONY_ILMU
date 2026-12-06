@@ -301,6 +301,24 @@ export function CommunityWorldScene({
         <div className="world-header-icons">
           <button
             type="button"
+            className={`world-icon-btn ${searchOpen || trimmedQuery ? "active" : ""}`}
+            onClick={onToggleSearch}
+            aria-expanded={searchOpen}
+            aria-label={searchOpen ? (isBm ? "Tutup carian" : isZh ? "关闭搜索" : "Close search") : searchPlaceholder}
+          >
+            {searchOpen ? (
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="world-bar-svg">
+                <path d="m6 6 12 12M18 6 6 18" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="world-bar-svg">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+            )}
+          </button>
+        <button
+            type="button"
             className="world-icon-btn"
             onClick={() => onOpenMyPosts?.()}
             aria-label={isBm ? "Hantaran saya" : isZh ? "我的帖子" : "My posts"}
@@ -323,25 +341,7 @@ export function CommunityWorldScene({
             </svg>
             {savedPostCount > 0 && <span className="header-icon-count">{savedPostCount > 9 ? "9+" : savedPostCount}</span>}
           </button>
-          <button
-            type="button"
-            className={`world-icon-btn ${searchOpen || trimmedQuery ? "active" : ""}`}
-            onClick={onToggleSearch}
-            aria-expanded={searchOpen}
-            aria-label={searchOpen ? (isBm ? "Tutup carian" : isZh ? "关闭搜索" : "Close search") : searchPlaceholder}
-          >
-            {searchOpen ? (
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="world-bar-svg">
-                <path d="m6 6 12 12M18 6 6 18" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="world-bar-svg">
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.5-3.5" />
-              </svg>
-            )}
-          </button>
-        </div>
+          </div>
       </div>
 
       {searchOpen && (
