@@ -5,6 +5,38 @@
   /* Viewport height baseline fallback for mobile & device emulation */
   --vvh: 100dvh;
 
+  /* ======================================================================
+     TASK 4: ONE z-index scale (tokens). Every overlay must use one of
+     these tiers — no new ad-hoc values. Order:
+       content < bottom-nav < non-modal panels < overlay root < toasts
+     ====================================================================== */
+  --z-content: 2;            /* screen content (scroll containers) */
+  --z-popover: 90;           /* non-modal popovers/menus (frame-anchored) */
+  --z-nav: 200;              /* bottom nav */
+  --z-panel: 250;            /* non-modal panels (node sheet, room backdrop) */
+  --z-overlay: 300;          /* overlay root: backdrops, sheets, dialogs */
+  --z-overlay-stacked: 320;  /* confirm dialog above a sheet */
+  --z-toast: 400;            /* toasts */
+  /* Full-screen blocking layers (AppLockGate) stay above everything. */
+  --z-lock: 9999;
+
+  /* TASK 4: frame geometry re-derivation for fixed-position overlays that
+     still portal to document.body. .app-shell centers .phone (max-width
+     430px), so the frame edges are computable from the viewport:
+       frame-left  = max(0px, 50% - 215px)
+       frame-right = min(100%, 50% + 215px)
+     Every viewport-anchored overlay family below is re-anchored onto these
+     instead of left:50%/translateX so wide screens match the phone frame. */
+  --frame-half-width: 215px;
+  --frame-left: max(0px, calc(50% - var(--frame-half-width)));
+  --frame-width: calc(100% - 2 * var(--frame-left));
+  /* Vertical frame geometry on wide screens: .phone is
+     min(900px, 100dvh - 48px) tall, centered inside 100dvh by the 24px
+     .app-shell padding. On phones (<700px) the frame fills the viewport. */
+  --frame-height: min(900px, calc(100dvh - 48px));
+  --frame-top: max(0px, calc((100dvh - var(--frame-height)) / 2));
+  --frame-bottom-offset: max(0px, calc((100dvh - var(--frame-height)) / 2));
+
   /* Dynamic Typography Scale */
   --font-scale: 1;
   --font-title: calc(22px * var(--font-scale, 1));
@@ -173,6 +205,12 @@ p { line-height: 1.55; font-size: var(--font-body); color: var(--theme-text-prim
   background: var(--theme-shell-bg);
   transition: background 0.25s ease;
 }
+/* TASK 4: neutral dark backdrop outside the phone frame on wide screens. */
+@media (min-width: 700px) {
+  .app-shell {
+    background: color-mix(in srgb, var(--theme-text-primary) 22%, #101312);
+  }
+}
 /* Note: Theme primary & accent colors are dynamically injected per theme & mode by ThemeContext */
 .environment {
   position: absolute;
@@ -223,6 +261,10 @@ p { line-height: 1.55; font-size: var(--font-body); color: var(--theme-text-prim
   color: var(--theme-text-primary);
   position: relative;
   overflow: hidden;
+  /* TASK 4: the frame is the containing block for everything — one stacking
+     context so all overlay z-indexes resolve against the frame, not the
+     page. Screens + bottom nav + overlay root all live inside. */
+  isolation: isolate;
   box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
@@ -673,7 +715,7 @@ p { line-height: 1.55; font-size: var(--font-body); color: var(--theme-text-prim
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--theme-nav-border);
-  z-index: 200;
+  z-index: var(--z-nav);
   padding-bottom: env(safe-area-inset-bottom, 0px);
   position: relative;
   isolation: isolate;
@@ -2842,7 +2884,7 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
 .node-chat-kindness-hint { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 12px; margin-bottom: 7px; border-radius: 12px; background: var(--theme-surface-soft); border: 1px solid var(--theme-border-subtle); color: var(--theme-text-secondary); font-size: calc(11.5px * var(--font-scale, 1)); line-height: 1.35; }
 .node-chat-hint-dismiss { width: 28px; height: 28px; min-width: 28px; min-height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--theme-text-muted); font-size: calc(16px * var(--font-scale, 1)); line-height: 1; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
 .node-chat-hint-dismiss:hover { background: var(--theme-surface); color: var(--theme-text-primary); }
-.node-chat-confirm-backdrop { position: fixed; inset: 0; z-index: 1200; background: var(--theme-scrim); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 18px; }
+.node-chat-confirm-backdrop { position: fixed; top: var(--frame-top); bottom: var(--frame-bottom-offset); left: var(--frame-left); width: var(--frame-width); z-index: var(--z-overlay-stacked); background: var(--theme-scrim); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 18px; }
 .node-chat-confirm-modal { width: 100%; max-width: 360px; padding: 20px; border-radius: 22px; background: var(--theme-surface-elevated); border: 1px solid var(--theme-border); box-shadow: var(--theme-shadow-lg); color: var(--theme-text-primary); }
 .node-chat-confirm-modal h3 { margin: 0 0 8px; font-size: calc(16.5px * var(--font-scale, 1)); font-weight: 800; color: var(--theme-text-primary); }
 .node-chat-confirm-modal p { margin: 0 0 16px; font-size: calc(13px * var(--font-scale, 1)); line-height: 1.5; color: var(--theme-text-secondary); }
@@ -2934,11 +2976,12 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
 .community-log-body { font-size: calc(12px * var(--font-scale, 1)); line-height: 1.4; white-space: pre-wrap; color: var(--ink); }
 .about { text-align: center; }.about > img { width: 150px; height: 150px; border-radius: 42px; object-fit: cover; margin: 20px auto; box-shadow: var(--shadow); }.about > p { color: var(--muted); }.about .boundary-list { justify-content: center; }.about .card { text-align: left; }.about > small { color: var(--muted); }
 .toast {
+  /* TASK 4: frame-anchored, above the nav, below modal overlays. */
   position: fixed;
-  z-index: 210;
-  left: 50%;
+  z-index: var(--z-toast);
+  left: var(--frame-left);
   bottom: calc(var(--active-nav-clearance) + 12px);
-  transform: translateX(-50%);
+  transform: translateX(calc(var(--frame-width) / 2 - 50%));
   background: var(--ink);
   color: var(--theme-on-primary);
   padding: 10px 16px;
@@ -2951,7 +2994,7 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
   white-space: nowrap;
   box-shadow: var(--theme-shadow-md);
   animation: toast .25s ease;
-  max-width: min(400px, calc(100% - 32px));
+  max-width: min(400px, calc(var(--frame-width) - 32px));
 }
 .toast .icon { width: 16px; height: 16px; flex-shrink: 0; }
 .toast-text { font-size: inherit; font-weight: inherit; color: inherit; }
@@ -3578,16 +3621,16 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
 }
 /* Notification Preferences & Quiet Hours Modal */
 .notifications-modal-backdrop {
+  /* TASK 4: frame-anchored, full-frame backdrop. */
   position: fixed;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 430px;
-  bottom: var(--active-nav-clearance);
+  top: var(--frame-top);
+  left: var(--frame-left);
+  width: var(--frame-width);
+  max-width: none;
+  bottom: var(--frame-bottom-offset);
   background: var(--theme-backdrop);
   backdrop-filter: blur(2px);
-  z-index: 148;
+  z-index: var(--z-overlay);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -4808,17 +4851,17 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
 
 /* Calming Music Modal / Bottom Sheet */
 .calming-modal-overlay {
+  /* TASK 4: frame-anchored bottom sheet, full-frame backdrop. */
   position: fixed;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 430px;
-  bottom: var(--active-nav-clearance);
+  top: var(--frame-top);
+  left: var(--frame-left);
+  width: var(--frame-width);
+  max-width: none;
+  bottom: var(--frame-bottom-offset);
   background: var(--theme-backdrop);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  z-index: 148;
+  z-index: var(--z-overlay);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -6401,17 +6444,17 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
 /* COMFORTABLE WRITING INTERFACE MODAL / SHEET                    */
 /* ============================================================== */
 .diary-modal-backdrop {
+  /* TASK 4: frame-anchored, full-frame backdrop (covers the nav). */
   position: fixed;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 430px;
-  bottom: var(--active-nav-clearance);
+  top: var(--frame-top);
+  left: var(--frame-left);
+  width: var(--frame-width);
+  max-width: none;
+  bottom: var(--frame-bottom-offset);
   background: var(--theme-backdrop);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  z-index: 148;
+  z-index: var(--z-overlay);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -6610,7 +6653,8 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
   font-size: calc(14px * var(--font-scale, 1));
   line-height: 1.6;
   outline: none;
-  resize: vertical;
+  /* TASK 4: no native resize handle inside dialogs (mobile drag conflicts). */
+  resize: none;
   min-height: 140px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -6886,8 +6930,13 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
 
 /* Confirmation & Zoom Modals */
 .diary-confirm-modal-box {
-  width: 90%;
-  max-width: 360px;
+  /* TASK 4: centered dialog inside the frame-anchored backdrop (Add/Edit AI
+     Memory, rename/delete confirms) — margin:auto centers both axes now
+     that the backdrop spans the full frame. */
+  width: min(100% - 32px, 400px);
+  max-width: 400px;
+  max-height: calc(100% - 48px);
+  overflow-y: auto;
   background: var(--theme-surface-elevated);
   color: var(--theme-text-primary);
   border: 1px solid var(--theme-border);
@@ -7319,9 +7368,14 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
 /* FULLSCREEN DEDICATED OPEN BOOK (REALISTIC PAGE UI)             */
 /* ============================================================== */
 .open-book-overlay {
+  /* TASK 4: FullScreenPage inside the frame — never wider than the frame,
+      never against the browser viewport. */
   position: fixed;
-  inset: 0;
-  z-index: 1000;
+  top: var(--frame-top);
+  bottom: var(--frame-bottom-offset);
+  left: var(--frame-left);
+  width: var(--frame-width);
+  z-index: var(--z-overlay);
   background: var(--theme-journal-stage-bg);
   display: flex;
   flex-direction: column;
@@ -7427,10 +7481,14 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
 }
 
 .book-more-dropdown-backdrop {
+  /* TASK 4: frame-anchored. */
   position: fixed;
-  inset: 0;
-  z-index: 1050;
-  background: var(--theme-backdrop);
+  top: var(--frame-top);
+  bottom: var(--frame-bottom-offset);
+  left: var(--frame-left);
+  width: var(--frame-width);
+  z-index: var(--z-overlay);
+  background: transparent;
 }
 
 .book-more-dropdown-menu {
@@ -7969,6 +8027,7 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
 
 /* Slim Floating Formatting Toolbar */
 .page-floating-toolbar {
+  /* TASK 4: clamped to the frame width, not the browser viewport. */
   display: flex;
   align-items: center;
   gap: 4px;
@@ -7981,7 +8040,7 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
   border-radius: 100px;
   margin: 0 auto 10px;
   width: fit-content;
-  max-width: 92vw;
+  max-width: calc(var(--frame-width) - 24px);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -8085,9 +8144,13 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
 
 /* Page Index Drawer */
 .page-index-drawer {
+  /* TASK 4: frame-anchored drawer inside the frame. */
   position: fixed;
-  inset: 0;
-  z-index: 1100;
+  top: var(--frame-top);
+  bottom: var(--frame-bottom-offset);
+  left: var(--frame-left);
+  width: var(--frame-width);
+  z-index: var(--z-overlay);
   background: var(--theme-backdrop);
   backdrop-filter: blur(4px);
   display: flex;
@@ -10267,14 +10330,14 @@ body.dark-mode .settings-readonly-badge {
 
 /* Modals */
 .settings-modal-overlay {
+  /* TASK 4: frame-anchored centered dialog, full-frame backdrop. */
   position: fixed;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 430px;
-  bottom: var(--active-nav-clearance);
-  z-index: 148;
+  top: var(--frame-top);
+  left: var(--frame-left);
+  width: var(--frame-width);
+  max-width: none;
+  bottom: var(--frame-bottom-offset);
+  z-index: var(--z-overlay);
   background: var(--theme-backdrop);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -12629,14 +12692,15 @@ input, textarea, select {
 
 /* 5. Bottom Sheets (ChatHistorySheet, OverflowSheet, TonePickerSheet, AiDisclaimerSheet) */
 .chat-sheet-backdrop {
+  /* TASK 4: frame-anchored. Backdrop covers the FULL frame including the
+     bottom nav; the sheet docks at the frame bottom edge. */
   position: fixed;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 430px;
-  bottom: var(--active-nav-clearance);
-  z-index: 145;
+  top: var(--frame-top);
+  left: var(--frame-left);
+  width: var(--frame-width);
+  max-width: none;
+  bottom: var(--frame-bottom-offset);
+  z-index: var(--z-overlay);
   background: var(--theme-backdrop);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -12658,8 +12722,11 @@ input, textarea, select {
 
 .chat-history-sheet,
 .chat-bottom-sheet {
+  /* TASK 4: exactly 100% of the frame width, docked at the frame bottom,
+     covering the nav; the LAST item is reachable via internal scroll +
+     safe-area padding. */
   width: 100%;
-  max-width: 430px;
+  max-width: none;
   background: var(--theme-surface);
   color: var(--theme-text-primary);
   border-top: 1px solid var(--theme-border);
@@ -12668,13 +12735,14 @@ input, textarea, select {
   display: flex;
   flex-direction: column;
   max-height: calc(100% - 12px);
-  padding-bottom: 14px;
+  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   animation: ony-sheet-up 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
 }
 
 .chat-history-sheet {
-  height: min(78dvh, calc(100% - 12px));
+  /* TASK 4: relative to the frame-sized backdrop, not the viewport. */
+  height: min(78%, calc(100% - 12px));
 }
 
 .chat-sheet-handle-row {
@@ -15538,14 +15606,14 @@ input, textarea, select {
 
 /* 4. Node Settings Screen Overlay */
 .node-settings-overlay {
+  /* TASK 4: frame-anchored full-screen overlay inside the frame. */
   position: fixed;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 430px;
-  bottom: var(--active-nav-clearance);
-  z-index: 146;
+  top: var(--frame-top);
+  left: var(--frame-left);
+  width: var(--frame-width);
+  max-width: none;
+  bottom: var(--frame-bottom-offset);
+  z-index: var(--z-overlay);
   display: flex;
   justify-content: center;
   background: var(--theme-backdrop);
@@ -15778,9 +15846,13 @@ input, textarea, select {
   color: var(--theme-text-primary);
 }
 .node-settings-confirm-backdrop {
+  /* TASK 4: frame-anchored centered confirm above the settings overlay. */
   position: fixed;
-  inset: 0;
-  z-index: 120;
+  top: var(--frame-top);
+  bottom: var(--frame-bottom-offset);
+  left: var(--frame-left);
+  width: var(--frame-width);
+  z-index: var(--z-overlay-stacked);
   background: var(--theme-backdrop-strong);
   display: flex;
   align-items: center;
@@ -17110,16 +17182,16 @@ input, textarea, select {
   gap: 8px;
 }
 
-/* Comment Bottom Sheet (Portaled above .bottom-nav, ~85% Height) */
+/* Comment Bottom Sheet (Portaled, frame-anchored, ~85% Height) */
 .comment-sheet-backdrop {
+  /* TASK 4: frame-anchored, full-frame backdrop (covers the nav). */
   position: fixed;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 430px;
-  bottom: var(--active-nav-clearance);
-  z-index: 146;
+  top: var(--frame-top);
+  left: var(--frame-left);
+  width: var(--frame-width);
+  max-width: none;
+  bottom: var(--frame-bottom-offset);
+  z-index: var(--z-overlay);
   background: var(--theme-backdrop-strong);
   display: flex;
   align-items: flex-end;
@@ -17129,7 +17201,8 @@ input, textarea, select {
 .comment-sheet {
   width: 100%;
   max-width: 430px;
-  height: min(85dvh, calc(100% - 12px));
+  /* TASK 4: frame-relative height (backdrop = frame). */
+  height: min(85%, calc(100% - 12px));
   max-height: calc(100% - 8px);
   background: var(--theme-surface);
   color: var(--theme-text-primary);
@@ -18166,10 +18239,12 @@ input, textarea, select {
 /* ITEM 1: menu is portaled into .phone and positioned in the frame's
    coordinate space; anchored animation origin at the trigger corner. */
 .ony-portal-menu {
+  /* TASK 4: popover tier, frame-clamped. Coordinates come from the trigger
+     (frame coordinate space via getBoundingClientRect + frame offset). */
   position: fixed;
-  z-index: 95;
+  z-index: var(--z-popover);
   min-width: 208px;
-  max-width: calc(100vw - 20px);
+  max-width: calc(var(--frame-width) - 20px);
   padding: 8px;
   border-radius: 18px;
   background: var(--theme-surface);
@@ -18294,14 +18369,14 @@ input, textarea, select {
 
 /* Report Reason Sheet */
 .report-sheet-backdrop {
+  /* TASK 4: frame-anchored, full-frame backdrop. */
   position: fixed;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 430px;
-  bottom: var(--active-nav-clearance);
-  z-index: 150;
+  top: var(--frame-top);
+  left: var(--frame-left);
+  width: var(--frame-width);
+  max-width: none;
+  bottom: var(--frame-bottom-offset);
+  z-index: var(--z-overlay);
   background: var(--theme-backdrop-strong);
   display: flex;
   align-items: flex-end;
@@ -18414,13 +18489,14 @@ input, textarea, select {
    ========================================================================= */
 
 .reaction-floating-pill {
+  /* TASK 4: popover tier, frame-clamped. */
   position: fixed;
-  z-index: 94;
+  z-index: var(--z-popover);
   display: inline-flex;
   flex-wrap: nowrap;
   align-items: center;
   gap: 4px;
-  max-width: calc(100vw - 24px);
+  max-width: calc(var(--frame-width) - 24px);
   overflow-x: auto;
   scrollbar-width: none;
   padding: 5px 6px;
@@ -18527,10 +18603,12 @@ input, textarea, select {
 }
 
 .feed-floating-create-fab {
+  /* TASK 4: frame-anchored right edge (was a manual re-derivation of the
+      frame centre). */
   position: fixed;
-  right: max(16px, calc(50% - 210px));
-  bottom: 84px;
-  z-index: 36;
+  right: max(16px, calc(var(--frame-left) + 16px));
+  bottom: calc(var(--active-nav-clearance, 0px) + 20px);
+  z-index: var(--z-popover);
   width: 52px;
   height: 52px;
   border-radius: 50%;
@@ -18564,8 +18642,8 @@ input, textarea, select {
    ========================================================================= */
 
 .comment-sheet {
-  height: min(85dvh, calc(var(--vvh, 100dvh) - 14px));
-  max-height: min(88dvh, calc(var(--vvh, 100dvh) - 8px));
+  height: min(85%, calc(100% - 14px));
+  max-height: min(88%, calc(100% - 8px));
 }
 
 .comment-sheet-pinned {
@@ -21182,16 +21260,16 @@ input, textarea, select {
   padding: 8px 0;
 }
 
-/* Portaled Library Sheets & Dialogs (Bounded Strictly Above Bottom Nav) */
+/* Portaled Library Sheets & Dialogs (Bounded to the phone frame) */
 .chat-library-sheet-backdrop {
+  /* TASK 4: frame-anchored, full-frame backdrop (covers the nav). */
   position: fixed;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 430px;
-  bottom: var(--active-nav-clearance);
-  z-index: 152;
+  top: var(--frame-top);
+  left: var(--frame-left);
+  width: var(--frame-width);
+  max-width: none;
+  bottom: var(--frame-bottom-offset);
+  z-index: var(--z-overlay);
   background: var(--theme-backdrop);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -21489,7 +21567,7 @@ input, textarea, select {
 /* --- 1. Composer: always fully visible (above nav + keyboard) ------------ */
 .comment-sheet-backdrop {
   /* respect dynamic keyboard via --vvh when present */
-  bottom: var(--active-nav-clearance);
+  bottom: 0;
 }
 .comment-sheet {
   height: min(85dvh, calc(var(--vvh, 100dvh) - 14px));
@@ -23416,9 +23494,14 @@ input, textarea, select {
    ITEM 2: polished destructive-confirmation modal (shared ConfirmDialog)
    ========================================================================== */
 .confirm-backdrop {
+  /* TASK 4: frame-anchored (portals into the in-frame overlay layer; fixed
+     inset:0 would escape to the viewport on wide screens). */
   position: fixed;
-  inset: 0;
-  z-index: 260;
+  top: var(--frame-top);
+  bottom: var(--frame-bottom-offset);
+  left: var(--frame-left);
+  width: var(--frame-width);
+  z-index: var(--z-overlay-stacked);
   background: var(--theme-backdrop-strong, rgba(10, 12, 11, 0.55));
   display: flex;
   align-items: center;
@@ -23869,7 +23952,8 @@ input, textarea, select {
 .overlay-layer {
   position: absolute;
   inset: 0;
-  z-index: 300; /* above .bottom-nav (200) and room-sheet-backdrop (250) */
+  /* TASK 4: token scale — above bottom nav and non-modal panels. */
+  z-index: var(--z-overlay); /* above .bottom-nav (200) and panels (250) */
   pointer-events: none;
 }
 .overlay-layer > * {
@@ -24912,3 +24996,11 @@ button.btn.subscription-plan-btn,
 }
 .locked-feature-card button.btn.locked-feature-cta { min-height: 48px !important; }
 .subscription-plan.plans-v2 .full { margin-top: 13px; }
+/* TASK 4: on phones the frame fills the viewport — no vertical offsets. */
+@media (max-width: 699px) {
+  :root {
+    --frame-height: 100dvh;
+    --frame-top: 0px;
+    --frame-bottom-offset: 0px;
+  }
+}
