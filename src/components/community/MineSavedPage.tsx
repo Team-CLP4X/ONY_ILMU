@@ -16,6 +16,8 @@ export interface MinePostCardProps {
   post: FirestoreCommunityPost;
   language: AppLanguage;
   collapsing?: boolean;
+  /** Saved page: show author display next to the room chip. */
+  showAuthor?: boolean;
   savedPostIds: Set<string>;
   currentUid: string;
   onOpenPost: (post: FirestoreCommunityPost) => void;
@@ -52,6 +54,7 @@ export function MinePostCard({
   post,
   language,
   collapsing = false,
+  showAuthor = false,
   savedPostIds,
   currentUid,
   onOpenPost,
@@ -98,11 +101,21 @@ export function MinePostCard({
       aria-label={post.title || relTime(post.createdAt, language)}
     >
       <div className="mine-card-top">
-        <span className={`post-status-chip kind-${chip.kind}`}>{chip.label}</span>
+        {isOwn && (
+          <span className={`post-status-chip kind-${chip.kind}`}>{chip.label}</span>
+        )}
         {post.edited === true && (
           <span className="post-edited-chip">{zh ? "已编辑" : bm ? "diedit" : "Edited"}</span>
         )}
         <time className="mine-card-time">{relTime(post.createdAt, language)}</time>
+        {isAnonymous && (
+          <span className="mine-anon-mask" title={zh ? "匿名发布" : bm ? "Diterbitkan tanpa nama" : "Posted anonymously"}>
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 11h18M5 11a7 7 0 0 1 14 0M5 11a7 7 0 0 0 14 0M4 15h16M8 4l1 3M16 4l-1 3" />
+            </svg>
+            {zh ? "匿名" : bm ? "Tanpa nama" : "Anonymous"}
+          </span>
+        )}
         <MenuSlot
           post={post}
           language={language}
@@ -134,6 +147,11 @@ export function MinePostCard({
 
       <div className="mine-card-footer">
         <span className="mine-card-room">
+          {showAuthor && (
+            <span className="mine-card-author-name">
+              {(post.author || "Anonymous").replace(" · ONY profile", "")} ·{" "}
+            </span>
+          )}
           {getCategoryLabel(post.category || "General", language as never)}
           {post.audioUrl && (
             <span className="mine-audio-badge" aria-label={zh ? "包含语音" : bm ? "mengandungi audio" : "has audio"}>
@@ -159,16 +177,6 @@ export function MinePostCard({
         </button>
       )}
 
-      <div className="mine-card-author" aria-hidden="false">
-        {isAnonymous ? (
-          <span className="mine-anon-mask">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M3 11h18M5 11a7 7 0 0 1 14 0M5 11a7 7 0 0 0 14 0M4 15h16M8 4l1 3M16 4l-1 3" />
-            </svg>
-            {zh ? "匿名发布" : bm ? "Diterbitkan tanpa nama" : "Posted anonymously"}
-          </span>
-        ) : null}
-      </div>
     </article>
   );
 }
@@ -471,6 +479,7 @@ export function MineSavedPage({
                 post={p}
                 language={language}
                 collapsing={collapsingId === p.id}
+                showAuthor={kind === "saved"}
                 savedPostIds={savedPostIds}
                 currentUid={currentUid}
                 {...cardProps}
