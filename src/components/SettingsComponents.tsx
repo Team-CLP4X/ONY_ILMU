@@ -340,7 +340,8 @@ export function SettingsHeader({
   onEditProfile,
   companion,
 }: SettingsHeaderProps) {
-  const cleanName = displayName.trim() || "ONY Member";
+  const { t } = useLanguage();
+  const cleanName = displayName.trim() || t.settings_default_name;
   const initials = cleanName
     .split(/\s+/)
     .slice(0, 2)
@@ -361,7 +362,7 @@ export function SettingsHeader({
           onEditProfile();
         }
       }}
-      aria-label={`Profile: ${cleanName}. Tap to edit profile.`}
+      aria-label={t.a11y_profile_tap_edit.replace("{name}", cleanName)}
     >
       <div className="settings-header-avatar-slot">
         {avatarUrl ? (
@@ -377,13 +378,13 @@ export function SettingsHeader({
 
       <div className="settings-header-text">
         <h2 className="settings-header-title">{cleanName}</h2>
-        <p className="settings-header-subtitle">{email || "Edit profile & personal preferences"}</p>
+        <p className="settings-header-subtitle">{email || t.settings_header_default_sub}</p>
       </div>
 
-      <div className="settings-header-action" title="Edit Profile">
+      <div className="settings-header-action" title={t.profile_edit_title}>
         <span className="settings-header-edit-pill">
           <SettingsIcon name="edit" />
-          <span>Edit</span>
+          <span>{t.settings_header_edit}</span>
         </span>
       </div>
     </div>
@@ -523,6 +524,7 @@ export function EditProfileScreen({
   notify,
   currentUser,
 }: EditProfileScreenProps) {
+  const { t } = useLanguage();
   const uid = currentUser?.uid || auth.currentUser?.uid || "";
   const stored = loadStoredProfile(uid);
 
@@ -583,11 +585,11 @@ export function EditProfileScreen({
   const trimmedUsername = username.trim();
   let usernameError = "";
   if (!trimmedUsername) {
-    usernameError = "Username is required";
+    usernameError = t.profile_err_username_required;
   } else if (trimmedUsername.length < 2) {
-    usernameError = "Username must be at least 2 characters";
+    usernameError = t.profile_err_username_min;
   } else if (trimmedUsername.length > 30) {
-    usernameError = "Username must be at most 30 characters";
+    usernameError = t.profile_err_username_max;
   }
 
   const isDirty =
@@ -618,7 +620,7 @@ export function EditProfileScreen({
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      notify("Please select an image file (PNG, JPG, WebP)");
+      notify(t.profile_toast_image_only);
       return;
     }
 
@@ -630,13 +632,13 @@ export function EditProfileScreen({
     setPendingPhotoFile(file);
     setAvatarUrl(objUrl);
     setAvatarType("photo");
-    notify("Photo selected. Tap Save to upload.");
+    notify(t.profile_toast_photo_selected);
   };
 
   const handleSave = async () => {
     if (!canSave) return;
     if (!uid) {
-      notify("Please sign in to save your profile.");
+      notify(t.profile_toast_signin);
       return;
     }
     setIsSaving(true);
@@ -685,11 +687,11 @@ export function EditProfileScreen({
         message: `User updated profile. Display name set to "${trimmedUsername}".`,
       }).catch(() => {});
 
-      notify("Profile updated successfully!");
+      notify(t.profile_toast_saved);
       back();
     } catch (err: any) {
       console.error("[EditProfile] Save failed:", err);
-      notify(err?.message || "Could not save profile changes. Please try again.");
+      notify(err?.message || t.profile_toast_save_failed);
     } finally {
       setIsSaving(false);
     }
@@ -711,22 +713,22 @@ export function EditProfileScreen({
           type="button"
           className="settings-back-btn"
           onClick={handleBackAttempt}
-          aria-label="Go back"
+          aria-label={t.a11y_go_back}
         >
           <SettingsIcon name="chevron" className="rotate-180" />
         </button>
         <div className="settings-page-header-title">
-          <h1>Edit Profile</h1>
-          <p>Customize your personal identity & appearance</p>
+          <h1>{t.profile_edit_title}</h1>
+          <p>{t.profile_edit_sub}</p>
         </div>
         <button
           type="button"
           className="settings-save-header-btn"
           disabled={!canSave}
           onClick={handleSave}
-          aria-label="Save profile changes"
+          aria-label={t.a11y_save_profile}
         >
-          {isSaving ? "Saving..." : "Save"}
+          {isSaving ? t.saving : t.common_save}
         </button>
       </div>
 
@@ -735,7 +737,7 @@ export function EditProfileScreen({
         <div className="edit-profile-avatar-center">
           <div className="edit-profile-avatar-large">
             {avatarType === "photo" && avatarUrl ? (
-              <img src={avatarUrl} alt="Avatar Preview" className="edit-profile-avatar-img" />
+              <img src={avatarUrl} alt={t.alt_avatar_preview} className="edit-profile-avatar-img" />
             ) : avatarType === "preset" ? (
               getAnimalFromPreset(presetAvatar) ? (
                 <CompanionAvatar
@@ -759,7 +761,7 @@ export function EditProfileScreen({
               onClick={() => fileInputRef.current?.click()}
             >
               <SettingsIcon name="camera" />
-              <span>Upload Photo</span>
+              <span>{t.profile_upload_photo}</span>
             </button>
             <input
               type="file"
@@ -775,7 +777,7 @@ export function EditProfileScreen({
               onClick={() => setShowPresetModal(true)}
             >
               <SettingsIcon name="sparkles" />
-              <span>Choose Preset</span>
+              <span>{t.profile_choose_preset}</span>
             </button>
 
             <button
@@ -784,7 +786,7 @@ export function EditProfileScreen({
               onClick={() => setAvatarType("initials")}
             >
               <SettingsIcon name="user" />
-              <span>Initials</span>
+              <span>{t.profile_initials_btn}</span>
             </button>
           </div>
         </div>
@@ -794,7 +796,7 @@ export function EditProfileScreen({
           {/* Username */}
           <div className="form-field-group">
             <label htmlFor="edit-username" className="form-field-label">
-              Display Username <span className="required-star">*</span>
+              {t.profile_label_username} <span className="required-star">*</span>
             </label>
             <input
               id="edit-username"
@@ -803,18 +805,18 @@ export function EditProfileScreen({
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               maxLength={30}
-              placeholder="e.g. Nadia"
+              placeholder={t.profile_name_placeholder}
             />
             {usernameError && <span className="form-field-error-text">{usernameError}</span>}
             <small className="form-field-hint">
-              Visible on your community light posts, journal signature, and companion greetings (2-30 chars).
+              {t.profile_username_hint}
             </small>
           </div>
 
           {/* Preferred Name */}
           <div className="form-field-group">
             <label htmlFor="edit-pref-name" className="form-field-label">
-              Preferred Name / Nickname (Optional)
+              {t.profile_label_pref_name}
             </label>
             <input
               id="edit-pref-name"
@@ -823,16 +825,16 @@ export function EditProfileScreen({
               value={preferredName}
               onChange={(e) => setPreferredName(e.target.value)}
               maxLength={30}
-              placeholder="e.g. Lex"
+              placeholder={t.profile_pronoun_placeholder}
             />
-            <small className="form-field-hint">What ONY calls you during warm reflections.</small>
+            <small className="form-field-hint">{t.profile_name_helper}</small>
           </div>
 
           {/* Bio */}
           <div className="form-field-group">
             <div className="label-with-counter">
               <label htmlFor="edit-bio" className="form-field-label">
-                Bio & Personal Note
+                {t.profile_label_bio}
               </label>
               <span className="char-counter">{bio.length}/160</span>
             </div>
@@ -841,7 +843,7 @@ export function EditProfileScreen({
               className="settings-textarea"
               value={bio}
               onChange={(e) => setBio(e.target.value.slice(0, 160))}
-              placeholder="A few gentle words about yourself, things that keep you grounded, or your current focus..."
+              placeholder={t.profile_bio_placeholder}
               rows={3}
             />
           </div>
@@ -849,7 +851,7 @@ export function EditProfileScreen({
           {/* Age Range */}
           <div className="form-field-group">
             <label htmlFor="edit-age" className="form-field-label">
-              Age Range (Optional)
+              {t.profile_label_age}
             </label>
             <select
               id="edit-age"
@@ -857,19 +859,19 @@ export function EditProfileScreen({
               value={ageRange}
               onChange={(e) => setAgeRange(e.target.value)}
             >
-              <option value="Under 18">Under 18</option>
-              <option value="18-24">18 - 24 years</option>
-              <option value="25-34">25 - 34 years</option>
-              <option value="35-44">35 - 44 years</option>
-              <option value="45+">45+ years</option>
-              <option value="Prefer not to say">Prefer not to say</option>
+              <option value="Under 18">{t.profile_age_under18}</option>
+              <option value="18-24">{t.profile_age_18_24}</option>
+              <option value="25-34">{t.profile_age_25_34}</option>
+              <option value="35-44">{t.profile_age_35_44}</option>
+              <option value="45+">{t.profile_age_45}</option>
+              <option value="Prefer not to say">{t.profile_age_not_say}</option>
             </select>
           </div>
 
           {/* Pronouns */}
           <div className="form-field-group">
             <label htmlFor="edit-pronouns" className="form-field-label">
-              Pronouns (Optional)
+              {t.profile_label_pronouns}
             </label>
             <select
               id="edit-pronouns"
@@ -877,11 +879,11 @@ export function EditProfileScreen({
               value={pronouns}
               onChange={(e) => setPronouns(e.target.value)}
             >
-              <option value="she/her">she / her</option>
-              <option value="he/him">he / him</option>
-              <option value="they/them">they / them</option>
-              <option value="prefer not to say">Prefer not to say</option>
-              <option value="Custom">Custom...</option>
+              <option value="she/her">{t.profile_pronoun_she}</option>
+              <option value="he/him">{t.profile_pronoun_he}</option>
+              <option value="they/them">{t.profile_pronoun_they}</option>
+              <option value="prefer not to say">{t.profile_age_not_say}</option>
+              <option value="Custom">{t.profile_pronoun_custom}</option>
             </select>
             {pronouns === "Custom" && (
               <input
@@ -890,7 +892,7 @@ export function EditProfileScreen({
                 style={{ marginTop: "8px" }}
                 value={customPronouns}
                 onChange={(e) => setCustomPronouns(e.target.value)}
-                placeholder="Enter your pronouns (e.g. ze/zir)"
+                placeholder={t.profile_pronoun_input}
                 maxLength={20}
               />
             )}
@@ -899,7 +901,7 @@ export function EditProfileScreen({
           {/* Account Email (Read-Only) */}
           {currentEmail && (
             <div className="form-field-group">
-              <label className="form-field-label">Registered Account Email</label>
+              <label className="form-field-label">{t.profile_email_row}</label>
               <div className="settings-readonly-badge">
                 <SettingsIcon name="shield" />
                 <span>{currentEmail}</span>
@@ -913,8 +915,8 @@ export function EditProfileScreen({
       {showPresetModal && (
         <div className="settings-modal-overlay" onClick={() => setShowPresetModal(false)}>
           <div className="settings-modal-card" onClick={(e) => e.stopPropagation()}>
-            <h3 className="settings-modal-title">Choose Companion Preset</h3>
-            <p className="settings-modal-desc">Select a friendly emblem for your profile</p>
+            <h3 className="settings-modal-title">{t.companion_preset_title}</h3>
+            <p className="settings-modal-desc">{t.companion_preset_sub}</p>
             <div className="preset-grid">
               {PRESET_AVATARS.map((p) => {
                 const animalName = getAnimalFromPreset(p.emoji) || getAnimalFromPreset(p.name);
@@ -945,7 +947,7 @@ export function EditProfileScreen({
               style={{ marginTop: "16px" }}
               onClick={() => setShowPresetModal(false)}
             >
-              Close
+              {t.common_close}
             </button>
           </div>
         </div>
@@ -958,9 +960,9 @@ export function EditProfileScreen({
             <div className="settings-modal-icon-alert">
               <SettingsIcon name="alertTriangle" />
             </div>
-            <h3 className="settings-modal-title">Discard changes?</h3>
+            <h3 className="settings-modal-title">{t.profile_discard_changes}</h3>
             <p className="settings-modal-desc">
-              You have unsaved changes in your profile. Leaving now will lose any edits you made.
+              {t.profile_discard_desc}
             </p>
             <div className="settings-modal-actions">
               <button
@@ -968,7 +970,7 @@ export function EditProfileScreen({
                 className="settings-btn secondary"
                 onClick={() => setShowDiscardModal(false)}
               >
-                Keep Editing
+                {t.profile_keep_editing}
               </button>
               <button
                 type="button"
@@ -977,9 +979,9 @@ export function EditProfileScreen({
                   setShowDiscardModal(false);
                   back();
                 }}
-              >
-                Discard Changes
-              </button>
+                >
+                  {t.profile_discard_btn}
+                </button>
             </div>
           </div>
         </div>
@@ -1012,38 +1014,38 @@ export function AppearanceScreen({ back, notify }: AppearanceScreenProps) {
     setChatViewMode,
     tokens,
   } = useTheme();
-  const { language } = useLanguage();
+  const { t, language } = useLanguage();
 
   const handleSelectMode = (mode: "light" | "dark" | "system") => {
     setThemeMode(mode);
-    notify(`Switched to ${mode} mode`);
+    notify(t.appearance_toast_mode.replace("{mode}", mode));
   };
 
   const handleSelectChatViewMode = (mode: ChatViewMode) => {
     setChatViewMode(mode);
     notify(
       mode === "companion"
-        ? "Chat view set to Companion mode"
-        : "Chat view set to Classic chat mode",
+        ? t.appearance_toast_companion_mode
+        : t.appearance_toast_classic_mode,
     );
   };
 
   const handleSelectPalette = (id: ThemeId) => {
     setColorTheme(id);
     const def = THEME_DEFINITIONS[id];
-    notify(`Theme set to ${def.name}`);
+    notify(t.appearance_toast_theme.replace("{name}", def.name));
   };
 
   const presetScales: { id: FontSizeScale; label: string; pct: number }[] = [
-    { id: "small", label: "Small (85%)", pct: 85 },
-    { id: "default", label: "Default (100%)", pct: 100 },
-    { id: "large", label: "Large (115%)", pct: 115 },
-    { id: "extraLarge", label: "XL (130%)", pct: 130 },
+    { id: "small", label: t.appearance_scale_small, pct: 85 },
+    { id: "default", label: t.appearance_scale_default, pct: 100 },
+    { id: "large", label: t.appearance_scale_large, pct: 115 },
+    { id: "extraLarge", label: t.appearance_scale_xl, pct: 130 },
   ];
 
   const handlePresetScale = (scale: FontSizeScale) => {
     setFontSizeScale(scale);
-    notify(`Text size set to ${scale}`);
+    notify(t.appearance_toast_text_size.replace("{scale}", scale));
   };
 
   const handleSliderChange = (newPct: number) => {
@@ -1053,18 +1055,18 @@ export function AppearanceScreen({ back, notify }: AppearanceScreenProps) {
   return (
     <div className="settings-subpage">
       <div className="settings-page-header">
-        <button type="button" className="settings-back-btn" onClick={back} aria-label="Go back">
+        <button type="button" className="settings-back-btn" onClick={back} aria-label={t.a11y_go_back}>
           <SettingsIcon name="chevron" className="rotate-180" />
         </button>
         <div className="settings-page-header-title">
-          <h1>Appearance</h1>
-          <p>Theme mode, color palette & reading text size</p>
+          <h1>{t.appearance_title}</h1>
+          <p>{t.appearance_sub}</p>
         </div>
       </div>
 
       <div className="settings-subpage-content">
         {/* Theme Mode Selector */}
-        <SettingsSection title="THEME MODE">
+        <SettingsSection title={t.section_theme_mode}>
           <div className="appearance-theme-grid">
             <button
               type="button"
@@ -1074,8 +1076,8 @@ export function AppearanceScreen({ back, notify }: AppearanceScreenProps) {
               <div className="theme-mode-icon-circle light">
                 <SettingsIcon name="sun" />
               </div>
-              <strong className="theme-mode-name">Light</strong>
-              <small className="theme-mode-sub">Crisp & warm daylight</small>
+              <strong className="theme-mode-name">{t.theme_mode_light}</strong>
+              <small className="theme-mode-sub">{t.theme_mode_daylight}</small>
               {themeMode === "light" && <div className="theme-mode-check"><SettingsIcon name="check" /></div>}
             </button>
 
@@ -1087,8 +1089,8 @@ export function AppearanceScreen({ back, notify }: AppearanceScreenProps) {
               <div className="theme-mode-icon-circle dark">
                 <SettingsIcon name="moon" />
               </div>
-              <strong className="theme-mode-name">Dark</strong>
-              <small className="theme-mode-sub">Calm & soothing contrast</small>
+              <strong className="theme-mode-name">{t.theme_mode_dark}</strong>
+              <small className="theme-mode-sub">{t.theme_mode_contrast}</small>
               {themeMode === "dark" && <div className="theme-mode-check"><SettingsIcon name="check" /></div>}
             </button>
 
@@ -1100,15 +1102,15 @@ export function AppearanceScreen({ back, notify }: AppearanceScreenProps) {
               <div className="theme-mode-icon-circle system">
                 <SettingsIcon name="monitor" />
               </div>
-              <strong className="theme-mode-name">System</strong>
-              <small className="theme-mode-sub">Matches your device ({effectiveMode})</small>
+              <strong className="theme-mode-name">{t.theme_mode_system}</strong>
+              <small className="theme-mode-sub">{t.theme_mode_matches_device.replace("{mode}", effectiveMode)}</small>
               {themeMode === "system" && <div className="theme-mode-check"><SettingsIcon name="check" /></div>}
             </button>
           </div>
         </SettingsSection>
 
         {/* Chat View Mode Selector */}
-        <SettingsSection title="CHAT DISPLAY MODE">
+        <SettingsSection title={t.section_chat_mode}>
           <p
             style={{
               margin: "0 0 12px 0",
@@ -1116,7 +1118,7 @@ export function AppearanceScreen({ back, notify }: AppearanceScreenProps) {
               color: "var(--theme-text-secondary)",
             }}
           >
-            Choose how ONY appears while chatting. You can switch anytime without losing your conversation.
+            {t.appearance_chat_intro}
           </p>
           <div className="appearance-chat-mode-grid">
             <button
@@ -1135,8 +1137,8 @@ export function AppearanceScreen({ back, notify }: AppearanceScreenProps) {
               >
                 <SettingsIcon name="user" />
               </div>
-              <strong className="theme-mode-name">Companion View</strong>
-              <small className="theme-mode-sub">Centered plushie & speech bubble</small>
+              <strong className="theme-mode-name">{t.chat_mode_companion}</strong>
+              <small className="theme-mode-sub">{t.chat_mode_companion_sub}</small>
               {chatViewMode === "companion" && (
                 <div className="theme-mode-check">
                   <SettingsIcon name="check" />
@@ -1160,8 +1162,8 @@ export function AppearanceScreen({ back, notify }: AppearanceScreenProps) {
               >
                 <SettingsIcon name="messageCircle" />
               </div>
-              <strong className="theme-mode-name">Classic Chat</strong>
-              <small className="theme-mode-sub">Full scrolling message thread</small>
+              <strong className="theme-mode-name">{t.chat_mode_classic}</strong>
+              <small className="theme-mode-sub">{t.chat_mode_classic_sub}</small>
               {chatViewMode === "classic" && (
                 <div className="theme-mode-check">
                   <SettingsIcon name="check" />
@@ -1172,9 +1174,9 @@ export function AppearanceScreen({ back, notify }: AppearanceScreenProps) {
         </SettingsSection>
 
         {/* Color Palette Picker */}
-        <SettingsSection title="CALMING COLOR PALETTE">
+        <SettingsSection title={t.section_palette}>
           <p style={{ margin: "0 0 12px 0", fontSize: "0.88rem", color: "var(--theme-text-secondary)" }}>
-            Each palette features hand-tuned light and dark variants designed for comfort and accessibility.
+            {t.appearance_palette_note}
           </p>
           <div
             style={{
@@ -1304,10 +1306,10 @@ export function AppearanceScreen({ back, notify }: AppearanceScreenProps) {
         </SettingsSection>
 
         {/* Text Size Slider & Live Preview */}
-        <SettingsSection title="TEXT SIZE & ACCESSIBILITY">
+        <SettingsSection title={t.section_text_size}>
           <div className="text-size-slider-box">
             <div className="text-size-label-row">
-              <span>Text scale factor</span>
+              <span>{t.appearance_text_scale}</span>
               <strong>{fontSizePercent}% ({fontSizeScale.charAt(0).toUpperCase() + fontSizeScale.slice(1)})</strong>
             </div>
 
@@ -1352,22 +1354,22 @@ export function AppearanceScreen({ back, notify }: AppearanceScreenProps) {
                 value={fontSizePercent}
                 onChange={(e) => handleSliderChange(Number(e.target.value))}
                 className="appearance-range-slider"
-                aria-label="Text size scale slider"
+                aria-label={t.a11y_text_slider}
               />
               <span className="slider-end-label large" style={{ fontSize: "var(--font-subheading, 16px)", color: "var(--theme-text-secondary)" }}>150%</span>
             </div>
 
             <div className="slider-ticks" style={{ color: "var(--theme-text-secondary)" }}>
-              <span>85% (Small)</span>
-              <span>100% (Default)</span>
-              <span>115% (Large)</span>
-              <span>150% (Max)</span>
+              <span>{t.appearance_tick_85}</span>
+              <span>{t.appearance_tick_100}</span>
+              <span>{t.appearance_tick_115}</span>
+              <span>{t.appearance_tick_150}</span>
             </div>
 
             {/* Live Reading Preview Card */}
             <div className="text-size-live-preview-container" style={{ marginTop: "16px" }}>
               <span className="live-preview-tag" style={{ color: "var(--theme-primary)", fontWeight: 700 }}>
-                LIVE READING PREVIEW
+                {t.appearance_live_preview}
               </span>
               <div
                 className="live-preview-bubble"
@@ -1406,12 +1408,12 @@ export function AppearanceScreen({ back, notify }: AppearanceScreenProps) {
                     🐱
                   </div>
                   <div>
-                    <strong style={{ display: "block", color: "var(--theme-text-primary)" }}>ONY Companion</strong>
-                    <small style={{ color: "var(--theme-text-secondary)" }}>Just now</small>
+                    <strong style={{ display: "block", color: "var(--theme-text-primary)" }}>{t.appearance_preview_name}</strong>
+                    <small style={{ color: "var(--theme-text-secondary)" }}>{t.appearance_preview_time}</small>
                   </div>
                 </div>
                 <p style={{ margin: "0 0 10px 0", color: "var(--theme-text-primary)" }}>
-                  "Hello! I am here with you. Take a gentle breath—we can slow down and reflect at your own pace."
+                  {t.appearance_preview_text}
                 </p>
                 <div style={{ display: "flex", gap: "8px", marginTop: "12px" }}>
                   <span
@@ -1424,7 +1426,7 @@ export function AppearanceScreen({ back, notify }: AppearanceScreenProps) {
                       fontSize: "0.85em",
                     }}
                   >
-                    Mood: Calm & Grounded
+                    {t.appearance_preview_mood}
                   </span>
                   <span
                     style={{
@@ -1437,7 +1439,7 @@ export function AppearanceScreen({ back, notify }: AppearanceScreenProps) {
                       fontWeight: 600,
                     }}
                   >
-                    Take a Break
+                    {t.chat_action_take_break}
                   </span>
                 </div>
               </div>
@@ -1459,6 +1461,7 @@ export interface NotificationSettingsScreenProps {
 }
 
 export function NotificationSettingsScreen({ back, notify }: NotificationSettingsScreenProps) {
+  const { t } = useLanguage();
   const { settings, updateSettings } = useSettings();
 
   const [dailyCheckinEnabled, setDailyCheckinEnabled] = useState(
@@ -1535,19 +1538,19 @@ export function NotificationSettingsScreen({ back, notify }: NotificationSetting
       }.`,
     }).catch(() => {});
 
-    notify("Notification settings saved!");
+    notify(t.notif_saved_toast);
     back();
   };
 
   return (
     <div className="settings-subpage">
       <div className="settings-page-header">
-        <button type="button" className="settings-back-btn" onClick={back} aria-label="Go back">
+        <button type="button" className="settings-back-btn" onClick={back} aria-label={t.a11y_go_back}>
           <SettingsIcon name="chevron" className="rotate-180" />
         </button>
         <div className="settings-page-header-title">
-          <h1>Notification Settings</h1>
-          <p>Daily check-ins, quiet hours, and alerts</p>
+          <h1>{t.notifications_title}</h1>
+          <p>{t.notifications_sub}</p>
         </div>
         <button type="button" className="settings-save-header-btn" onClick={handleSave}>
           Save
@@ -1556,20 +1559,20 @@ export function NotificationSettingsScreen({ back, notify }: NotificationSetting
 
       <div className="settings-subpage-content">
         {/* Daily Check-in Reminder */}
-        <SettingsSection title="DAILY WELLNESS CHECK-IN">
+        <SettingsSection title={t.section_daily_checkin}>
           <ThemedSwitch
             checked={dailyCheckinEnabled}
             onChange={(v) => setDailyCheckinEnabled(v)}
-            label="Daily Reminder"
-            description="Receive a gentle prompt to record your daily feelings"
-            onStatusText="On · reminders scheduled"
-            offStatusText="Off · disabled"
-            ariaLabel="Daily Reminder"
+            label={t.notif_daily_label}
+            description={t.notif_daily_desc}
+            onStatusText={t.notif_status_on_reminders}
+            offStatusText={t.notif_status_off}
+            ariaLabel={t.notif_daily_label}
           />
 
           {dailyCheckinEnabled && (
             <div className="settings-time-picker-row">
-              <label htmlFor="daily-time-picker">Reminder Time</label>
+              <label htmlFor="daily-time-picker">{t.notif_reminder_time}</label>
               <input
                 id="daily-time-picker"
                 type="time"
@@ -1582,21 +1585,21 @@ export function NotificationSettingsScreen({ back, notify }: NotificationSetting
         </SettingsSection>
 
         {/* Quiet Hours */}
-        <SettingsSection title="QUIET HOURS & SLEEP">
+        <SettingsSection title={t.section_quiet_hours}>
           <ThemedSwitch
             checked={quietHoursEnabled}
             onChange={(v) => setQuietHoursEnabled(v)}
-            label="Quiet Hours"
-            description="Mute non-urgent sound notifications during rest"
-            onStatusText="On · quiet hours active"
-            offStatusText="Off · standard alerts"
-            ariaLabel="Quiet Hours"
+            label={t.notif_quiet_label}
+            description={t.notif_quiet_desc}
+            onStatusText={t.notif_status_on_quiet}
+            offStatusText={t.notif_status_off_standard}
+            ariaLabel={t.notif_quiet_label}
           />
 
           {quietHoursEnabled && (
             <div className="settings-quiet-times-grid">
               <div className="time-block">
-                <label htmlFor="quiet-start">Sleep Time (From)</label>
+                <label htmlFor="quiet-start">{t.notif_sleep_from}</label>
                 <input
                   id="quiet-start"
                   type="time"
@@ -1606,7 +1609,7 @@ export function NotificationSettingsScreen({ back, notify }: NotificationSetting
                 />
               </div>
               <div className="time-block">
-                <label htmlFor="quiet-end">Wake Time (Until)</label>
+                <label htmlFor="quiet-end">{t.notif_wake_until}</label>
                 <input
                   id="quiet-end"
                   type="time"
@@ -1620,50 +1623,50 @@ export function NotificationSettingsScreen({ back, notify }: NotificationSetting
 
           <div className="settings-callout-info">
             <SettingsIcon name="shield" />
-            <span>Emergency trusted contact alerts always bypass quiet hours for safety.</span>
+            <span>{t.notif_quiet_bypass_note}</span>
           </div>
         </SettingsSection>
 
         {/* Categories */}
-        <SettingsSection title="NOTIFICATION CATEGORIES">
+        <SettingsSection title={t.section_notif_categories}>
           <ThemedSwitch
             checked={categories.reminders}
             onChange={(v) => setCategories((prev: NotifCategories) => ({ ...prev, reminders: v }))}
-            label="Reminders & Reflections"
-            description="Mindful check-ins, diary prompts, and breathing breaks"
-            onStatusText="On · notifications active"
-            offStatusText="Off · muted"
-            ariaLabel="Reminders & Reflections"
+            label={t.notif_cat_reminders}
+            description={t.notif_cat_reminders_desc}
+            onStatusText={t.notif_status_on_active}
+            offStatusText={t.notif_status_off_muted}
+            ariaLabel={t.notif_cat_reminders}
           />
 
           <ThemedSwitch
             checked={categories.community}
             onChange={(v) => setCategories((prev: NotifCategories) => ({ ...prev, community: v }))}
-            label="Community Interaction"
-            description="When others hug or comment on your anonymous posts"
-            onStatusText="On · notifications active"
-            offStatusText="Off · muted"
-            ariaLabel="Community Interaction"
+            label={t.notif_cat_community}
+            description={t.notif_cat_community_desc}
+            onStatusText={t.notif_status_on_active}
+            offStatusText={t.notif_status_off_muted}
+            ariaLabel={t.notif_cat_community}
           />
 
           <ThemedSwitch
             checked={categories.marketplace}
             onChange={(v) => setCategories((prev: NotifCategories) => ({ ...prev, marketplace: v }))}
-            label="Marketplace & Wellness Perks"
-            description="New student discounts and wellness partner vouchers"
-            onStatusText="On · notifications active"
-            offStatusText="Off · muted"
-            ariaLabel="Marketplace & Wellness Perks"
+            label={t.notif_cat_market}
+            description={t.notif_cat_market_desc}
+            onStatusText={t.notif_status_on_active}
+            offStatusText={t.notif_status_off_muted}
+            ariaLabel={t.notif_cat_market}
           />
 
           <ThemedSwitch
             checked={categories.system}
             onChange={(v) => setCategories((prev: NotifCategories) => ({ ...prev, system: v }))}
-            label="System & Security"
-            description="Account safety, new versions, and trusted requests"
-            onStatusText="On · notifications active"
-            offStatusText="Off · muted"
-            ariaLabel="System & Security"
+            label={t.notif_cat_system}
+            description={t.notif_cat_system_desc}
+            onStatusText={t.notif_status_on_active}
+            offStatusText={t.notif_status_off_muted}
+            ariaLabel={t.notif_cat_system}
           />
         </SettingsSection>
       </div>
@@ -1681,6 +1684,7 @@ export interface AppLockScreenProps {
 }
 
 export function AppLockScreen({ back, notify }: AppLockScreenProps) {
+  const { t } = useLanguage();
   const { settings, updateSettings } = useSettings();
   const activeLock = settings.appLock || settings.appLockPreferences;
 
@@ -1717,11 +1721,11 @@ export function AppLockScreen({ back, notify }: AppLockScreenProps) {
 
     if (enabled && isChangingPin) {
       if (pin.length !== 4 || !/^\d{4}$/.test(pin)) {
-        setPinError("PIN must be exactly 4 digits");
+        setPinError(t.applock_err_pin_digits);
         return;
       }
       if (pin !== confirmPin) {
-        setPinError("PINs do not match");
+        setPinError(t.applock_err_pin_mismatch);
         return;
       }
       nextPinHash = await hashAppLockPin(pin);
@@ -1741,19 +1745,19 @@ export function AppLockScreen({ back, notify }: AppLockScreenProps) {
       },
     });
 
-    notify(enabled ? "App Lock enabled and secured with PIN hash!" : "App Lock disabled");
+    notify(enabled ? t.applock_enabled_toast : t.applock_disabled_toast);
     back();
   };
 
   return (
     <div className="settings-subpage">
       <div className="settings-page-header">
-        <button type="button" className="settings-back-btn" onClick={back} aria-label="Go back">
+        <button type="button" className="settings-back-btn" onClick={back} aria-label={t.a11y_go_back}>
           <SettingsIcon name="chevron" className="rotate-180" />
         </button>
         <div className="settings-page-header-title">
-          <h1>App Lock & Security</h1>
-          <p>Protect your private diary and companion chats</p>
+          <h1>{t.applock_title}</h1>
+          <p>{t.applock_sub}</p>
         </div>
         <button type="button" className="settings-save-header-btn" onClick={handleSave}>
           Save
@@ -1761,29 +1765,29 @@ export function AppLockScreen({ back, notify }: AppLockScreenProps) {
       </div>
 
       <div className="settings-subpage-content">
-        <SettingsSection title="SECURITY PROTECTION">
+        <SettingsSection title={t.section_security}>
           <ThemedSwitch
             checked={enabled}
             onChange={(v) => {
               setEnabled(v);
               if (v && !hasExistingPin) setIsChangingPin(true);
             }}
-            label="Enable App Lock"
-            description="Require passcode or biometric verification to unlock ONY"
-            onStatusText="On · passcode protection active"
-            offStatusText="Off · unlocked"
-            ariaLabel="Enable App Lock"
+            label={t.applock_enable_label}
+            description={t.applock_enable_desc}
+            onStatusText={t.applock_status_on}
+            offStatusText={t.applock_status_off}
+            ariaLabel={t.applock_enable_label}
           />
         </SettingsSection>
 
         {enabled && (
           <>
-            <SettingsSection title="PASSCODE PIN">
+            <SettingsSection title={t.section_passcode}>
               {!isChangingPin ? (
                 <div className="settings-row-static">
                   <div>
-                    <strong>4-Digit Passcode Active (SHA-256 Secured)</strong>
-                    <small>•••• (Cryptographically hashed)</small>
+                    <strong>{t.applock_pin_active}</strong>
+                    <small>{t.applock_hashed_hint}</small>
                   </div>
                   <button
                     type="button"
@@ -1794,13 +1798,13 @@ export function AppLockScreen({ back, notify }: AppLockScreenProps) {
                       setConfirmPin("");
                     }}
                   >
-                    Change PIN
+                    {t.applock_change_pin}
                   </button>
                 </div>
               ) : (
                 <div className="pin-setup-box">
                   <div className="form-field-group">
-                    <label className="form-field-label">Enter 4-Digit PIN</label>
+                    <label className="form-field-label">{t.applock_enter_pin}</label>
                     <input
                       type="password"
                       inputMode="numeric"
@@ -1816,7 +1820,7 @@ export function AppLockScreen({ back, notify }: AppLockScreenProps) {
                   </div>
 
                   <div className="form-field-group">
-                    <label className="form-field-label">Confirm 4-Digit PIN</label>
+                    <label className="form-field-label">{t.applock_confirm_pin}</label>
                     <input
                       type="password"
                       inputMode="numeric"
@@ -1837,25 +1841,25 @@ export function AppLockScreen({ back, notify }: AppLockScreenProps) {
             </SettingsSection>
 
             {isBiometricSupported && (
-              <SettingsSection title="BIOMETRIC UNLOCK">
+              <SettingsSection title={t.section_biometric}>
                 <ThemedSwitch
                   checked={biometricEnabled}
                   onChange={(v) => setBiometricEnabled(v)}
-                  label="Biometric Authentication"
-                  description="Unlock with Face ID, Touch ID, or fingerprint"
-                  onStatusText="On · biometric unlock enabled"
-                  offStatusText="Off · passcode only"
-                  ariaLabel="Biometric Authentication"
+                  label={t.biometric_label}
+                  description={t.biometric_desc}
+                  onStatusText={t.biometric_status_on}
+                  offStatusText={t.biometric_status_off}
+                  ariaLabel={t.biometric_label}
                 />
               </SettingsSection>
             )}
 
-            <SettingsSection title="LOCK TIMEOUT DELAY">
+            <SettingsSection title={t.section_lock_timeout}>
               <div className="radio-group-card">
                 {[
-                  { id: "immediately", label: "Immediately", sub: "Lock whenever switching apps" },
-                  { id: "1min", label: "After 1 minute", sub: "Brief grace period" },
-                  { id: "5min", label: "After 5 minutes", sub: "Extended grace period" },
+                  { id: "immediately", label: t.applock_timeout_immediately, sub: t.applock_timeout_immediately_desc },
+                  { id: "1min", label: t.applock_timeout_1min, sub: t.applock_timeout_1min_desc },
+                  { id: "5min", label: t.applock_timeout_5min, sub: t.applock_timeout_5min_desc },
                 ].map((item) => (
                   <label key={item.id} className="settings-radio-row">
                     <div>
@@ -1891,6 +1895,7 @@ export interface SoundHapticsScreenProps {
 }
 
 export function SoundHapticsScreen({ back, notify, onOpenAmbientModal }: SoundHapticsScreenProps) {
+  const { t } = useLanguage();
   const { settings, updateSettings } = useSettings();
   const activeSound = settings.soundHaptics || settings.soundHapticsPreferences;
 
@@ -1916,28 +1921,28 @@ export function SoundHapticsScreen({ back, notify, onOpenAmbientModal }: SoundHa
       },
     });
 
-    notify("Sound & haptic preferences saved");
+    notify(t.sound_saved_toast);
     back();
   };
 
   const testHaptic = () => {
     if (typeof navigator !== "undefined" && navigator.vibrate) {
       navigator.vibrate([35]);
-      notify("Haptic vibration pulse triggered!");
+      notify(t.sound_haptic_toast);
     } else {
-      notify("Haptics not supported by this browser / hardware");
+      notify(t.sound_haptic_unsupported);
     }
   };
 
   return (
     <div className="settings-subpage">
       <div className="settings-page-header">
-        <button type="button" className="settings-back-btn" onClick={back} aria-label="Go back">
+        <button type="button" className="settings-back-btn" onClick={back} aria-label={t.a11y_go_back}>
           <SettingsIcon name="chevron" className="rotate-180" />
         </button>
         <div className="settings-page-header-title">
-          <h1>Sound & Haptics</h1>
-          <p>Audio cues, tactile feedback, and voice volume</p>
+          <h1>{t.sound_title}</h1>
+          <p>{t.sound_sub}</p>
         </div>
         <button type="button" className="settings-save-header-btn" onClick={handleSave}>
           Save
@@ -1945,43 +1950,43 @@ export function SoundHapticsScreen({ back, notify, onOpenAmbientModal }: SoundHa
       </div>
 
       <div className="settings-subpage-content">
-        <SettingsSection title="TACTILE & AUDIO FEEDBACK">
+        <SettingsSection title={t.section_sound_haptics}>
           <ThemedSwitch
             checked={sounds}
             onChange={(v) => setSounds(v)}
-            label="Sound Effects"
-            description="Calming chime when completing check-ins or saving journal notes"
-            onStatusText="On · sound enabled"
-            offStatusText="Off · muted"
-            ariaLabel="Sound Effects"
+            label={t.sound_effects_label}
+            description={t.sound_effects_desc}
+            onStatusText={t.sound_status_on}
+            offStatusText={t.notif_status_off_muted}
+            ariaLabel={t.sound_effects_label}
           />
 
           <ThemedSwitch
             checked={haptics}
             onChange={(v) => setHaptics(v)}
-            label="Haptic Vibration"
-            description="Gentle tactile vibration when tapping key buttons"
-            onStatusText="On · vibration enabled"
+            label={t.sound_haptic_label}
+            description={t.sound_haptic_desc}
+            onStatusText={t.sound_haptic_status_on}
             offStatusText="Off · disabled"
-            ariaLabel="Haptic Vibration"
+            ariaLabel={t.sound_haptic_label}
           />
 
           <div className="settings-row-static">
             <div>
-              <strong>Test Vibration</strong>
-              <small>Verify device haptic motor</small>
+              <strong>{t.sound_test_vibration}</strong>
+              <small>{t.sound_test_vibration_desc}</small>
             </div>
             <button type="button" className="settings-small-link-btn" onClick={testHaptic}>
-              Vibrate Now
+              {t.sound_vibrate_now}
             </button>
           </div>
         </SettingsSection>
 
-        <SettingsSection title="ONY VOICE OUTPUT VOLUME">
+        <SettingsSection title={t.section_voice_volume}>
           <div className="voice-volume-box">
             <div className="volume-label-row">
               <SettingsIcon name="volume" />
-              <span>Voice Volume Level</span>
+              <span>{t.sound_volume_label}</span>
               <strong>{volume}%</strong>
             </div>
             <input
@@ -1991,20 +1996,20 @@ export function SoundHapticsScreen({ back, notify, onOpenAmbientModal }: SoundHa
               value={volume}
               onChange={(e) => setVolume(Number(e.target.value))}
               className="appearance-range-slider"
-              aria-label="ONY speech volume slider"
+              aria-label={t.a11y_volume_slider}
             />
             <small className="form-field-hint">
-              Controls the read-aloud playback volume for ONY responses and audio reflections.
+              {t.sound_volume_hint}
             </small>
           </div>
         </SettingsSection>
 
         {onOpenAmbientModal && (
-          <SettingsSection title="CALMING AMBIENT MUSIC">
+          <SettingsSection title={t.section_ambient}>
             <SettingsRow
               icon="volume"
-              title="Ambient Soundscapes Player"
-              subtitle="Listen to rain, gentle stream, lo-fi café, or Tibetan singing bowls"
+              title={t.sound_ambient_title}
+              subtitle={t.sound_ambient_sub}
               onClick={onOpenAmbientModal}
             />
           </SettingsSection>
@@ -2025,6 +2030,7 @@ export interface ChangePasswordScreenProps {
 }
 
 export function ChangePasswordScreen({ back, notify, userEmail }: ChangePasswordScreenProps) {
+  const { t } = useLanguage();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -2042,19 +2048,19 @@ export function ChangePasswordScreen({ back, notify, userEmail }: ChangePassword
     setError("");
 
     if (!hasPasswordProvider) {
-      setError("Your account uses Google sign-in. Manage your password through your Google account.");
+      setError(t.password_err_google);
       return;
     }
     if (!currentPassword) {
-      setError("Please enter your current password.");
+      setError(t.password_err_current_required);
       return;
     }
     if (!newPassword || newPassword.length < 6) {
-      setError("New password must be at least 6 characters long.");
+      setError(t.password_err_min);
       return;
     }
     if (newPassword !== confirmPassword) {
-      setError("New passwords do not match.");
+      setError(t.password_err_mismatch);
       return;
     }
 
@@ -2067,18 +2073,18 @@ export function ChangePasswordScreen({ back, notify, userEmail }: ChangePassword
         action: "PASSWORD_CHANGED",
         message: "User updated account password.",
       }).catch(() => {});
-      notify("Password updated successfully!");
+      notify(t.password_toast_updated);
       back();
     } catch (err: any) {
       const code = err?.code || "";
       if (code === "auth/wrong-password" || code === "auth/invalid-credential") {
-        setError("Current password is incorrect.");
+        setError(t.password_err_wrong);
       } else if (code === "auth/weak-password") {
-        setError("New password is too weak. Use at least 6 characters.");
+        setError(t.password_err_weak);
       } else if (code === "auth/requires-recent-login") {
-        setError("Please sign out and sign back in before changing your password.");
+        setError(t.password_err_relogin);
       } else {
-        setError(err?.message || "Could not update password.");
+        setError(err?.message || t.password_err_generic);
       }
     } finally {
       setLoading(false);
@@ -2088,15 +2094,15 @@ export function ChangePasswordScreen({ back, notify, userEmail }: ChangePassword
   const handleSendResetEmail = async () => {
     const email = userEmail || auth.currentUser?.email;
     if (!email) {
-      notify("No email address associated with this account.");
+      notify(t.password_toast_no_email);
       return;
     }
     setResetSending(true);
     try {
       await sendPasswordReset(email);
-      notify(`Password reset email sent to ${email}`);
+      notify(t.password_toast_reset_sent.replace("{email}", email));
     } catch (err: any) {
-      notify(err?.message || "Could not send password reset email.");
+      notify(err?.message || t.password_toast_reset_failed);
     } finally {
       setResetSending(false);
     }
@@ -2105,12 +2111,12 @@ export function ChangePasswordScreen({ back, notify, userEmail }: ChangePassword
   return (
     <div className="settings-subpage">
       <div className="settings-page-header">
-        <button type="button" className="settings-back-btn" onClick={back} aria-label="Go back">
+        <button type="button" className="settings-back-btn" onClick={back} aria-label={t.a11y_go_back}>
           <SettingsIcon name="chevron" className="rotate-180" />
         </button>
         <div className="settings-page-header-title">
-          <h1>Change Password</h1>
-          <p>Update your account access credentials</p>
+          <h1>{t.password_change_title}</h1>
+          <p>{t.password_change_sub}</p>
         </div>
       </div>
 
@@ -2119,21 +2125,21 @@ export function ChangePasswordScreen({ back, notify, userEmail }: ChangePassword
           {error && <div className="settings-alert danger">{error}</div>}
 
           <div className="form-field-group">
-            <label className="form-field-label">Current Password</label>
+            <label className="form-field-label">{t.password_label_current}</label>
             <div className="input-with-eye">
               <input
                 type={showCurrent ? "text" : "password"}
                 className="settings-text-input"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="Enter current password"
+                placeholder={t.password_ph_current}
                 disabled={!hasPasswordProvider}
               />
               <button
                 type="button"
                 className="eye-toggle-btn"
                 onClick={() => setShowCurrent(!showCurrent)}
-                aria-label="Toggle password visibility"
+                aria-label={t.a11y_toggle_password}
               >
                 <SettingsIcon name={showCurrent ? "eyeOff" : "eye"} />
               </button>
@@ -2141,21 +2147,21 @@ export function ChangePasswordScreen({ back, notify, userEmail }: ChangePassword
           </div>
 
           <div className="form-field-group">
-            <label className="form-field-label">New Password (min 6 characters)</label>
+            <label className="form-field-label">{t.password_label_new}</label>
             <div className="input-with-eye">
               <input
                 type={showNew ? "text" : "password"}
                 className="settings-text-input"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Enter new password"
+                placeholder={t.password_ph_new}
                 disabled={!hasPasswordProvider}
               />
               <button
                 type="button"
                 className="eye-toggle-btn"
                 onClick={() => setShowNew(!showNew)}
-                aria-label="Toggle password visibility"
+                aria-label={t.a11y_toggle_password}
               >
                 <SettingsIcon name={showNew ? "eyeOff" : "eye"} />
               </button>
@@ -2163,13 +2169,13 @@ export function ChangePasswordScreen({ back, notify, userEmail }: ChangePassword
           </div>
 
           <div className="form-field-group">
-            <label className="form-field-label">Confirm New Password</label>
+            <label className="form-field-label">{t.password_label_confirm}</label>
             <input
               type="password"
               className="settings-text-input"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Re-type new password"
+              placeholder={t.password_ph_confirm}
               disabled={!hasPasswordProvider}
             />
           </div>
@@ -2177,7 +2183,7 @@ export function ChangePasswordScreen({ back, notify, userEmail }: ChangePassword
           {userEmail && (
             <div style={{ marginTop: "4px", display: "flex", flexDirection: "column", gap: "6px" }}>
               <p className="form-field-hint" style={{ margin: 0 }}>
-                Registered for {userEmail}. Forgot your current password?
+                {t.password_reset_hint.replace("{email}", userEmail)}
               </p>
               <button
                 type="button"
@@ -2186,7 +2192,7 @@ export function ChangePasswordScreen({ back, notify, userEmail }: ChangePassword
                 disabled={resetSending}
                 style={{ alignSelf: "flex-start" }}
               >
-                {resetSending ? "Sending reset email..." : "Send password reset email"}
+                {resetSending ? t.password_reset_sending : t.password_reset_send}
               </button>
             </div>
           )}
@@ -2197,7 +2203,7 @@ export function ChangePasswordScreen({ back, notify, userEmail }: ChangePassword
             style={{ marginTop: "16px" }}
             disabled={loading || !hasPasswordProvider}
           >
-            {loading ? "Updating Password..." : "Update Password"}
+            {loading ? t.password_updating : t.password_update_btn}
           </button>
         </form>
       </div>
@@ -2222,6 +2228,7 @@ export function ConnectedAccountsScreen({
   userEmail,
   currentUser,
 }: ConnectedAccountsScreenProps) {
+  const { t } = useLanguage();
   const [providerTick, setProviderTick] = useState(0);
   const [linkingGoogle, setLinkingGoogle] = useState(false);
 
@@ -2236,14 +2243,14 @@ export function ConnectedAccountsScreen({
     try {
       if (isGoogleLinked) {
         await unlinkGoogleProvider();
-        notify("Google account disconnected");
+        notify(t.signin_toast_google_off);
       } else {
         await linkGoogleProvider();
-        notify("Google account connected!");
+        notify(t.signin_toast_google_on);
       }
       setProviderTick((n) => n + 1);
     } catch (err: any) {
-      notify(err?.message || "Could not update Google connection.");
+      notify(err?.message || t.signin_toast_google_failed);
     } finally {
       setLinkingGoogle(false);
     }
@@ -2252,28 +2259,28 @@ export function ConnectedAccountsScreen({
   return (
     <div className="settings-subpage">
       <div className="settings-page-header">
-        <button type="button" className="settings-back-btn" onClick={back} aria-label="Go back">
+        <button type="button" className="settings-back-btn" onClick={back} aria-label={t.a11y_go_back}>
           <SettingsIcon name="chevron" className="rotate-180" />
         </button>
         <div className="settings-page-header-title">
-          <h1>Connected Accounts</h1>
-          <p>Sign-in methods linked to your ONY account</p>
+          <h1>{t.signin_accounts_title}</h1>
+          <p>{t.signin_title}</p>
         </div>
       </div>
 
       <div className="settings-subpage-content">
-        <SettingsSection title="ACTIVE SIGN-IN METHODS">
+        <SettingsSection title={t.section_signin_methods}>
           {/* Email / Password */}
           <div className="connected-account-row">
             <div className="account-icon-badge mail">
               <SettingsIcon name="fileText" />
             </div>
             <div className="account-meta">
-              <strong>Email & Password</strong>
-              <small>{userEmail || activeUser?.email || "Not registered"}</small>
+              <strong>{t.signin_email_pw}</strong>
+              <small>{userEmail || activeUser?.email || t.signin_not_registered}</small>
             </div>
             <span className={`account-status-badge ${isPasswordLinked ? "connected" : ""}`}>
-              {isPasswordLinked ? "Connected" : "Not set"}
+              {isPasswordLinked ? t.signin_connected : t.signin_not_set}
             </span>
           </div>
 
@@ -2283,8 +2290,8 @@ export function ConnectedAccountsScreen({
               <span style={{ fontWeight: 800 }}>G</span>
             </div>
             <div className="account-meta">
-              <strong>Google Account</strong>
-              <small>{isGoogleLinked ? "Sign in with Google active" : "Not connected"}</small>
+              <strong>{t.signin_google}</strong>
+              <small>{isGoogleLinked ? t.signin_google_active : t.signin_google_not_connected}</small>
             </div>
             {isGoogleLinked ? (
               providers.length > 1 ? (
@@ -2294,10 +2301,10 @@ export function ConnectedAccountsScreen({
                   onClick={() => void handleToggleGoogle()}
                   disabled={linkingGoogle}
                 >
-                  {linkingGoogle ? "Updating..." : "Disconnect"}
+                  {linkingGoogle ? t.signin_updating : t.signin_disconnect}
                 </button>
               ) : (
-                <span className="account-status-badge connected">Connected</span>
+                <span className="account-status-badge connected">{t.signin_connected}</span>
               )
             ) : (
               <button
@@ -2306,7 +2313,7 @@ export function ConnectedAccountsScreen({
                 onClick={() => void handleToggleGoogle()}
                 disabled={linkingGoogle}
               >
-                {linkingGoogle ? "Connecting..." : "Connect"}
+                {linkingGoogle ? t.signin_connecting : t.signin_connect}
               </button>
             )}
           </div>
@@ -2315,7 +2322,7 @@ export function ConnectedAccountsScreen({
         <div className="settings-callout-info" style={{ marginTop: "16px" }}>
           <SettingsIcon name="shield" />
           <span>
-            Connected accounts allow you to sign in across devices while keeping your private Firestore journal and conversations synced.
+            {t.signin_callout}
           </span>
         </div>
       </div>
@@ -2340,6 +2347,7 @@ export function DeleteAccountScreen({
   currentUser,
   notify,
 }: DeleteAccountScreenProps) {
+  const { t } = useLanguage();
   const [typedConfirm, setTypedConfirm] = useState("");
   const [reauthPassword, setReauthPassword] = useState("");
   const [showFinalModal, setShowFinalModal] = useState(false);
@@ -2363,9 +2371,9 @@ export function DeleteAccountScreen({
       const msg =
         code === "auth/requires-recent-login"
           ? hasPasswordProvider
-            ? "For security, please enter your account password to confirm deletion."
-            : "Please confirm re-authentication in the popup window to delete your account."
-          : err?.message || "Could not delete account right now.";
+            ? t.delete_err_reauth_pw
+            : t.delete_err_reauth_popup
+          : err?.message || t.delete_err_generic;
       setDeleteError(msg);
       notify(msg);
     } finally {
@@ -2376,12 +2384,12 @@ export function DeleteAccountScreen({
   return (
     <div className="settings-subpage">
       <div className="settings-page-header">
-        <button type="button" className="settings-back-btn" onClick={back} aria-label="Go back">
+        <button type="button" className="settings-back-btn" onClick={back} aria-label={t.a11y_go_back}>
           <SettingsIcon name="chevron" className="rotate-180" />
         </button>
         <div className="settings-page-header-title">
-          <h1 className="text-danger">Delete Account</h1>
-          <p>Irreversible and permanent removal</p>
+          <h1 className="text-danger">{t.delete_title}</h1>
+          <p>{t.delete_sub}</p>
         </div>
       </div>
 
@@ -2389,30 +2397,30 @@ export function DeleteAccountScreen({
         <div className="settings-danger-card">
           <div className="danger-header">
             <SettingsIcon name="alertTriangle" />
-            <h3>Warning: This action cannot be undone</h3>
+            <h3>{t.delete_warning}</h3>
           </div>
           <p>
-            Deleting your account will immediately and permanently erase all personal wellness records stored with ONY:
+            {t.delete_intro}
           </p>
           <ul className="danger-list">
-            <li>All personal journal entries, photos, and private diary reflections</li>
-            <li>All daily mood logs and weekly emotional trend reports</li>
-            <li>All saved chatbot conversational memories and AI context vaults</li>
-            <li>All community light messages, anonymous posts, and hugs</li>
-            <li>All claimed wellness vouchers and partner digital passes</li>
+            <li>{t.delete_item_journal}</li>
+            <li>{t.delete_item_mood}</li>
+            <li>{t.delete_item_memory}</li>
+            <li>{t.delete_item_community}</li>
+            <li>{t.delete_item_vouchers}</li>
           </ul>
         </div>
 
         <div className="edit-profile-form-card" style={{ marginTop: "16px" }}>
           <label className="form-field-label">
-            To confirm deletion, type <strong>DELETE</strong> below:
+            {t.delete_type_confirm} <strong>DELETE</strong>:
           </label>
           <input
             type="text"
             className="settings-text-input danger-border"
             value={typedConfirm}
             onChange={(e) => setTypedConfirm(e.target.value)}
-            placeholder='Type "DELETE"'
+            placeholder={t.delete_type_placeholder}
             autoCapitalize="characters"
           />
 
@@ -2426,7 +2434,7 @@ export function DeleteAccountScreen({
               setShowFinalModal(true);
             }}
           >
-            {isDeleting ? "Erasing Data..." : "Permanently Delete My Account"}
+            {isDeleting ? t.delete_erasing : t.delete_cta}
           </button>
         </div>
       </div>
@@ -2437,19 +2445,19 @@ export function DeleteAccountScreen({
             <div className="settings-modal-icon-alert">
               <SettingsIcon name="trash" />
             </div>
-            <h3 className="settings-modal-title">Final Confirmation</h3>
+            <h3 className="settings-modal-title">{t.delete_final_title}</h3>
             <p className="settings-modal-desc">
-              Are you completely certain? Your account, private diary, and emotional history will be permanently erased right now.
+              {t.delete_final_desc}
             </p>
             {hasPasswordProvider && (
               <div className="form-field-group" style={{ textAlign: "left", marginBottom: "12px" }}>
-                <label className="form-field-label">Confirm Password (if required)</label>
+                <label className="form-field-label">{t.delete_password_label}</label>
                 <input
                   type="password"
                   className="settings-text-input"
                   value={reauthPassword}
                   onChange={(e) => setReauthPassword(e.target.value)}
-                  placeholder="Enter your password"
+                  placeholder={t.delete_password_placeholder}
                   disabled={isDeleting}
                 />
               </div>
@@ -2462,7 +2470,7 @@ export function DeleteAccountScreen({
                 onClick={() => setShowFinalModal(false)}
                 disabled={isDeleting}
               >
-                Cancel
+                {t.common_cancel}
               </button>
               <button
                 type="button"
@@ -2470,7 +2478,7 @@ export function DeleteAccountScreen({
                 onClick={() => void executeDelete()}
                 disabled={isDeleting}
               >
-                {isDeleting ? "Erasing..." : "Yes, Delete Everything"}
+                {isDeleting ? t.delete_erasing2 : t.delete_confirm_cta}
               </button>
             </div>
           </div>
@@ -2492,13 +2500,14 @@ export interface ExportDataScreenProps {
 }
 
 export function ExportDataScreen({ back, notify, currentUser }: ExportDataScreenProps) {
+  const { t } = useLanguage();
   const [status, setStatus] = useState<"idle" | "preparing" | "done" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
 
   const handleExport = async () => {
     const uid = currentUser?.uid || auth.currentUser?.uid || "";
     if (!uid) {
-      notify("Please sign in to export your account archive.");
+      notify(t.export_toast_signin);
       return;
     }
 
@@ -2518,7 +2527,7 @@ export function ExportDataScreen({ back, notify, currentUser }: ExportDataScreen
       URL.revokeObjectURL(url);
 
       setStatus("done");
-      notify("Data export downloaded successfully!");
+      notify(t.export_toast_done);
       writeSystemLog({
         level: "info",
         category: "privacy",
@@ -2527,7 +2536,7 @@ export function ExportDataScreen({ back, notify, currentUser }: ExportDataScreen
       }).catch(() => {});
     } catch (err: any) {
       setStatus("error");
-      const msg = err?.message || "Could not export user data.";
+      const msg = err?.message || t.export_toast_failed;
       setErrorMsg(msg);
       notify(msg);
     }
@@ -2536,12 +2545,12 @@ export function ExportDataScreen({ back, notify, currentUser }: ExportDataScreen
   return (
     <div className="settings-subpage">
       <div className="settings-page-header">
-        <button type="button" className="settings-back-btn" onClick={back} aria-label="Go back">
+        <button type="button" className="settings-back-btn" onClick={back} aria-label={t.a11y_go_back}>
           <SettingsIcon name="chevron" className="rotate-180" />
         </button>
         <div className="settings-page-header-title">
-          <h1>Export My Data</h1>
-          <p>Download your complete wellness history</p>
+          <h1>{t.export_title}</h1>
+          <p>{t.export_sub}</p>
         </div>
       </div>
 
@@ -2550,16 +2559,16 @@ export function ExportDataScreen({ back, notify, currentUser }: ExportDataScreen
           <div className="settings-header-icon-box" style={{ margin: "0 auto 12px" }}>
             <SettingsIcon name="download" />
           </div>
-          <h3 style={{ textAlign: "center", margin: "0 0 6px" }}>Download Personal Wellness Archive</h3>
+          <h3 style={{ textAlign: "center", margin: "0 0 6px" }}>{t.export_cta}</h3>
           <p style={{ textAlign: "center", color: "var(--theme-text-secondary)", fontSize: "var(--font-caption, 12px)", margin: "0 0 16px" }}>
-            ONY respects your digital sovereignty. Download a complete JSON archive directly from your Firestore account records.
+            {t.export_intro}
           </p>
 
           <ul className="settings-bullet-list">
-            <li>Profile metadata, settings & preferences</li>
-            <li>Daily mood check-ins & AI companion conversations</li>
-            <li>Digital journal shelves, books, entries & photo links</li>
-            <li>Voucher claims, toolkit completions & community posts</li>
+            <li>{t.export_item_profile}</li>
+            <li>{t.export_item_mood}</li>
+            <li>{t.export_item_journal}</li>
+            <li>{t.export_item_vouchers}</li>
           </ul>
 
           {errorMsg && (
@@ -2575,19 +2584,19 @@ export function ExportDataScreen({ back, notify, currentUser }: ExportDataScreen
                 className="settings-btn primary full"
                 onClick={() => void handleExport()}
               >
-                Request & Download Data
+                {t.export_request_btn}
               </button>
             )}
 
             {status === "preparing" && (
               <button type="button" className="settings-btn secondary full" disabled>
-                Fetching Firestore archive...
+                {t.export_fetching}
               </button>
             )}
 
             {status === "done" && (
               <div className="settings-alert success" style={{ textAlign: "center" }}>
-                <span>✓ Archive downloaded to your device!</span>
+                <span>{t.export_done}</span>
               </div>
             )}
           </div>
@@ -2616,8 +2625,9 @@ export function FeedbackReportScreen({
   userEmail,
   currentUid,
 }: FeedbackReportScreenProps) {
+  const { t } = useLanguage();
   const isFeedback = type === "feedback";
-  const [category, setCategory] = useState(isFeedback ? "General Experience" : "Bug or Glitch");
+  const [category, setCategory] = useState(isFeedback ? "General Experience" : "Bug or Glitch") // neutral value; options localize display only;
   const [message, setMessage] = useState("");
   const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
   const [screenshotUrl, setScreenshotUrl] = useState<string | null>(null);
@@ -2634,28 +2644,28 @@ export function FeedbackReportScreen({
   }, []);
 
   const feedbackCategories = [
-    "General Experience",
-    "Chatbot / Companion",
-    "Digital Journal & Diary",
-    "Community Lights",
-    "Design & Usability",
-    "Other Thoughts",
+    { value: "General Experience", label: t.feedback_general },
+    { value: "Chatbot / Companion", label: t.feedback_cat_companion },
+    { value: "Digital Journal & Diary", label: t.feedback_cat_journal },
+    { value: "Community Lights", label: t.feedback_cat_community_lights },
+    { value: "Design & Usability", label: t.feedback_cat_design },
+    { value: "Other Thoughts", label: t.feedback_cat_other },
   ];
 
   const reportCategories = [
-    "Bug or Glitch",
-    "Audio / Music Issue",
-    "Sync or Login Problem",
-    "Visual / Layout Defect",
-    "Crash or Unresponsive",
-    "Other Issue",
+    { value: "Bug or Glitch", label: t.feedback_bug },
+    { value: "Audio / Music Issue", label: t.feedback_cat_audio },
+    { value: "Sync or Login Problem", label: t.feedback_cat_sync },
+    { value: "Visual / Layout Defect", label: t.feedback_cat_visual },
+    { value: "Crash or Unresponsive", label: t.feedback_cat_crash },
+    { value: "Other Issue", label: t.feedback_cat_other_issue },
   ];
 
   const handleScreenshot = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      notify("Please select an image file.");
+      notify(t.feedback_toast_image);
       return;
     }
     if (previewUrlRef.current) {
@@ -2670,12 +2680,12 @@ export function FeedbackReportScreen({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!message.trim()) {
-      notify("Please enter a short message describing your input.");
+      notify(t.feedback_toast_message);
       return;
     }
     const uid = (currentUid || auth.currentUser?.uid || "").trim();
     if (!uid) {
-      notify("Please sign in to submit feedback or problem reports.");
+      notify(t.feedback_toast_signin);
       return;
     }
 
@@ -2704,14 +2714,10 @@ export function FeedbackReportScreen({
         metadata: { category, hasScreenshot: Boolean(uploadedScreenshotUrl), userEmail },
       }).catch(() => {});
 
-      notify(
-        isFeedback
-          ? "Thank you! Your feedback has been saved."
-          : "Thank you for reporting. Your ticket has been recorded.",
-      );
+      notify(isFeedback ? t.feedback_toast_thanks : t.feedback_toast_reported);
       back();
     } catch (err: any) {
-      notify(err?.message || "Could not submit your message. Please try again.");
+      notify(err?.message || t.feedback_toast_failed);
     } finally {
       setIsSubmitting(false);
     }
@@ -2720,27 +2726,27 @@ export function FeedbackReportScreen({
   return (
     <div className="settings-subpage">
       <div className="settings-page-header">
-        <button type="button" className="settings-back-btn" onClick={back} aria-label="Go back">
+        <button type="button" className="settings-back-btn" onClick={back} aria-label={t.a11y_go_back}>
           <SettingsIcon name="chevron" className="rotate-180" />
         </button>
         <div className="settings-page-header-title">
-          <h1>{isFeedback ? "Send Feedback" : "Report a Problem"}</h1>
-          <p>{isFeedback ? "Share ideas or reflections" : "Let us know if something isn't working"}</p>
+          <h1>{isFeedback ? t.feedback_send : t.feedback_report}</h1>
+          <p>{isFeedback ? t.feedback_ideas : t.feedback_let_know}</p>
         </div>
       </div>
 
       <div className="settings-subpage-content">
         <form onSubmit={handleSubmit} className="edit-profile-form-card">
           <div className="form-field-group">
-            <label className="form-field-label">Category</label>
+            <label className="form-field-label">{t.feedback_label_category}</label>
             <select
               className="settings-select"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
             >
               {(isFeedback ? feedbackCategories : reportCategories).map((c) => (
-                <option key={c} value={c}>
-                  {c}
+                <option key={c.value} value={c.value}>
+                  {c.label}
                 </option>
               ))}
             </select>
@@ -2748,7 +2754,7 @@ export function FeedbackReportScreen({
 
           <div className="form-field-group">
             <div className="label-with-counter">
-              <label className="form-field-label">Message</label>
+              <label className="form-field-label">{t.feedback_label_message}</label>
               <span className="char-counter">{message.length}/500</span>
             </div>
             <textarea
@@ -2757,20 +2763,16 @@ export function FeedbackReportScreen({
               maxLength={500}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder={
-                isFeedback
-                  ? "Tell us what you enjoy about ONY or what would make your experience even better..."
-                  : "Please describe what went wrong, what steps led to it, or what you expected to see..."
-              }
+              placeholder={isFeedback ? t.feedback_ph_feedback : t.feedback_ph_report}
               required
             />
           </div>
 
           <div className="form-field-group">
-            <label className="form-field-label">Optional Screenshot</label>
+            <label className="form-field-label">{t.feedback_screenshot}</label>
             {screenshotUrl ? (
               <div className="screenshot-preview-box">
-                <img src={screenshotUrl} alt="Attached screenshot" />
+                <img src={screenshotUrl} alt={t.feedback_alt_screenshot} />
                 <button
                   type="button"
                   className="remove-screenshot-btn"
@@ -2779,7 +2781,7 @@ export function FeedbackReportScreen({
                     setScreenshotFile(null);
                   }}
                 >
-                  <SettingsIcon name="trash" /> Remove
+                  <SettingsIcon name="trash" /> {t.feedback_remove}
                 </button>
               </div>
             ) : (
@@ -2789,7 +2791,7 @@ export function FeedbackReportScreen({
                 onClick={() => fileRef.current?.click()}
               >
                 <SettingsIcon name="camera" />
-                <span>Attach Screenshot</span>
+                <span>{t.feedback_attach}</span>
               </button>
             )}
             <input
@@ -2807,7 +2809,7 @@ export function FeedbackReportScreen({
             disabled={isSubmitting || !message.trim()}
             style={{ marginTop: "12px" }}
           >
-            {isSubmitting ? "Sending..." : isFeedback ? "Submit Feedback" : "Submit Report"}
+            {isSubmitting ? t.feedback_sending : isFeedback ? t.feedback_submit : t.feedback_submit_report}
           </button>
         </form>
       </div>
@@ -2820,38 +2822,39 @@ export function FeedbackReportScreen({
 // ==========================================
 
 export function TermsScreen({ back }: { back: () => void }) {
+  const { t } = useLanguage();
   return (
     <div className="settings-subpage">
       <div className="settings-page-header">
-        <button type="button" className="settings-back-btn" onClick={back} aria-label="Go back">
+        <button type="button" className="settings-back-btn" onClick={back} aria-label={t.a11y_go_back}>
           <SettingsIcon name="chevron" className="rotate-180" />
         </button>
         <div className="settings-page-header-title">
-          <h1>Terms of Service</h1>
-          <p>Usage agreement and platform guidelines</p>
+          <h1>{t.legal_terms_title}</h1>
+          <p>{t.legal_terms_sub}</p>
         </div>
       </div>
 
       <div className="settings-subpage-content">
         <div className="legal-article-card">
-          <h2>1. Purpose of the Platform</h2>
+          <h2>{t.terms_s1_title}</h2>
           <p>
-            ONY is an emotional wellness companion designed to support young adults in Malaysia through reflective conversational check-ins, personal diary logging, and peer encouragement. ONY is <strong>not</strong> a medical device or psychiatric healthcare provider.
+            {t.terms_s1_body}
           </p>
 
-          <h2>2. Non-Emergency Notice</h2>
+          <h2>{t.terms_s2_title}</h2>
           <p>
-            If you or someone you know is in acute danger, facing suicidal thoughts, or in need of immediate intervention, please contact local 24/7 crisis hotlines such as <strong>Befrienders KL (03-7627 2929)</strong> or <strong>Talian Kasih (15999)</strong> immediately.
+            {t.terms_s2_body}
           </p>
 
-          <h2>3. Community Standards</h2>
+          <h2>{t.terms_s3_title}</h2>
           <p>
-            All community reflections and light interactions must adhere to gentle kindness, mutual respect, and zero tolerance for harassment, doxxing, self-harm promotion, or hate speech.
+            {t.terms_s3_body}
           </p>
 
-          <h2>4. Intellectual Property & License</h2>
+          <h2>{t.terms_s4_title}</h2>
           <p>
-            Your private journal entries and mood reflections remain your exclusive personal property. ONY does not sell user data.
+            {t.terms_s4_body}
           </p>
         </div>
       </div>
@@ -2860,38 +2863,39 @@ export function TermsScreen({ back }: { back: () => void }) {
 }
 
 export function PrivacyPolicyScreen({ back }: { back: () => void }) {
+  const { t } = useLanguage();
   return (
     <div className="settings-subpage">
       <div className="settings-page-header">
-        <button type="button" className="settings-back-btn" onClick={back} aria-label="Go back">
+        <button type="button" className="settings-back-btn" onClick={back} aria-label={t.a11y_go_back}>
           <SettingsIcon name="chevron" className="rotate-180" />
         </button>
         <div className="settings-page-header-title">
-          <h1>Privacy Policy</h1>
-          <p>Malaysian PDPA & user data security</p>
+          <h1>{t.legal_privacy_title}</h1>
+          <p>{t.legal_privacy_sub}</p>
         </div>
       </div>
 
       <div className="settings-subpage-content">
         <div className="legal-article-card">
-          <h2>1. Data Protection Commitment</h2>
+          <h2>{t.privacy_s1_title}</h2>
           <p>
-            ONY adheres to the Malaysian Personal Data Protection Act (PDPA 2010). We treat your emotional check-ins, journal diary entries, and companion conversations with strict confidentiality and end-to-end security.
+            {t.privacy_s1_body}
           </p>
 
-          <h2>2. What We Collect</h2>
+          <h2>{t.privacy_s2_title}</h2>
           <p>
-            We collect the display name and email you choose to provide, your selected companion persona preferences, and your private diary entries stored within your isolated user subcollection.
+            {t.privacy_s2_body}
           </p>
 
-          <h2>3. Zero Data Brokering</h2>
+          <h2>{t.privacy_s3_title}</h2>
           <p>
-            ONY does <strong>not</strong> sell, rent, or trade your emotional history, journal reflections, or check-in trends to advertisers or data brokers.
+            {t.privacy_s3_body}
           </p>
 
-          <h2>4. Your Rights: Access & Deletion</h2>
+          <h2>{t.privacy_s4_title}</h2>
           <p>
-            You have the absolute right to export your data archive or request complete account erasure at any time via the Settings page.
+            {t.privacy_s4_body}
           </p>
         </div>
       </div>

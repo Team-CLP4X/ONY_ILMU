@@ -671,6 +671,391 @@ export interface TranslationDictionary {
   community_transcribing: string;
   community_voice_transcript: string;
   community_translate_transcript: string;
+  profile_edit_title: string;
+  profile_edit_sub: string;
+  a11y_go_back: string;
+  a11y_save_profile: string;
+  saving: string;
+  alt_avatar_preview: string;
+  profile_upload_photo: string;
+  profile_choose_preset: string;
+  profile_name_placeholder: string;
+  profile_pronoun_placeholder: string;
+  profile_name_helper: string;
+  profile_bio_placeholder: string;
+  profile_age_under18: string;
+  profile_age_not_say: string;
+  profile_pronoun_she: string;
+  profile_pronoun_he: string;
+  profile_pronoun_they: string;
+  profile_pronoun_custom: string;
+  profile_pronoun_input: string;
+  profile_email_row: string;
+  companion_preset_title: string;
+  companion_preset_sub: string;
+  profile_discard_changes: string;
+  appearance_sub: string;
+  section_theme_mode: string;
+  theme_mode_daylight: string;
+  theme_mode_contrast: string;
+  section_chat_mode: string;
+  chat_mode_companion: string;
+  chat_mode_companion_sub: string;
+  chat_mode_classic: string;
+  chat_mode_classic_sub: string;
+  section_palette: string;
+  section_text_size: string;
+  appearance_text_scale: string;
+  a11y_text_slider: string;
+  appearance_preview_name: string;
+  appearance_preview_time: string;
+  notifications_title: string;
+  notifications_sub: string;
+  section_daily_checkin: string;
+  notif_daily_label: string;
+  notif_reminder_time: string;
+  section_quiet_hours: string;
+  notif_quiet_label: string;
+  notif_sleep_from: string;
+  notif_wake_until: string;
+  notif_quiet_bypass_note: string;
+  section_notif_categories: string;
+  notif_cat_reminders: string;
+  notif_cat_community: string;
+  notif_cat_market: string;
+  notif_cat_system: string;
+  applock_enabled_toast: string;
+  applock_disabled_toast: string;
+  applock_title: string;
+  applock_sub: string;
+  section_security: string;
+  applock_enable_label: string;
+  section_passcode: string;
+  applock_hashed_hint: string;
+  applock_enter_pin: string;
+  applock_confirm_pin: string;
+  section_biometric: string;
+  biometric_label: string;
+  section_lock_timeout: string;
+  sound_title: string;
+  sound_sub: string;
+  section_sound_haptics: string;
+  sound_effects_label: string;
+  signin_title: string;
+  section_signin_methods: string;
+  signin_email_pw: string;
+  signin_not_set: string;
+  signin_google: string;
+  signin_google_active: string;
+  signin_google_not_connected: string;
+  signin_updating: string;
+  signin_connecting: string;
+  delete_title: string;
+  delete_sub: string;
+  delete_warning: string;
+  delete_item_journal: string;
+  delete_item_mood: string;
+  delete_item_memory: string;
+  delete_item_community: string;
+  delete_item_vouchers: string;
+  delete_erasing: string;
+  delete_cta: string;
+  delete_final_title: string;
+  delete_password_label: string;
+  delete_password_placeholder: string;
+  delete_erasing2: string;
+  delete_confirm_cta: string;
+  export_title: string;
+  export_sub: string;
+  export_cta: string;
+  export_item_profile: string;
+  export_item_mood: string;
+  export_item_journal: string;
+  export_item_vouchers: string;
+  export_done: string;
+  feedback_general: string;
+  feedback_bug: string;
+  feedback_send: string;
+  feedback_report: string;
+  feedback_ideas: string;
+  feedback_let_know: string;
+  feedback_screenshot: string;
+  feedback_alt_screenshot: string;
+  feedback_attach: string;
+  feedback_submit: string;
+  feedback_submit_report: string;
+  legal_terms_title: string;
+  legal_terms_sub: string;
+  legal_privacy_title: string;
+  legal_privacy_sub: string;
+  settings_default_name: string;
+  settings_header_default_sub: string;
+  settings_header_edit: string;
+  a11y_profile_tap_edit: string;
+  profile_initials_btn: string;
+  profile_label_username: string;
+  profile_err_username_required: string;
+  profile_err_username_min: string;
+  profile_err_username_max: string;
+  profile_username_hint: string;
+  profile_label_pref_name: string;
+  profile_label_bio: string;
+  profile_label_age: string;
+  profile_label_pronouns: string;
+  profile_age_18_24: string;
+  profile_age_25_34: string;
+  profile_age_35_44: string;
+  profile_age_45: string;
+  profile_keep_editing: string;
+  profile_discard_btn: string;
+  profile_discard_desc: string;
+  profile_toast_image_only: string;
+  profile_toast_photo_selected: string;
+  profile_toast_signin: string;
+  profile_toast_saved: string;
+  profile_toast_save_failed: string;
+  appearance_title: string;
+  theme_mode_light: string;
+  theme_mode_dark: string;
+  theme_mode_system: string;
+  theme_mode_matches_device: string;
+  appearance_chat_intro: string;
+  appearance_palette_note: string;
+  appearance_scale_small: string;
+  appearance_scale_default: string;
+  appearance_scale_large: string;
+  appearance_scale_xl: string;
+  appearance_scale_name_small: string;
+  appearance_scale_name_default: string;
+  appearance_scale_name_large: string;
+  appearance_scale_name_extra_large: string;
+  appearance_tick_85: string;
+  appearance_tick_100: string;
+  appearance_tick_115: string;
+  appearance_tick_150: string;
+  appearance_live_preview: string;
+  appearance_preview_text: string;
+  appearance_preview_mood: string;
+  appearance_toast_mode: string;
+  appearance_toast_companion_mode: string;
+  appearance_toast_classic_mode: string;
+  appearance_toast_theme: string;
+  appearance_toast_text_size: string;
+  notif_daily_desc: string;
+  notif_status_on_reminders: string;
+  notif_status_off: string;
+  notif_quiet_desc: string;
+  notif_status_on_quiet: string;
+  notif_status_off_standard: string;
+  notif_cat_reminders_desc: string;
+  notif_cat_community_desc: string;
+  notif_cat_market_desc: string;
+  notif_cat_system_desc: string;
+  notif_status_on_active: string;
+  notif_status_off_muted: string;
+  applock_err_pin_digits: string;
+  applock_err_pin_mismatch: string;
+  applock_pin_active: string;
+  applock_change_pin: string;
+  applock_enable_desc: string;
+  applock_status_on: string;
+  applock_status_off: string;
+  biometric_desc: string;
+  biometric_status_on: string;
+  biometric_status_off: string;
+  applock_timeout_immediately: string;
+  applock_timeout_immediately_desc: string;
+  applock_timeout_1min: string;
+  applock_timeout_1min_desc: string;
+  applock_timeout_5min: string;
+  applock_timeout_5min_desc: string;
+  sound_saved_toast: string;
+  sound_haptic_toast: string;
+  sound_haptic_unsupported: string;
+  sound_haptic_label: string;
+  sound_haptic_desc: string;
+  sound_haptic_status_on: string;
+  sound_haptic_status_off: string;
+  sound_effects_desc: string;
+  sound_status_on: string;
+  sound_status_off: string;
+  sound_test_vibration: string;
+  sound_test_vibration_desc: string;
+  sound_vibrate_now: string;
+  section_voice_volume: string;
+  sound_volume_label: string;
+  a11y_volume_slider: string;
+  sound_volume_hint: string;
+  section_ambient: string;
+  sound_ambient_title: string;
+  sound_ambient_sub: string;
+  password_change_title: string;
+  password_change_sub: string;
+  password_err_google: string;
+  password_err_current_required: string;
+  password_err_min: string;
+  password_err_mismatch: string;
+  password_err_wrong: string;
+  password_err_weak: string;
+  password_err_relogin: string;
+  password_err_generic: string;
+  password_toast_updated: string;
+  password_toast_no_email: string;
+  password_toast_reset_sent: string;
+  password_toast_reset_failed: string;
+  password_label_current: string;
+  password_label_new: string;
+  password_label_confirm: string;
+  password_ph_current: string;
+  password_ph_new: string;
+  password_ph_confirm: string;
+  a11y_toggle_password: string;
+  password_reset_hint: string;
+  password_reset_sending: string;
+  password_reset_send: string;
+  password_updating: string;
+  password_update_btn: string;
+  signin_accounts_title: string;
+  signin_toast_google_off: string;
+  signin_toast_google_on: string;
+  signin_toast_google_failed: string;
+  signin_not_registered: string;
+  signin_connected: string;
+  signin_disconnect: string;
+  signin_connect: string;
+  signin_callout: string;
+  delete_intro: string;
+  delete_type_confirm: string;
+  delete_type_placeholder: string;
+  delete_final_desc: string;
+  delete_err_reauth_pw: string;
+  delete_err_reauth_popup: string;
+  delete_err_generic: string;
+  export_request_btn: string;
+  export_fetching: string;
+  export_intro: string;
+  export_toast_signin: string;
+  export_toast_done: string;
+  export_toast_failed: string;
+  feedback_label_category: string;
+  feedback_label_message: string;
+  feedback_cat_companion: string;
+  feedback_cat_journal: string;
+  feedback_cat_community_lights: string;
+  feedback_cat_design: string;
+  feedback_cat_other: string;
+  feedback_cat_audio: string;
+  feedback_cat_sync: string;
+  feedback_cat_visual: string;
+  feedback_cat_crash: string;
+  feedback_cat_other_issue: string;
+  feedback_ph_feedback: string;
+  feedback_ph_report: string;
+  feedback_remove: string;
+  feedback_sending: string;
+  feedback_toast_image: string;
+  feedback_toast_message: string;
+  feedback_toast_signin: string;
+  feedback_toast_thanks: string;
+  feedback_toast_reported: string;
+  feedback_toast_failed: string;
+  terms_s1_title: string;
+  terms_s1_body: string;
+  terms_s2_title: string;
+  terms_s2_body: string;
+  terms_s3_title: string;
+  terms_s3_body: string;
+  terms_s4_title: string;
+  terms_s4_body: string;
+  privacy_s1_title: string;
+  privacy_s1_body: string;
+  privacy_s2_title: string;
+  privacy_s2_body: string;
+  privacy_s3_title: string;
+  privacy_s3_body: string;
+  privacy_s4_title: string;
+  privacy_s4_body: string;
+  auth_invite_eyebrow: string;
+  auth_invite_title: string;
+  auth_invite_lead: string;
+  auth_err_valid_email: string;
+  auth_err_phone: string;
+  auth_err_password_min: string;
+  auth_err_password_mismatch: string;
+  auth_err_display_name: string;
+  auth_err_emergency_phone: string;
+  auth_forgot_email_hint: string;
+  auth_forgot_notice: string;
+  auth_consent_footnote: string;
+  alt_ony_logo: string;
+  alt_ony_mascot: string;
+  admin_reports_title: string;
+  admin_reports_sub: string;
+  admin_checking: string;
+  admin_required_title: string;
+  admin_required_desc: string;
+  admin_loading: string;
+  admin_no_reports: string;
+  admin_all_clear: string;
+  admin_mark_reviewed: string;
+  admin_mark_actioned: string;
+  admin_report_updated: string;
+  admin_report_failed: string;
+  admin_anonymous_note: string;
+  a11y_clear_area_search: string;
+  a11y_clear_search: string;
+  a11y_select_mascot: string;
+  a11y_available_online: string;
+  a11y_pause_calming: string;
+  a11y_play_calming: string;
+  a11y_pause_voice: string;
+  a11y_play_voice: string;
+  a11y_pause_preview: string;
+  a11y_play_preview: string;
+  a11y_start_recording: string;
+  a11y_stop_recording: string;
+  a11y_dismiss_notice: string;
+  a11y_switch_keyboard: string;
+  a11y_memory_preview: string;
+  a11y_main_navigation: string;
+  a11y_open_maps: string;
+  error_globe: string;
+  error_posts: string;
+  error_node: string;
+  error_back_garden: string;
+  voice_done_recording: string;
+  phone_ph: string;
+  logs_download_btn: string;
+  logs_refresh_btn: string;
+  logs_label_id: string;
+  logs_label_user: string;
+  logs_label_platform: string;
+  menu_section_account: string;
+  menu_account_sub: string;
+  menu_password_sub: string;
+  menu_connected_sub: string;
+  menu_section_preferences: string;
+  menu_appearance_sub: string;
+  menu_sound_sub: string;
+  menu_section_privacy: string;
+  menu_applock_sub: string;
+  menu_section_support: string;
+  menu_feedback_sub: string;
+  menu_report_sub: string;
+  menu_section_about: string;
+  menu_terms_sub: string;
+  menu_privacy_sub: string;
+  menu_section_data: string;
+  menu_export_sub: string;
+  menu_delete_sub: string;
+  menu_logout_sub: string;
+  menu_logout_title: string;
+  menu_logout_desc: string;
+  menu_logout_cancel: string;
+  menu_logout_confirm: string;
+  invite_paste_ph: string;
+  invite_label_account: string;
+  applock_screen_title: string;
 }
 
 export const translations: Record<AppLanguage, TranslationDictionary> = {
@@ -1342,6 +1727,391 @@ export const translations: Record<AppLanguage, TranslationDictionary> = {
     community_transcribing: "Fetching voice text…",
     community_voice_transcript: "Voice Transcript",
     community_translate_transcript: "Translate Voice Text",
+    profile_edit_title: "Edit Profile",
+    profile_edit_sub: "Customize your personal identity & appearance",
+    a11y_go_back: "Go back",
+    a11y_save_profile: "Save profile changes",
+    saving: "Saving...",
+    alt_avatar_preview: "Avatar Preview",
+    profile_upload_photo: "Upload Photo",
+    profile_choose_preset: "Choose Preset",
+    profile_name_placeholder: "e.g. Nadia",
+    profile_pronoun_placeholder: "e.g. Lex",
+    profile_name_helper: "What ONY calls you during warm reflections.",
+    profile_bio_placeholder: "A few gentle words about yourself, things that keep you grounded, or your current focus...",
+    profile_age_under18: "Under 18",
+    profile_age_not_say: "Prefer not to say",
+    profile_pronoun_she: "she / her",
+    profile_pronoun_he: "he / him",
+    profile_pronoun_they: "they / them",
+    profile_pronoun_custom: "Custom...",
+    profile_pronoun_input: "Enter your pronouns (e.g. ze/zir)",
+    profile_email_row: "Registered Account Email",
+    companion_preset_title: "Choose Companion Preset",
+    companion_preset_sub: "Select a friendly emblem for your profile",
+    profile_discard_changes: "Discard changes?",
+    appearance_sub: "Theme mode, color palette & reading text size",
+    section_theme_mode: "THEME MODE",
+    theme_mode_daylight: "Crisp & warm daylight",
+    theme_mode_contrast: "Calm & soothing contrast",
+    section_chat_mode: "CHAT DISPLAY MODE",
+    chat_mode_companion: "Companion View",
+    chat_mode_companion_sub: "Centered plushie & speech bubble",
+    chat_mode_classic: "Classic Chat",
+    chat_mode_classic_sub: "Full scrolling message thread",
+    section_palette: "CALMING COLOR PALETTE",
+    section_text_size: "TEXT SIZE & ACCESSIBILITY",
+    appearance_text_scale: "Text scale factor",
+    a11y_text_slider: "Text size scale slider",
+    appearance_preview_name: "ONY Companion",
+    appearance_preview_time: "Just now",
+    notifications_title: "Notification Settings",
+    notifications_sub: "Daily check-ins, quiet hours, and alerts",
+    section_daily_checkin: "DAILY WELLNESS CHECK-IN",
+    notif_daily_label: "Daily Reminder",
+    notif_reminder_time: "Reminder Time",
+    section_quiet_hours: "QUIET HOURS & SLEEP",
+    notif_quiet_label: "Quiet Hours",
+    notif_sleep_from: "Sleep Time (From)",
+    notif_wake_until: "Wake Time (Until)",
+    notif_quiet_bypass_note: "Emergency trusted contact alerts always bypass quiet hours for safety.",
+    section_notif_categories: "NOTIFICATION CATEGORIES",
+    notif_cat_reminders: "Reminders & Reflections",
+    notif_cat_community: "Community Interaction",
+    notif_cat_market: "Marketplace & Wellness Perks",
+    notif_cat_system: "System & Security",
+    applock_enabled_toast: "App Lock enabled and secured with PIN hash!",
+    applock_disabled_toast: "App Lock disabled",
+    applock_title: "App Lock & Security",
+    applock_sub: "Protect your private diary and companion chats",
+    section_security: "SECURITY PROTECTION",
+    applock_enable_label: "Enable App Lock",
+    section_passcode: "PASSCODE PIN",
+    applock_hashed_hint: "•••• (Cryptographically hashed)",
+    applock_enter_pin: "Enter 4-Digit PIN",
+    applock_confirm_pin: "Confirm 4-Digit PIN",
+    section_biometric: "BIOMETRIC UNLOCK",
+    biometric_label: "Biometric Authentication",
+    section_lock_timeout: "LOCK TIMEOUT DELAY",
+    sound_title: "Sound & Haptics",
+    sound_sub: "Audio cues, tactile feedback, and voice volume",
+    section_sound_haptics: "TACTILE & AUDIO FEEDBACK",
+    sound_effects_label: "Sound Effects",
+    signin_title: "Sign-in methods linked to your ONY account",
+    section_signin_methods: "ACTIVE SIGN-IN METHODS",
+    signin_email_pw: "Email & Password",
+    signin_not_set: "Not set",
+    signin_google: "Google Account",
+    signin_google_active: "Sign in with Google active",
+    signin_google_not_connected: "Not connected",
+    signin_updating: "Updating...",
+    signin_connecting: "Connecting...",
+    delete_title: "Delete Account",
+    delete_sub: "Irreversible and permanent removal",
+    delete_warning: "Warning: This action cannot be undone",
+    delete_item_journal: "All personal journal entries, photos, and private diary reflections",
+    delete_item_mood: "All daily mood logs and weekly emotional trend reports",
+    delete_item_memory: "All saved chatbot conversational memories and AI context vaults",
+    delete_item_community: "All community light messages, anonymous posts, and hugs",
+    delete_item_vouchers: "All claimed wellness vouchers and partner digital passes",
+    delete_erasing: "Erasing Data...",
+    delete_cta: "Permanently Delete My Account",
+    delete_final_title: "Final Confirmation",
+    delete_password_label: "Confirm Password (if required)",
+    delete_password_placeholder: "Enter your password",
+    delete_erasing2: "Erasing...",
+    delete_confirm_cta: "Yes, Delete Everything",
+    export_title: "Export My Data",
+    export_sub: "Download your complete wellness history",
+    export_cta: "Download Personal Wellness Archive",
+    export_item_profile: "Profile metadata, settings & preferences",
+    export_item_mood: "Daily mood check-ins & AI companion conversations",
+    export_item_journal: "Digital journal shelves, books, entries & photo links",
+    export_item_vouchers: "Voucher claims, toolkit completions & community posts",
+    export_done: "✓ Archive downloaded to your device!",
+    feedback_general: "General Experience",
+    feedback_bug: "Bug or Glitch",
+    feedback_send: "Send Feedback",
+    feedback_report: "Report a Problem",
+    feedback_ideas: "Share ideas or reflections",
+    feedback_let_know: "Let us know if something isn't working or could feel better.",
+    feedback_screenshot: "Optional Screenshot",
+    feedback_alt_screenshot: "Attached screenshot",
+    feedback_attach: "Attach Screenshot",
+    feedback_submit: "Submit Feedback",
+    feedback_submit_report: "Submit Report",
+    legal_terms_title: "Terms of Service",
+    legal_terms_sub: "Usage agreement and platform guidelines",
+    legal_privacy_title: "Privacy Policy",
+    legal_privacy_sub: "Malaysian PDPA & user data security",
+    settings_default_name: "ONY Member",
+    settings_header_default_sub: "Edit profile & personal preferences",
+    settings_header_edit: "Edit",
+    a11y_profile_tap_edit: "Profile: {name}. Tap to edit profile.",
+    profile_initials_btn: "Initials",
+    profile_label_username: "Display Username",
+    profile_err_username_required: "Username is required",
+    profile_err_username_min: "Username must be at least 2 characters",
+    profile_err_username_max: "Username must be at most 30 characters",
+    profile_username_hint: "Visible on your community light posts, journal signature, and companion greetings (2-30 chars).",
+    profile_label_pref_name: "Preferred Name / Nickname (Optional)",
+    profile_label_bio: "Bio & Personal Note",
+    profile_label_age: "Age Range (Optional)",
+    profile_label_pronouns: "Pronouns (Optional)",
+    profile_age_18_24: "18 - 24 years",
+    profile_age_25_34: "25 - 34 years",
+    profile_age_35_44: "35 - 44 years",
+    profile_age_45: "45+ years",
+    profile_keep_editing: "Keep Editing",
+    profile_discard_btn: "Discard Changes",
+    profile_discard_desc: "You have unsaved changes in your profile. Leaving now will lose any edits you made.",
+    profile_toast_image_only: "Please select an image file (PNG, JPG, WebP)",
+    profile_toast_photo_selected: "Photo selected. Tap Save to upload.",
+    profile_toast_signin: "Please sign in to save your profile.",
+    profile_toast_saved: "Profile updated successfully!",
+    profile_toast_save_failed: "Could not save profile changes. Please try again.",
+    appearance_title: "Appearance",
+    theme_mode_light: "Light",
+    theme_mode_dark: "Dark",
+    theme_mode_system: "System",
+    theme_mode_matches_device: "Matches your device ({mode})",
+    appearance_chat_intro: "Choose how ONY appears while chatting. You can switch anytime without losing your conversation.",
+    appearance_palette_note: "Each palette features hand-tuned light and dark variants designed for comfort and accessibility.",
+    appearance_scale_small: "Small (85%)",
+    appearance_scale_default: "Default (100%)",
+    appearance_scale_large: "Large (115%)",
+    appearance_scale_xl: "XL (130%)",
+    appearance_scale_name_small: "Small",
+    appearance_scale_name_default: "Default",
+    appearance_scale_name_large: "Large",
+    appearance_scale_name_extra_large: "Extra Large",
+    appearance_tick_85: "85% (Small)",
+    appearance_tick_100: "100% (Default)",
+    appearance_tick_115: "115% (Large)",
+    appearance_tick_150: "150% (Max)",
+    appearance_live_preview: "LIVE READING PREVIEW",
+    appearance_preview_text: "Hello! I am here with you. Take a gentle breath—we can slow down and reflect at your own pace.",
+    appearance_preview_mood: "Mood: Calm & Grounded",
+    appearance_toast_mode: "Switched to {mode} mode",
+    appearance_toast_companion_mode: "Chat view set to Companion mode",
+    appearance_toast_classic_mode: "Chat view set to Classic chat mode",
+    appearance_toast_theme: "Theme set to {name}",
+    appearance_toast_text_size: "Text size set to {scale}",
+    notif_daily_desc: "Receive a gentle prompt to record your daily feelings",
+    notif_status_on_reminders: "On · reminders scheduled",
+    notif_status_off: "Off · disabled",
+    notif_quiet_desc: "Mute non-urgent sound notifications during rest",
+    notif_status_on_quiet: "On · quiet hours active",
+    notif_status_off_standard: "Off · standard alerts",
+    notif_cat_reminders_desc: "Mindful check-ins, diary prompts, and breathing breaks",
+    notif_cat_community_desc: "When others hug or comment on your anonymous posts",
+    notif_cat_market_desc: "New student discounts and wellness partner vouchers",
+    notif_cat_system_desc: "Account safety, new versions, and trusted requests",
+    notif_status_on_active: "On · notifications active",
+    notif_status_off_muted: "Off · muted",
+    applock_err_pin_digits: "PIN must be exactly 4 digits",
+    applock_err_pin_mismatch: "PINs do not match",
+    applock_pin_active: "4-Digit Passcode Active (SHA-256 Secured)",
+    applock_change_pin: "Change PIN",
+    applock_enable_desc: "Require passcode or biometric verification to unlock ONY",
+    applock_status_on: "On · passcode protection active",
+    applock_status_off: "Off · unlocked",
+    biometric_desc: "Unlock with Face ID, Touch ID, or fingerprint",
+    biometric_status_on: "On · biometric unlock enabled",
+    biometric_status_off: "Off · passcode only",
+    applock_timeout_immediately: "Immediately",
+    applock_timeout_immediately_desc: "Lock whenever switching apps",
+    applock_timeout_1min: "After 1 minute",
+    applock_timeout_1min_desc: "Brief grace period",
+    applock_timeout_5min: "After 5 minutes",
+    applock_timeout_5min_desc: "Extended grace period",
+    sound_saved_toast: "Sound & haptic preferences saved",
+    sound_haptic_toast: "Haptic vibration pulse triggered!",
+    sound_haptic_unsupported: "Haptics not supported by this browser / hardware",
+    sound_haptic_label: "Haptic Vibration",
+    sound_haptic_desc: "Gentle tactile vibration when tapping key buttons",
+    sound_haptic_status_on: "On · vibration enabled",
+    sound_haptic_status_off: "Off · disabled",
+    sound_effects_desc: "Calming chime when completing check-ins or saving journal notes",
+    sound_status_on: "On · sound enabled",
+    sound_status_off: "Off · muted",
+    sound_test_vibration: "Test Vibration",
+    sound_test_vibration_desc: "Verify device haptic motor",
+    sound_vibrate_now: "Vibrate Now",
+    section_voice_volume: "ONY VOICE OUTPUT VOLUME",
+    sound_volume_label: "Voice Volume Level",
+    a11y_volume_slider: "ONY speech volume slider",
+    sound_volume_hint: "Controls the read-aloud playback volume for ONY responses and audio reflections.",
+    section_ambient: "CALMING AMBIENT MUSIC",
+    sound_ambient_title: "Ambient Soundscapes Player",
+    sound_ambient_sub: "Listen to rain, gentle stream, lo-fi café, or Tibetan singing bowls",
+    password_change_title: "Change Password",
+    password_change_sub: "Update your account access credentials",
+    password_err_google: "Your account uses Google sign-in. Manage your password through your Google account.",
+    password_err_current_required: "Please enter your current password.",
+    password_err_min: "New password must be at least 6 characters long.",
+    password_err_mismatch: "New passwords do not match.",
+    password_err_wrong: "Current password is incorrect.",
+    password_err_weak: "New password is too weak. Use at least 6 characters.",
+    password_err_relogin: "Please sign out and sign back in before changing your password.",
+    password_err_generic: "Could not update password.",
+    password_toast_updated: "Password updated successfully!",
+    password_toast_no_email: "No email address associated with this account.",
+    password_toast_reset_sent: "Password reset email sent to {email}",
+    password_toast_reset_failed: "Could not send password reset email.",
+    password_label_current: "Current Password",
+    password_label_new: "New Password (min 6 characters)",
+    password_label_confirm: "Confirm New Password",
+    password_ph_current: "Enter current password",
+    password_ph_new: "Enter new password",
+    password_ph_confirm: "Re-type new password",
+    a11y_toggle_password: "Toggle password visibility",
+    password_reset_hint: "Registered for {email}. Forgot your current password?",
+    password_reset_sending: "Sending reset email...",
+    password_reset_send: "Send password reset email",
+    password_updating: "Updating Password...",
+    password_update_btn: "Update Password",
+    signin_accounts_title: "Connected Accounts",
+    signin_toast_google_off: "Google account disconnected",
+    signin_toast_google_on: "Google account connected!",
+    signin_toast_google_failed: "Could not update Google connection.",
+    signin_not_registered: "Not registered",
+    signin_connected: "Connected",
+    signin_disconnect: "Disconnect",
+    signin_connect: "Connect",
+    signin_callout: "Connected accounts allow you to sign in across devices while keeping your private Firestore journal and conversations synced.",
+    delete_intro: "Deleting your account will immediately and permanently erase all personal wellness records stored with ONY:",
+    delete_type_confirm: "To confirm deletion, type DELETE below:",
+    delete_type_placeholder: "Type \"DELETE\"",
+    delete_final_desc: "Are you completely certain? Your account, private diary, and emotional history will be permanently erased right now.",
+    delete_err_reauth_pw: "For security, please enter your account password to confirm deletion.",
+    delete_err_reauth_popup: "Please confirm re-authentication in the popup window to delete your account.",
+    delete_err_generic: "Could not delete account right now.",
+    export_request_btn: "Request & Download Data",
+    export_fetching: "Fetching Firestore archive...",
+    export_intro: "ONY respects your digital sovereignty. Download a complete JSON archive directly from your Firestore account records.",
+    export_toast_signin: "Please sign in to export your account archive.",
+    export_toast_done: "Data export downloaded successfully!",
+    export_toast_failed: "Could not export user data.",
+    feedback_label_category: "Category",
+    feedback_label_message: "Message",
+    feedback_cat_companion: "Chatbot / Companion",
+    feedback_cat_journal: "Digital Journal & Diary",
+    feedback_cat_community_lights: "Community Lights",
+    feedback_cat_design: "Design & Usability",
+    feedback_cat_other: "Other Thoughts",
+    feedback_cat_audio: "Audio / Music Issue",
+    feedback_cat_sync: "Sync or Login Problem",
+    feedback_cat_visual: "Visual / Layout Defect",
+    feedback_cat_crash: "Crash or Unresponsive",
+    feedback_cat_other_issue: "Other Issue",
+    feedback_ph_feedback: "Tell us what you enjoy about ONY or what would make your experience even better...",
+    feedback_ph_report: "Please describe what went wrong, what steps led to it, or what you expected to see...",
+    feedback_remove: "Remove",
+    feedback_sending: "Sending...",
+    feedback_toast_image: "Please select an image file.",
+    feedback_toast_message: "Please enter a short message describing your input.",
+    feedback_toast_signin: "Please sign in to submit feedback or problem reports.",
+    feedback_toast_thanks: "Thank you! Your feedback has been saved.",
+    feedback_toast_reported: "Thank you for reporting. Your ticket has been recorded.",
+    feedback_toast_failed: "Could not submit your message. Please try again.",
+    terms_s1_title: "1. Purpose of the Platform",
+    terms_s1_body: "ONY is an emotional wellness companion designed to support young adults in Malaysia through reflective conversational check-ins, personal diary logging, and peer encouragement. ONY is not a medical device or psychiatric healthcare provider.",
+    terms_s2_title: "2. Non-Emergency Notice",
+    terms_s2_body: "If you or someone you know is in acute danger, facing suicidal thoughts, or in need of immediate intervention, please contact local 24/7 crisis hotlines such as Befrienders KL (03-7627 2929) or Talian Kasih (15999) immediately.",
+    terms_s3_title: "3. Community Standards",
+    terms_s3_body: "All community reflections and light interactions must adhere to gentle kindness, mutual respect, and zero tolerance for harassment, doxxing, self-harm promotion, or hate speech.",
+    terms_s4_title: "4. Intellectual Property & License",
+    terms_s4_body: "Your private journal entries and mood reflections remain your exclusive personal property. ONY does not sell user data.",
+    privacy_s1_title: "1. Data Protection Commitment",
+    privacy_s1_body: "ONY adheres to the Malaysian Personal Data Protection Act (PDPA 2010). We treat your emotional check-ins, journal diary entries, and companion conversations with strict confidentiality and end-to-end security.",
+    privacy_s2_title: "2. What We Collect",
+    privacy_s2_body: "We collect the display name and email you choose to provide, your selected companion persona preferences, and your private diary entries stored within your isolated user subcollection.",
+    privacy_s3_title: "3. Zero Data Brokering",
+    privacy_s3_body: "ONY does not sell, rent, or trade your emotional history, journal reflections, or check-in trends to advertisers or data brokers.",
+    privacy_s4_title: "4. Your Rights: Access & Deletion",
+    privacy_s4_body: "You have the absolute right to export your data archive or request complete account erasure at any time via the Settings page.",
+    auth_invite_eyebrow: "Trusted Contact Invite Link",
+    auth_invite_title: "{name} invited you to be their Emergency Contact",
+    auth_invite_lead: "Log in or create an ONY account to send your request to {name}.",
+    auth_err_valid_email: "Enter a valid email address.",
+    auth_err_phone: "Please enter a valid phone number so it can be saved for emergency contact.",
+    auth_err_password_min: "Password must be at least 6 characters.",
+    auth_err_password_mismatch: "Passwords do not match.",
+    auth_err_display_name: "Enter a display name with at least 2 characters.",
+    auth_err_emergency_phone: "Please enter a valid emergency phone number.",
+    auth_forgot_email_hint: "Enter the email associated with your account.",
+    auth_forgot_notice: "A password reset link has been sent to {email}. Please check your inbox.",
+    auth_consent_footnote: "ONY is committed to user safety, ethical artificial intelligence, and data privacy.",
+    alt_ony_logo: "Official ONY logo",
+    alt_ony_mascot: "Official ONY cat mascot with green leaves",
+    admin_reports_title: "Moderation Reports",
+    admin_reports_sub: "Admin-only queue · open reports",
+    admin_checking: "Checking admin permissions…",
+    admin_required_title: "Admin access required",
+    admin_required_desc: "This screen is only visible to accounts with the admin role.",
+    admin_loading: "Loading reports…",
+    admin_no_reports: "No open reports",
+    admin_all_clear: "All clear for now.",
+    admin_mark_reviewed: "Mark reviewed",
+    admin_mark_actioned: "Mark actioned",
+    admin_report_updated: "Report updated.",
+    admin_report_failed: "Failed to update report. Check your admin permissions.",
+    admin_anonymous_note: "Reporters stay anonymous to the reported user.",
+    a11y_clear_area_search: "Clear area search",
+    a11y_clear_search: "Clear search",
+    a11y_select_mascot: "Select companion mascot",
+    a11y_available_online: "Available & online",
+    a11y_pause_calming: "Pause calming audio",
+    a11y_play_calming: "Play calming audio",
+    a11y_pause_voice: "Pause voice message",
+    a11y_play_voice: "Play voice message",
+    a11y_pause_preview: "Pause preview",
+    a11y_play_preview: "Play preview",
+    a11y_start_recording: "Start recording audio",
+    a11y_stop_recording: "Stop recording audio",
+    a11y_dismiss_notice: "Dismiss notice",
+    a11y_switch_keyboard: "Switch to typing keyboard",
+    a11y_memory_preview: "Memory preview",
+    a11y_main_navigation: "Main navigation",
+    a11y_open_maps: "Open live navigation in Google Maps",
+    error_globe: "The community globe hit a snag",
+    error_posts: "Community posts hit a snag",
+    error_node: "Your node screen hit a snag",
+    error_back_garden: "Back to the garden",
+    voice_done_recording: "Done recording",
+    phone_ph: "e.g. +60 1X-XXX XXXX",
+    logs_download_btn: "Download standard .log file",
+    logs_refresh_btn: "Refresh log stream",
+    logs_label_id: "ID:",
+    logs_label_user: "User:",
+    logs_label_platform: "Platform:",
+    menu_section_account: "ACCOUNT",
+    menu_account_sub: "Display username, avatar, bio & pronouns",
+    menu_password_sub: "Update sign-in credentials",
+    menu_connected_sub: "Google, Apple & registered email",
+    menu_section_preferences: "PREFERENCES",
+    menu_appearance_sub: "Color theme & text size slider",
+    menu_sound_sub: "Audio cues, tactile vibration & voice volume",
+    menu_section_privacy: "PRIVACY & SECURITY",
+    menu_applock_sub: "Passcode PIN & biometric verification",
+    menu_section_support: "SUPPORT",
+    menu_feedback_sub: "Share ideas and reflections with ONY team",
+    menu_report_sub: "Report a glitch, sync error or issue",
+    menu_section_about: "ABOUT",
+    menu_terms_sub: "Terms, conditions & platform rules",
+    menu_privacy_sub: "Malaysian PDPA & user privacy standards",
+    menu_section_data: "DATA",
+    menu_export_sub: "Download complete personal wellness archive",
+    menu_delete_sub: "Permanently erase your account and all data",
+    menu_logout_sub: "Log out of ONY account",
+    menu_logout_title: "Log Out of ONY?",
+    menu_logout_desc: "Are you sure you want to log out? You will need to sign in again to access your private diary, check-ins, and companion chats.",
+    menu_logout_cancel: "Cancel",
+    menu_logout_confirm: "Log Out",
+    invite_paste_ph: "Paste https://.../?inviteTrusted=... link here",
+    invite_label_account: "ONY Account:",
+    applock_screen_title: "ONY App Lock",
   },
 
   "Bahasa Melayu": {
@@ -2012,6 +2782,391 @@ export const translations: Record<AppLanguage, TranslationDictionary> = {
     community_transcribing: "Mendapatkan teks suara…",
     community_voice_transcript: "Transkripsi Suara",
     community_translate_transcript: "Terjemah Teks Suara",
+    profile_edit_title: "Edit Profil",
+    profile_edit_sub: "Sesuaikan identiti dan penampilan peribadi anda",
+    a11y_go_back: "Kembali",
+    a11y_save_profile: "Simpan perubahan profil",
+    saving: "Menyimpan...",
+    alt_avatar_preview: "Pratonton Avatar",
+    profile_upload_photo: "Muat Naik Foto",
+    profile_choose_preset: "Pilih Preset",
+    profile_name_placeholder: "cth. Nadia",
+    profile_pronoun_placeholder: "cth. Lex",
+    profile_name_helper: "Nama yang ONY gunakan semasa refleksi yang mesra.",
+    profile_bio_placeholder: "Beberapa patah perkataan lembut tentang diri anda, perkara yang menenangkan anda, atau fokus semasa...",
+    profile_age_under18: "Bawah 18 tahun",
+    profile_age_not_say: "Tidak mahu menyebut",
+    profile_pronoun_she: "she / her",
+    profile_pronoun_he: "he / him",
+    profile_pronoun_they: "they / them",
+    profile_pronoun_custom: "Lain-lain...",
+    profile_pronoun_input: "Masukkan ganti nama anda (cth. ze/zir)",
+    profile_email_row: "Emel Akaun Berdaftar",
+    companion_preset_title: "Pilih Preset Teman",
+    companion_preset_sub: "Pilih lambang mesra untuk profil anda",
+    profile_discard_changes: "Buang perubahan?",
+    appearance_sub: "Mod tema, palet warna & saiz teks bacaan",
+    section_theme_mode: "MOD TEMA",
+    theme_mode_daylight: "Cahaya siang yang cerah & mesra",
+    theme_mode_contrast: "Kontras yang tenang & menenangkan",
+    section_chat_mode: "MOD PAPARAN SEMBANG",
+    chat_mode_companion: "Paparan Teman",
+    chat_mode_companion_sub: "Patung di tengah & gelembung percakapan",
+    chat_mode_classic: "Sembang Klasik",
+    chat_mode_classic_sub: "Rentetan mesej yang boleh tatal sepenuhnya",
+    section_palette: "PALET WARNA MENENANGKAN",
+    section_text_size: "SAIZ TEKS & KEBOLEHAKSESAN",
+    appearance_text_scale: "Faktor skala teks",
+    a11y_text_slider: "Peluncur skala saiz teks",
+    appearance_preview_name: "Teman ONY",
+    appearance_preview_time: "Baru sebentar",
+    notifications_title: "Tetapan Pemberitahuan",
+    notifications_sub: "Daftar masuk harian, waktu senyap & amaran",
+    section_daily_checkin: "DAFTAR KESEJAHTERAAN HARIAN",
+    notif_daily_label: "Peringatan Harian",
+    notif_reminder_time: "Masa Peringatan",
+    section_quiet_hours: "WAKTU SENYAP & TIDUR",
+    notif_quiet_label: "Waktu Senyap",
+    notif_sleep_from: "Masa Tidur (Dari)",
+    notif_wake_until: "Masa Bangun (Hingga)",
+    notif_quiet_bypass_note: "Amaran kenalan dipercayai kecemasan sentiasa melangkau waktu senyap demi keselamatan.",
+    section_notif_categories: "KATEGORI PEMBERITAHUAN",
+    notif_cat_reminders: "Peringatan & Refleksi",
+    notif_cat_community: "Interaksi Komuniti",
+    notif_cat_market: "Pasaran & Manfaat Kesihatan",
+    notif_cat_system: "Sistem & Keselamatan",
+    applock_enabled_toast: "Kunci Aplikasi diaktifkan dan dijamin dengan hash PIN!",
+    applock_disabled_toast: "Kunci Aplikasi dilumpuhkan",
+    applock_title: "Kunci Aplikasi & Keselamatan",
+    applock_sub: "Lindungi diari peribadi dan sembang teman anda",
+    section_security: "PERLINDUNGAN KESELAMATAN",
+    applock_enable_label: "Aktifkan Kunci Aplikasi",
+    section_passcode: "PIN KOD AKSES",
+    applock_hashed_hint: "•••• (Dicincang secara kriptografi)",
+    applock_enter_pin: "Masukkan PIN 4 Digit",
+    applock_confirm_pin: "Sahkan PIN 4 Digit",
+    section_biometric: "BUKA KUNCI BIOMETRIK",
+    biometric_label: "Pengesahan Biometrik",
+    section_lock_timeout: "LAMPAU MASA KUNCI",
+    sound_title: "Bunyi & Haptik",
+    sound_sub: "Isyarat audio, maklum balas sentuhan & kelantangan suara",
+    section_sound_haptics: "MAKLUM BALAS SENTUHAN & AUDIO",
+    sound_effects_label: "Kesan Bunyi",
+    signin_title: "Kaedah log masuk yang dipautkan ke akaun ONY anda",
+    section_signin_methods: "KAEDAH LOG MASUK AKTIF",
+    signin_email_pw: "Emel & Kata Laluan",
+    signin_not_set: "Belum ditetapkan",
+    signin_google: "Akaun Google",
+    signin_google_active: "Log masuk dengan Google aktif",
+    signin_google_not_connected: "Tidak disambungkan",
+    signin_updating: "Mengemas kini...",
+    signin_connecting: "Menyambungkan...",
+    delete_title: "Padam Akaun",
+    delete_sub: "Pemadaman kekal dan tidak boleh diundur",
+    delete_warning: "Amaran: Tindakan ini tidak boleh diundur",
+    delete_item_journal: "Semua entri jurnal peribadi, foto, dan refleksi diari sulit",
+    delete_item_mood: "Semua log mood harian dan laporan trend emosi mingguan",
+    delete_item_memory: "Semua ingatan perbualan chatbot dan vault konteks AI yang disimpan",
+    delete_item_community: "Semua mesej cahaya komuniti, siaran tanpa nama, dan pelukan",
+    delete_item_vouchers: "Semua baucar kesihatan dan pas digital rakan yang dituntut",
+    delete_erasing: "Memadam Data...",
+    delete_cta: "Padam Akaun Saya Secara Kekal",
+    delete_final_title: "Pengesahan Akhir",
+    delete_password_label: "Sahkan Kata Laluan (jika diperlukan)",
+    delete_password_placeholder: "Masukkan kata laluan anda",
+    delete_erasing2: "Memadam...",
+    delete_confirm_cta: "Ya, Padam Semua",
+    export_title: "Eksport Data Saya",
+    export_sub: "Muat turun sejarah kesihatan anda sepenuhnya",
+    export_cta: "Muat Turun Arkib Kesihatan Peribadi",
+    export_item_profile: "Metadata profil, tetapan & keutamaan",
+    export_item_mood: "Daftar masuk mood harian & perbualan teman AI",
+    export_item_journal: "Rak jurnal digital, buku, entri & pautan foto",
+    export_item_vouchers: "Tuntutan baucar, pelengkapan toolkit & siaran komuniti",
+    export_done: "✓ Arkib dimuat turun ke peranti anda!",
+    feedback_general: "Pengalaman Umum",
+    feedback_bug: " pepijat atau Glitch",
+    feedback_send: "Hantar Maklum Balas",
+    feedback_report: "Laporkan Masalah",
+    feedback_ideas: "Kongsi idea atau refleksi",
+    feedback_let_know: "Beritahu kami jika ada yang tidak berfungsi atau boleh diperbaiki.",
+    feedback_screenshot: "Tangkapan Skrin (pilihan)",
+    feedback_alt_screenshot: "Tangkapan skrin dilampirkan",
+    feedback_attach: "Lampirkan Tangkapan Skrin",
+    feedback_submit: "Hantar Maklum Balas",
+    feedback_submit_report: "Hantar Laporan",
+    legal_terms_title: "Terma Perkhidmatan",
+    legal_terms_sub: "Perjanjian penggunaan dan garis panduan platform",
+    legal_privacy_title: "Dasar Privasi",
+    legal_privacy_sub: "PDPA Malaysia & keselamatan data pengguna",
+    settings_default_name: "Ahli ONY",
+    settings_header_default_sub: "Edit profil & keutamaan peribadi",
+    settings_header_edit: "Edit",
+    a11y_profile_tap_edit: "Profil: {name}. Ketik untuk edit profil.",
+    profile_initials_btn: "Nama Awalan",
+    profile_label_username: "Nama Paparan",
+    profile_err_username_required: "Nama pengguna diperlukan",
+    profile_err_username_min: "Nama pengguna mestilah sekurang-kurangnya 2 aksara",
+    profile_err_username_max: "Nama pengguna mestilah paling banyak 30 aksara",
+    profile_username_hint: "Dipaparkan pada siaran cahaya komuniti, tandatangan jurnal, dan ucapan teman (2-30 aksara).",
+    profile_label_pref_name: "Nama Pilihan / Nama Panggilan (Pilihan)",
+    profile_label_bio: "Bio & Nota Peribadi",
+    profile_label_age: "Julat Umur (Pilihan)",
+    profile_label_pronouns: "Ganti Nama (Pilihan)",
+    profile_age_18_24: "18 - 24 tahun",
+    profile_age_25_34: "25 - 34 tahun",
+    profile_age_35_44: "35 - 44 tahun",
+    profile_age_45: "45+ tahun",
+    profile_keep_editing: "Teruskan Mengedit",
+    profile_discard_btn: "Buang Perubahan",
+    profile_discard_desc: "Terdapat perubahan profil yang belum disimpan. Keluar sekarang akan kehilankan semua suntingan anda.",
+    profile_toast_image_only: "Sila pilih fail imej (PNG, JPG, WebP)",
+    profile_toast_photo_selected: "Foto dipilih. Ketik Simpan untuk muat naik.",
+    profile_toast_signin: "Sila log masuk untuk menyimpan profil anda.",
+    profile_toast_saved: "Profil berjaya dikemas kini!",
+    profile_toast_save_failed: "Tidak dapat menyimpan perubahan profil. Sila cuba lagi.",
+    appearance_title: "Penampilan",
+    theme_mode_light: "Cerah",
+    theme_mode_dark: "Gelap",
+    theme_mode_system: "Sistem",
+    theme_mode_matches_device: "Sama seperti peranti anda ({mode})",
+    appearance_chat_intro: "Pilih bagaimana ONY dipaparkan semasa berbual. Anda boleh tukar pada bila-bila masa tanpa kehilangan perbualan.",
+    appearance_palette_note: "Setiap palet mempunyai varian cerah dan gelap yang ditala khas untuk keselesaan dan kebolehaksesan.",
+    appearance_scale_small: "Kecil (85%)",
+    appearance_scale_default: "Lalai (100%)",
+    appearance_scale_large: "Besar (115%)",
+    appearance_scale_xl: "XL (130%)",
+    appearance_scale_name_small: "Kecil",
+    appearance_scale_name_default: "Lalai",
+    appearance_scale_name_large: "Besar",
+    appearance_scale_name_extra_large: "Sangat Besar",
+    appearance_tick_85: "85% (Kecil)",
+    appearance_tick_100: "100% (Lalai)",
+    appearance_tick_115: "115% (Besar)",
+    appearance_tick_150: "150% (Maks)",
+    appearance_live_preview: "PRATONTON BACAAN LANGSUNG",
+    appearance_preview_text: "Hai! Saya di sini bersama anda. Tarik nafas perlahan—kita boleh perlahankan rentak dan refleksi mengikut rentak anda sendiri.",
+    appearance_preview_mood: "Mood: Tenang & Berpusat",
+    appearance_toast_mode: "Ditukar ke mod {mode}",
+    appearance_toast_companion_mode: "Paparan sembang ditetapkan ke mod Teman",
+    appearance_toast_classic_mode: "Paparan sembang ditetapkan ke mod sembang Klasik",
+    appearance_toast_theme: "Tema ditetapkan ke {name}",
+    appearance_toast_text_size: "Saiz teks ditetapkan ke {scale}",
+    notif_daily_desc: "Terima peringatan lembut untuk merekod perasaan harian anda",
+    notif_status_on_reminders: "Buka · peringatan dijadualkan",
+    notif_status_off: "Tutup · dilumpuhkan",
+    notif_quiet_desc: "Bisukan pemberitahuan bunyi bukan segera semasa rehat",
+    notif_status_on_quiet: "Buka · waktu senyap aktif",
+    notif_status_off_standard: "Tutup · amaran standard",
+    notif_cat_reminders_desc: "Daftar masuk minda, gesaan diari & rehat pernafasan",
+    notif_cat_community_desc: "Apabila orang lain memeluk atau mengomen siaran tanpa nama anda",
+    notif_cat_market_desc: "Diskaun pelajar baharu & baucar rakan kesihatan",
+    notif_cat_system_desc: "Keselamatan akaun, versi baharu & permintaan dipercayai",
+    notif_status_on_active: "Buka · pemberitahuan aktif",
+    notif_status_off_muted: "Tutup · dibisukan",
+    applock_err_pin_digits: "PIN mestilah tepat 4 digit",
+    applock_err_pin_mismatch: "PIN tidak sepadan",
+    applock_pin_active: "Kod 4 Digit Aktif (Dijamin SHA-256)",
+    applock_change_pin: "Tukar PIN",
+    applock_enable_desc: "Perlukan kod atau pengesahan biometrik untuk membuka ONY",
+    applock_status_on: "Buka · perlindungan kod aktif",
+    applock_status_off: "Tutup · tidak berkunci",
+    biometric_desc: "Buka kunci dengan Face ID, Touch ID atau cap jari",
+    biometric_status_on: "Buka · buka kunci biometrik diaktifkan",
+    biometric_status_off: "Tutup · kod sahaja",
+    applock_timeout_immediately: "Serta-merta",
+    applock_timeout_immediately_desc: "Kunci setiap kali bertukar aplikasi",
+    applock_timeout_1min: "Selepas 1 minit",
+    applock_timeout_1min_desc: "Tempoh tangguh singkat",
+    applock_timeout_5min: "Selepas 5 minit",
+    applock_timeout_5min_desc: "Tempoh tangguh lanjutan",
+    sound_saved_toast: "Keutamaan bunyi & haptik disimpan",
+    sound_haptic_toast: "Denyutan getaran haptik diaktifkan!",
+    sound_haptic_unsupported: "Haptik tidak disokong oleh pelayar / perkakasan ini",
+    sound_haptic_label: "Getaran Haptik",
+    sound_haptic_desc: "Getaran sentuhan lembut apabila menekan butang utama",
+    sound_haptic_status_on: "Buka · getaran diaktifkan",
+    sound_haptic_status_off: "Tutup · dilumpuhkan",
+    sound_effects_desc: "Bunyi loceng menenangkan apabila melengkapkan daftar masuk atau menyimpan nota jurnal",
+    sound_status_on: "Buka · bunyi diaktifkan",
+    sound_status_off: "Tutup · dibisukan",
+    sound_test_vibration: "Uji Getaran",
+    sound_test_vibration_desc: "Sahkan motor haptik peranti",
+    sound_vibrate_now: "Getar Sekarang",
+    section_voice_volume: "KELANTANGAN SUARA ONY",
+    sound_volume_label: "Tahap Kelantangan Suara",
+    a11y_volume_slider: "Peluncur kelantangan suara ONY",
+    sound_volume_hint: "Mengawal kelantangan main balik bacaan untuk respons ONY dan refleksi audio.",
+    section_ambient: "MUZIK AMBIEN MENENANGKAN",
+    sound_ambient_title: "Pemain Landskap Bunyi Ambien",
+    sound_ambient_sub: "Dengar hujan, anak sungai lembut, kafe lo-fi, atau mangkuk nyanyian Tibet",
+    password_change_title: "Tukar Kata Laluan",
+    password_change_sub: "Kemas kini kredensial akses akaun anda",
+    password_err_google: "Akaun anda menggunakan log masuk Google. Uruskan kata laluan anda melalui akaun Google anda.",
+    password_err_current_required: "Sila masukkan kata laluan semasa anda.",
+    password_err_min: "Kata laluan baharu mestilah sekurang-kurangnya 6 aksara.",
+    password_err_mismatch: "Kata laluan baharu tidak sepadan.",
+    password_err_wrong: "Kata laluan semasa tidak betul.",
+    password_err_weak: "Kata laluan baharu terlalu lemah. Guna sekurang-kurangnya 6 aksara.",
+    password_err_relogin: "Sila log keluar dan log masuk semula sebelum menukar kata laluan.",
+    password_err_generic: "Tidak dapat mengemas kini kata laluan.",
+    password_toast_updated: "Kata laluan berjaya dikemas kini!",
+    password_toast_no_email: "Tiada alamat emel dikaitkan dengan akaun ini.",
+    password_toast_reset_sent: "Emel tetapan semula kata laluan dihantar ke {email}",
+    password_toast_reset_failed: "Tidak dapat menghantar emel tetapan semula kata laluan.",
+    password_label_current: "Kata Laluan Semasa",
+    password_label_new: "Kata Laluan Baharu (min 6 aksara)",
+    password_label_confirm: "Sahkan Kata Laluan Baharu",
+    password_ph_current: "Masukkan kata laluan semasa",
+    password_ph_new: "Masukkan kata laluan baharu",
+    password_ph_confirm: "Taip semula kata laluan baharu",
+    a11y_toggle_password: "Togol keterlihatan kata laluan",
+    password_reset_hint: "Berdaftar untuk {email}. Terlupa kata laluan semasa?",
+    password_reset_sending: "Menghantar emel tetapan semula...",
+    password_reset_send: "Hantar emel tetapan semula kata laluan",
+    password_updating: "Mengemas Kini Kata Laluan...",
+    password_update_btn: "Kemas Kini Kata Laluan",
+    signin_accounts_title: "Akaun Bersambung",
+    signin_toast_google_off: "Akaun Google diputuskan",
+    signin_toast_google_on: "Akaun Google disambungkan!",
+    signin_toast_google_failed: "Tidak dapat mengemas kini sambungan Google.",
+    signin_not_registered: "Belum berdaftar",
+    signin_connected: "Bersambung",
+    signin_disconnect: "Putuskan",
+    signin_connect: "Sambungkan",
+    signin_callout: "Akaun bersambung membolehkan anda log masuk merentas peranti sambil mengekalkan jurnal dan perbualan sulit Firestore anda disegerakkan.",
+    delete_intro: "Memadam akaun anda akan terus dan kekal memadamkan semua rekod kesihatan peribadi yang disimpan dengan ONY:",
+    delete_type_confirm: "Untuk sahkan pemadaman, taip DELETE di bawah:",
+    delete_type_placeholder: "Taip \"DELETE\"",
+    delete_final_desc: "Adakah anda benar-benar pasti? Akaun, diari sulit dan sejarah emosi anda akan dipadam kekal sekarang juga.",
+    delete_err_reauth_pw: "Demi keselamatan, sila masukkan kata laluan akaun anda untuk sahkan pemadaman.",
+    delete_err_reauth_popup: "Sila sahkan pengesahan semula dalam tetingkap timbul untuk memadam akaun anda.",
+    delete_err_generic: "Tidak dapat memadam akaun pada masa ini.",
+    export_request_btn: "Permintaan & Muat Turun Data",
+    export_fetching: "Mendapatkan arkib Firestore...",
+    export_intro: "ONY menghormati kedaulatan digital anda. Muat turun arkib JSON lengkap terus daripada rekod akaun Firestore anda.",
+    export_toast_signin: "Sila log masuk untuk mengeksport arkib akaun anda.",
+    export_toast_done: "Eksport data berjaya dimuat turun!",
+    export_toast_failed: "Tidak dapat mengeksport data pengguna.",
+    feedback_label_category: "Kategori",
+    feedback_label_message: "Mesej",
+    feedback_cat_companion: "Chatbot / Teman",
+    feedback_cat_journal: "Jurnal & Diari Digital",
+    feedback_cat_community_lights: "Cahaya Komuniti",
+    feedback_cat_design: "Reka Bentuk & Kebolehgunaan",
+    feedback_cat_other: "Fikiran Lain",
+    feedback_cat_audio: "Masalah Audio / Muzik",
+    feedback_cat_sync: "Masalah Penyegerakan atau Log Masuk",
+    feedback_cat_visual: "Kecacatan Visual / Susun Atur",
+    feedback_cat_crash: "Rosak atau Tidak Bertindak Balas",
+    feedback_cat_other_issue: "Masalah Lain",
+    feedback_ph_feedback: "Beritahu kami apa yang anda suka tentang ONY atau apa yang boleh menjadikan pengalaman anda lebih baik...",
+    feedback_ph_report: "Sila huraikan apa yang tidak kena, langkah yang menyebabkannya, atau apa yang anda jangkakan...",
+    feedback_remove: "Buang",
+    feedback_sending: "Menghantar...",
+    feedback_toast_image: "Sila pilih fail imej.",
+    feedback_toast_message: "Sila masukkan mesej ringkas yang menerangkan pandangan anda.",
+    feedback_toast_signin: "Sila log masuk untuk menghantar maklum balas atau laporan masalah.",
+    feedback_toast_thanks: "Terima kasih! Maklum balas anda telah disimpan.",
+    feedback_toast_reported: "Terima kasih atas laporan anda. Tiket anda telah direkodkan.",
+    feedback_toast_failed: "Tidak dapat menghantar mesej anda. Sila cuba lagi.",
+    terms_s1_title: "1. Tujuan Platform",
+    terms_s1_body: "ONY ialah teman kesihatan emosi yang direka untuk menyokong golongan muda di Malaysia melalui daftar masuk perbualan refleksi, catatan diari peribadi, dan galakan rakan sebaya. ONY bukan peranti perubatan atau pembekal penjagaan kesihatan psikiatrik.",
+    terms_s2_title: "2. Notis Bukan Kecemasan",
+    terms_s2_body: "Jika anda atau seseorang yang anda kenali berada dalam bahaya teruk, mengalami pemikiran untuk membunuh diri, atau memerlukan campur tangan segera, sila hubungi talian krisis 24/7 tempatan seperti Befrienders KL (03-7627 2929) atau Talian Kasih (15999) dengan segera.",
+    terms_s3_title: "3. Piawaian Komuniti",
+    terms_s3_body: "Semua refleksi komuniti dan interaksi cahaya mestilah berpegang pada sikap mesra, hormat-menghormati, dan toleransi sifar terhadap gangguan, pendedahan maklumat peribadi, promosi mencederakan diri, atau ucap kebencian.",
+    terms_s4_title: "4. Harta Intelek & Lesen",
+    terms_s4_body: "Entri diari peribadi dan refleksi mood anda kekal menjadi hak milik eksklusif anda. ONY tidak menjual data pengguna.",
+    privacy_s1_title: "1. Komitmen Perlindungan Data",
+    privacy_s1_body: "ONY mematuhi Akta Perlindungan Data Peribadi Malaysia (PDPA 2010). Kami mengendalikan daftar mood emosi, entri diari, dan perbualan teman anda dengan kerahsiaan ketat dan keselamatan hujung-ke-hujung.",
+    privacy_s2_title: "2. Apa yang Kami Kumpulkan",
+    privacy_s2_body: "Kami mengumpulkan nama paparan dan emel yang anda pilih untuk berikan, keutamaan persona teman pilihan anda, serta entri diari sulit anda yang disimpan dalam subkoleksi pengguna terasing anda.",
+    privacy_s3_title: "3. Tiada Perjualan Data",
+    privacy_s3_body: "ONY tidak menjual, menyewakan atau menukar sejarah emosi, refleksi diari, atau trend daftar masuk anda kepada pengiklan atau broker data.",
+    privacy_s4_title: "4. Hak Anda: Akses & Pemadaman",
+    privacy_s4_body: "Anda mempunyai hak mutlak untuk mengeksport arkib data anda atau memohon pemadaman akaun sepenuhnya pada bila-bila masa melalui halaman Tetapan.",
+    auth_invite_eyebrow: "Pautan Jemputan Kenalan Dipercayai",
+    auth_invite_title: "{name} menjemput anda menjadi Kenalan Kecemasan mereka",
+    auth_invite_lead: "Log masuk atau cipta akaun ONY untuk menghantar permohonan anda kepada {name}.",
+    auth_err_valid_email: "Masukkan alamat emel yang sah.",
+    auth_err_phone: "Sila masukkan nombor telefon yang sah untuk disimpan sebagai kenalan kecemasan.",
+    auth_err_password_min: "Kata laluan mestilah sekurang-kurangnya 6 aksara.",
+    auth_err_password_mismatch: "Kata laluan tidak sepadan.",
+    auth_err_display_name: "Masukkan nama paparan dengan sekurang-kurangnya 2 aksara.",
+    auth_err_emergency_phone: "Sila masukkan nombor telefon kecemasan yang sah.",
+    auth_forgot_email_hint: "Masukkan emel yang dikaitkan dengan akaun anda.",
+    auth_forgot_notice: "Pautan tetapan semula kata laluan telah dihantar ke {email}. Sila semak peti masuk anda.",
+    auth_consent_footnote: "ONY komited terhadap keselamatan pengguna, kecerdasan buatan beretika, dan privasi data.",
+    alt_ony_logo: "Logo rasmi ONY",
+    alt_ony_mascot: "Maskot kucing rasmi ONY bersama daun hijau",
+    admin_reports_title: "Laporan Penyederhanaan",
+    admin_reports_sub: "Barisan admin sahaja · laporan terbuka",
+    admin_checking: "Menyemak kebenaran admin…",
+    admin_required_title: "Akses admin diperlukan",
+    admin_required_desc: "Skrin ini hanya kelihatan kepada akaun dengan peranan admin.",
+    admin_loading: "Memuatkan laporan…",
+    admin_no_reports: "Tiada laporan terbuka",
+    admin_all_clear: "Semua selamat buat masa ini.",
+    admin_mark_reviewed: "Tanda telah disemak",
+    admin_mark_actioned: "Tanda telah bertindak",
+    admin_report_updated: "Laporan dikemas kini.",
+    admin_report_failed: "Gagal mengemas kini laporan. Semak kebenaran admin anda.",
+    admin_anonymous_note: "Pelapor kekal tanpa nama kepada pengguna yang dilaporkan.",
+    a11y_clear_area_search: "Kosongkan carian kawasan",
+    a11y_clear_search: "Kosongkan carian",
+    a11y_select_mascot: "Pilih maskot teman",
+    a11y_available_online: "Tersedia & dalam talian",
+    a11y_pause_calming: "Jeda audio menenangkan",
+    a11y_play_calming: "Main audio menenangkan",
+    a11y_pause_voice: "Jeda mesej suara",
+    a11y_play_voice: "Main mesej suara",
+    a11y_pause_preview: "Jeda pratonton",
+    a11y_play_preview: "Main pratonton",
+    a11y_start_recording: "Mula merakam audio",
+    a11y_stop_recording: "Hentikan rakaman audio",
+    a11y_dismiss_notice: "Tutup notis",
+    a11y_switch_keyboard: "Tukar ke papan kekunci taipan",
+    a11y_memory_preview: "Pratonton memori",
+    a11y_main_navigation: "Navigasi utama",
+    a11y_open_maps: "Buka navigasi langsung dalam Google Maps",
+    error_globe: "Globe komuniti menghadapi masalah",
+    error_posts: "Siaran komuniti menghadapi masalah",
+    error_node: "Skrin nod anda menghadapi masalah",
+    error_back_garden: "Kembali ke taman",
+    voice_done_recording: "Rakaman selesai",
+    phone_ph: "cth. +60 1X-XXX XXXX",
+    logs_download_btn: "Muat turun fail .log standard",
+    logs_refresh_btn: "Muat semula aliran log",
+    logs_label_id: "ID:",
+    logs_label_user: "Pengguna:",
+    logs_label_platform: "Platform:",
+    menu_section_account: "AKAUN",
+    menu_account_sub: "Nama paparan, avatar, bio & ganti nama",
+    menu_password_sub: "Kemas kini kredensial log masuk",
+    menu_connected_sub: "Google, Apple & emel berdaftar",
+    menu_section_preferences: "KEUTAMAAN",
+    menu_appearance_sub: "Tema warna & peluncur saiz teks",
+    menu_sound_sub: "Isyarat audio, getaran sentuhan & kelantangan suara",
+    menu_section_privacy: "PRIVASI & KESELAMATAN",
+    menu_applock_sub: "Kod PIN & pengesahan biometrik",
+    menu_section_support: "SOKONGAN",
+    menu_feedback_sub: "Kongsi idea dan refleksi dengan pasukan ONY",
+    menu_report_sub: "Laporkan kerosakan, ralat penyegerakan atau masalah",
+    menu_section_about: "TENTANG",
+    menu_terms_sub: "Terma, syarat & peraturan platform",
+    menu_privacy_sub: "PDPA Malaysia & piawaian privasi pengguna",
+    menu_section_data: "DATA",
+    menu_export_sub: "Muat turun arkib kesihatan peribadi lengkap",
+    menu_delete_sub: "Padam akaun dan semua data secara kekal",
+    menu_logout_sub: "Log keluar akaun ONY",
+    menu_logout_title: "Log Keluar dari ONY?",
+    menu_logout_desc: "Adakah anda pasti mahu log keluar? Anda perlu log masuk semula untuk mengakses diari sulit, daftar masuk, dan sembang teman anda.",
+    menu_logout_cancel: "Batal",
+    menu_logout_confirm: "Log Keluar",
+    invite_paste_ph: "Tampal pautan https://.../?inviteTrusted=... di sini",
+    invite_label_account: "Akaun ONY:",
+    applock_screen_title: "Kunci Aplikasi ONY",
   },
 
   "中文": {
@@ -2682,6 +3837,391 @@ export const translations: Record<AppLanguage, TranslationDictionary> = {
     community_transcribing: "正在获取语音文字…",
     community_voice_transcript: "语音文字转写",
     community_translate_transcript: "翻译语音内容",
+    profile_edit_title: "编辑资料",
+    profile_edit_sub: "自定义您的个人形象与外观",
+    a11y_go_back: "返回",
+    a11y_save_profile: "保存资料修改",
+    saving: "保存中…",
+    alt_avatar_preview: "头像预览",
+    profile_upload_photo: "上传照片",
+    profile_choose_preset: "选择预设头像",
+    profile_name_placeholder: "例如：Nadia",
+    profile_pronoun_placeholder: "例如：Lex",
+    profile_name_helper: "ONY 在温暖对话中对您的称呼。",
+    profile_bio_placeholder: "写几句关于自己的话、让您安心的事物，或当前的关注点……",
+    profile_age_under18: "未满 18 岁",
+    profile_age_not_say: "不便透露",
+    profile_pronoun_she: "她 / 她",
+    profile_pronoun_he: "他 / 他",
+    profile_pronoun_they: "TA / TA",
+    profile_pronoun_custom: "自定义…",
+    profile_pronoun_input: "输入您的代词（例如 ze/zir）",
+    profile_email_row: "注册账号邮箱",
+    companion_preset_title: "选择陪伴伙伴",
+    companion_preset_sub: "为您的资料选择一个友好的伙伴形象",
+    profile_discard_changes: "放弃修改？",
+    appearance_sub: "主题模式、配色与阅读字号",
+    section_theme_mode: "主题模式",
+    theme_mode_daylight: "清晰温暖的日光",
+    theme_mode_contrast: "柔和安宁的对比",
+    section_chat_mode: "聊天显示模式",
+    chat_mode_companion: "伙伴视图",
+    chat_mode_companion_sub: "居中玩偶与对话气泡",
+    chat_mode_classic: "经典聊天",
+    chat_mode_classic_sub: "完整滚动的消息列表",
+    section_palette: "舒缓解压配色",
+    section_text_size: "字号与无障碍",
+    appearance_text_scale: "字号缩放比例",
+    a11y_text_slider: "字号缩放滑块",
+    appearance_preview_name: "ONY 伙伴",
+    appearance_preview_time: "刚刚",
+    notifications_title: "通知设置",
+    notifications_sub: "每日打卡、静音时段与提醒",
+    section_daily_checkin: "每日心情打卡",
+    notif_daily_label: "每日提醒",
+    notif_reminder_time: "提醒时间",
+    section_quiet_hours: "静音时段与睡眠",
+    notif_quiet_label: "静音时段",
+    notif_sleep_from: "入睡时间（从）",
+    notif_wake_until: "起床时间（至）",
+    notif_quiet_bypass_note: "出于安全考虑，紧急信任联系人提醒始终不受静音时段限制。",
+    section_notif_categories: "通知类别",
+    notif_cat_reminders: "提醒与反思",
+    notif_cat_community: "社区互动",
+    notif_cat_market: "市集与健康福利",
+    notif_cat_system: "系统与安全",
+    applock_enabled_toast: "应用锁已启用并以 PIN 哈希保护！",
+    applock_disabled_toast: "应用锁已停用",
+    applock_title: "应用锁与安全",
+    applock_sub: "保护您的私人日记与伙伴对话",
+    section_security: "安全防护",
+    applock_enable_label: "启用应用锁",
+    section_passcode: "访问 PIN",
+    applock_hashed_hint: "••••（已加密哈希）",
+    applock_enter_pin: "输入 4 位 PIN",
+    applock_confirm_pin: "确认 4 位 PIN",
+    section_biometric: "生物识别解锁",
+    biometric_label: "生物识别验证",
+    section_lock_timeout: "自动上锁延迟",
+    sound_title: "声音与触感",
+    sound_sub: "音频提示、触感反馈与音量",
+    section_sound_haptics: "触感与音频反馈",
+    sound_effects_label: "音效",
+    signin_title: "已关联到您 ONY 账号的登录方式",
+    section_signin_methods: "已启用的登录方式",
+    signin_email_pw: "邮箱与密码",
+    signin_not_set: "未设置",
+    signin_google: "Google 账号",
+    signin_google_active: "Google 登录已启用",
+    signin_google_not_connected: "未连接",
+    signin_updating: "更新中…",
+    signin_connecting: "连接中…",
+    delete_title: "删除账号",
+    delete_sub: "不可逆的永久删除",
+    delete_warning: "警告：此操作无法撤销",
+    delete_item_journal: "所有私人日记条目、照片与私密随想",
+    delete_item_mood: "所有每日心情记录与每周情绪趋势报告",
+    delete_item_memory: "所有已保存的聊天记忆与 AI 情境库",
+    delete_item_community: "所有社区暖光消息、匿名帖子与拥抱",
+    delete_item_vouchers: "所有已领取的健康礼券与合作伙伴通行证",
+    delete_erasing: "正在清除数据…",
+    delete_cta: "永久删除我的账号",
+    delete_final_title: "最终确认",
+    delete_password_label: "确认密码（如需要）",
+    delete_password_placeholder: "输入您的密码",
+    delete_erasing2: "正在删除…",
+    delete_confirm_cta: "是的，全部删除",
+    export_title: "导出我的数据",
+    export_sub: "下载您完整的健康记录",
+    export_cta: "下载个人健康档案",
+    export_item_profile: "资料、设置与偏好",
+    export_item_mood: "每日心情打卡与 AI 伙伴对话",
+    export_item_journal: "数字日记书架、本册、条目与照片链接",
+    export_item_vouchers: "礼券领取、工具包完成记录与社区帖子",
+    export_done: "✓ 档案已下载到您的设备！",
+    feedback_general: "整体体验",
+    feedback_bug: "故障或异常",
+    feedback_send: "发送反馈",
+    feedback_report: "报告问题",
+    feedback_ideas: "分享想法或感想",
+    feedback_let_know: "如果哪里不对劲或体验不佳，请告诉我们。",
+    feedback_screenshot: "截图（可选）",
+    feedback_alt_screenshot: "已附截图",
+    feedback_attach: "附加截图",
+    feedback_submit: "提交反馈",
+    feedback_submit_report: "提交报告",
+    legal_terms_title: "服务条款",
+    legal_terms_sub: "使用协议与平台规范",
+    legal_privacy_title: "隐私政策",
+    legal_privacy_sub: "马来西亚 PDPA 与用户数据安全",
+    settings_default_name: "ONY 会员",
+    settings_header_default_sub: "编辑资料与个人偏好",
+    settings_header_edit: "编辑",
+    a11y_profile_tap_edit: "资料：{name}。点按可编辑资料。",
+    profile_initials_btn: "首字母",
+    profile_label_username: "显示名称",
+    profile_err_username_required: "请填写用户名",
+    profile_err_username_min: "用户名至少需要 2 个字符",
+    profile_err_username_max: "用户名最多 30 个字符",
+    profile_username_hint: "将显示在社区暖光帖子、日记署名与伙伴问候中（2–30 个字符）。",
+    profile_label_pref_name: "偏好称呼 / 昵称（可选）",
+    profile_label_bio: "简介与个人笔记",
+    profile_label_age: "年龄段（可选）",
+    profile_label_pronouns: "代词（可选）",
+    profile_age_18_24: "18 – 24 岁",
+    profile_age_25_34: "25 – 34 岁",
+    profile_age_35_44: "35 – 44 岁",
+    profile_age_45: "45 岁及以上",
+    profile_keep_editing: "继续编辑",
+    profile_discard_btn: "放弃修改",
+    profile_discard_desc: "您的资料还有未保存的修改。现在离开将丢失已做的编辑。",
+    profile_toast_image_only: "请选择图片文件（PNG、JPG、WebP）",
+    profile_toast_photo_selected: "已选择照片。点按“保存”以上传。",
+    profile_toast_signin: "请先登录再保存您的资料。",
+    profile_toast_saved: "资料更新成功！",
+    profile_toast_save_failed: "无法保存资料修改，请重试。",
+    appearance_title: "外观",
+    theme_mode_light: "浅色",
+    theme_mode_dark: "深色",
+    theme_mode_system: "跟随系统",
+    theme_mode_matches_device: "跟随您的设备设置（{mode}）",
+    appearance_chat_intro: "选择聊天时 ONY 的呈现方式。您可以随时切换，不会丢失对话记录。",
+    appearance_palette_note: "每套配色均精心调校了浅色与深色版本，兼顾舒适与无障碍。",
+    appearance_scale_small: "小（85%）",
+    appearance_scale_default: "标准（100%）",
+    appearance_scale_large: "大（115%）",
+    appearance_scale_xl: "特大（130%）",
+    appearance_scale_name_small: "小",
+    appearance_scale_name_default: "标准",
+    appearance_scale_name_large: "大",
+    appearance_scale_name_extra_large: "特大",
+    appearance_tick_85: "85%（小）",
+    appearance_tick_100: "100%（标准）",
+    appearance_tick_115: "115%（大）",
+    appearance_tick_150: "150%（最大）",
+    appearance_live_preview: "实时阅读预览",
+    appearance_preview_text: "你好！我在这里陪着你。慢慢深呼吸——我们可以按你的节奏放慢下来，一起静静回顾。",
+    appearance_preview_mood: "心情：平静安定",
+    appearance_toast_mode: "已切换到{mode}模式",
+    appearance_toast_companion_mode: "聊天视图已切换为伙伴模式",
+    appearance_toast_classic_mode: "聊天视图已切换为经典聊天模式",
+    appearance_toast_theme: "主题已设为{name}",
+    appearance_toast_text_size: "字号已设为{scale}",
+    notif_daily_desc: "接收温柔提醒，记录每天的心情",
+    notif_status_on_reminders: "开 · 提醒已排程",
+    notif_status_off: "关 · 已停用",
+    notif_quiet_desc: "休息时静音非紧急声音通知",
+    notif_status_on_quiet: "开 · 静音时段生效",
+    notif_status_off_standard: "关 · 常规提醒",
+    notif_cat_reminders_desc: "正念打卡、日记提示与呼吸小憩",
+    notif_cat_community_desc: "当他人拥抱或评论您的匿名帖子",
+    notif_cat_market_desc: "最新学生优惠与健康伙伴礼券",
+    notif_cat_system_desc: "账号安全、新版本与信任联系人请求",
+    notif_status_on_active: "开 · 通知已启用",
+    notif_status_off_muted: "关 · 已静音",
+    applock_err_pin_digits: "PIN 必须为 4 位数字",
+    applock_err_pin_mismatch: "两次输入的 PIN 不一致",
+    applock_pin_active: "4 位密码已启用（SHA-256 加密）",
+    applock_change_pin: "更改 PIN",
+    applock_enable_desc: "解锁 ONY 需要密码或生物识别验证",
+    applock_status_on: "开 · 密码保护已生效",
+    applock_status_off: "关 · 未上锁",
+    biometric_desc: "使用面容 ID、触控 ID 或指纹解锁",
+    biometric_status_on: "开 · 生物识别解锁已启用",
+    biometric_status_off: "关 · 仅使用密码",
+    applock_timeout_immediately: "立即",
+    applock_timeout_immediately_desc: "切换应用即上锁",
+    applock_timeout_1min: "1 分钟后",
+    applock_timeout_1min_desc: "短暂宽限期",
+    applock_timeout_5min: "5 分钟后",
+    applock_timeout_5min_desc: "较长宽限期",
+    sound_saved_toast: "声音与触感偏好已保存",
+    sound_haptic_toast: "触感振动已触发！",
+    sound_haptic_unsupported: "此浏览器或设备不支持触感反馈",
+    sound_haptic_label: "触感振动",
+    sound_haptic_desc: "点按主要按钮时的轻柔触感振动",
+    sound_haptic_status_on: "开 · 振动已启用",
+    sound_haptic_status_off: "关 · 已停用",
+    sound_effects_desc: "完成打卡或保存日记时的舒缓提示音",
+    sound_status_on: "开 · 声音已启用",
+    sound_status_off: "关 · 已静音",
+    sound_test_vibration: "测试振动",
+    sound_test_vibration_desc: "验证设备的振动马达",
+    sound_vibrate_now: "立即振动",
+    section_voice_volume: "ONY 语音音量",
+    sound_volume_label: "语音音量级别",
+    a11y_volume_slider: "ONY 语音音量滑块",
+    sound_volume_hint: "控制 ONY 回复与语音反思的朗读播放音量。",
+    section_ambient: "舒缓解压背景音乐",
+    sound_ambient_title: "环境音播放器",
+    sound_ambient_sub: "聆听雨声、潺潺溪流、lo-fi 咖啡馆或西藏颂钵",
+    password_change_title: "更改密码",
+    password_change_sub: "更新您的账号登录凭据",
+    password_err_google: "您的账号使用 Google 登录，请通过 Google 账号管理密码。",
+    password_err_current_required: "请输入当前密码。",
+    password_err_min: "新密码至少需要 6 个字符。",
+    password_err_mismatch: "两次输入的新密码不一致。",
+    password_err_wrong: "当前密码不正确。",
+    password_err_weak: "新密码过于简单，请至少使用 6 个字符。",
+    password_err_relogin: "更改密码前请先退出登录并重新登录。",
+    password_err_generic: "无法更新密码。",
+    password_toast_updated: "密码更新成功！",
+    password_toast_no_email: "此账号未关联邮箱地址。",
+    password_toast_reset_sent: "重置密码邮件已发送至 {email}",
+    password_toast_reset_failed: "无法发送重置密码邮件。",
+    password_label_current: "当前密码",
+    password_label_new: "新密码（至少 6 个字符）",
+    password_label_confirm: "确认新密码",
+    password_ph_current: "输入当前密码",
+    password_ph_new: "输入新密码",
+    password_ph_confirm: "再次输入新密码",
+    a11y_toggle_password: "切换密码可见性",
+    password_reset_hint: "已绑定 {email}。忘记当前密码？",
+    password_reset_sending: "正在发送重置邮件…",
+    password_reset_send: "发送重置密码邮件",
+    password_updating: "正在更新密码…",
+    password_update_btn: "更新密码",
+    signin_accounts_title: "已连接账号",
+    signin_toast_google_off: "已断开 Google 账号",
+    signin_toast_google_on: "已连接 Google 账号！",
+    signin_toast_google_failed: "无法更新 Google 连接。",
+    signin_not_registered: "未注册",
+    signin_connected: "已连接",
+    signin_disconnect: "断开",
+    signin_connect: "连接",
+    signin_callout: "连接账号后，您可以跨设备登录，同时保持私人 Firestore 日记与对话同步。",
+    delete_intro: "删除账号将立即且永久清除您存储在 ONY 的所有个人健康记录：",
+    delete_type_confirm: "为确认删除，请在下方输入 DELETE：",
+    delete_type_placeholder: "输入 “DELETE”",
+    delete_final_desc: "您确定吗？您的账号、私密日记与情绪记录将从此被永久删除。",
+    delete_err_reauth_pw: "出于安全考虑，请输入账号密码以确认删除。",
+    delete_err_reauth_popup: "请在弹窗中完成重新验证以删除您的账号。",
+    delete_err_generic: "目前无法删除账号。",
+    export_request_btn: "申请并下载数据",
+    export_fetching: "正在获取 Firestore 档案…",
+    export_intro: "ONY 尊重您的数字自主权。可直接从您的 Firestore 账号记录下载完整的 JSON 档案。",
+    export_toast_signin: "请先登录再导出您的账号档案。",
+    export_toast_done: "数据导出下载成功！",
+    export_toast_failed: "无法导出用户数据。",
+    feedback_label_category: "类别",
+    feedback_label_message: "内容",
+    feedback_cat_companion: "聊天机器人 / 伙伴",
+    feedback_cat_journal: "数字日记与手账",
+    feedback_cat_community_lights: "社区暖光",
+    feedback_cat_design: "设计与易用性",
+    feedback_cat_other: "其他想法",
+    feedback_cat_audio: "音频 / 音乐问题",
+    feedback_cat_sync: "同步或登录问题",
+    feedback_cat_visual: "视觉 / 布局缺陷",
+    feedback_cat_crash: "崩溃或无响应",
+    feedback_cat_other_issue: "其他问题",
+    feedback_ph_feedback: "告诉我们您喜欢 ONY 的哪些地方，或怎样能让体验更好……",
+    feedback_ph_report: "请描述出了什么问题、之前做了哪些操作，以及您期望看到的结果……",
+    feedback_remove: "移除",
+    feedback_sending: "正在发送…",
+    feedback_toast_image: "请选择图片文件。",
+    feedback_toast_message: "请简要描述您的反馈内容。",
+    feedback_toast_signin: "请先登录再提交反馈或问题报告。",
+    feedback_toast_thanks: "谢谢您！您的反馈已保存。",
+    feedback_toast_reported: "感谢您的报告，工单已记录。",
+    feedback_toast_failed: "无法提交您的信息，请重试。",
+    terms_s1_title: "一、平台宗旨",
+    terms_s1_body: "ONY 是一款情绪健康陪伴应用，通过反思性对话打卡、私人日记记录与同伴鼓励，支持马来西亚的年轻群体。ONY 并非医疗器械，也不是精神医疗服务提供者。",
+    terms_s2_title: "二、非紧急提示",
+    terms_s2_body: "如果您或您认识的人正处于严重危险、出现自杀念头或需要立即干预，请立刻拨打本地 24 小时危机热线，例如 Befrienders KL（03-7627 2929）或 Talian Kasih（15999）。",
+    terms_s3_title: "三、社区规范",
+    terms_s3_body: "所有社区分享与暖光互动必须秉持善意与相互尊重，绝不容忍骚扰、人肉搜索、宣扬自我伤害或仇恨言论。",
+    terms_s4_title: "四、知识产权与许可",
+    terms_s4_body: "您的私人日记条目与心情记录始终完全属于您个人所有。ONY 不会出售用户数据。",
+    privacy_s1_title: "一、数据保护承诺",
+    privacy_s1_body: "ONY 遵守马来西亚《个人资料保护法令》（PDPA 2010）。我们以严格保密与端到端安全的方式对待您的情绪打卡、日记条目与伙伴对话。",
+    privacy_s2_title: "二、我们收集的信息",
+    privacy_s2_body: "我们收集您自愿提供的显示名称与邮箱、您选择的伙伴形象偏好，以及存储在您独立用户子集合中的私人日记条目。",
+    privacy_s3_title: "三、零数据交易",
+    privacy_s3_body: "ONY 绝不向广告商或数据中介出售、出租或交易您的情绪记录、日记内容或打卡趋势。",
+    privacy_s4_title: "四、您的权利：访问与删除",
+    privacy_s4_body: "您拥有绝对权利，可随时通过“设置”页面导出数据档案或申请彻底删除账号。",
+    auth_invite_eyebrow: "信任联系人邀请链接",
+    auth_invite_title: "{name} 邀请您成为 TA 的紧急联系人",
+    auth_invite_lead: "登录或创建 ONY 账号，向 {name} 发送您的申请。",
+    auth_err_valid_email: "请输入有效的邮箱地址。",
+    auth_err_phone: "请输入有效的电话号码，以便保存为紧急联系人。",
+    auth_err_password_min: "密码至少需要 6 个字符。",
+    auth_err_password_mismatch: "两次输入的密码不一致。",
+    auth_err_display_name: "显示名称至少需要 2 个字符。",
+    auth_err_emergency_phone: "请输入有效的紧急联系电话。",
+    auth_forgot_email_hint: "请输入与您账号关联的邮箱。",
+    auth_forgot_notice: "重置密码链接已发送至 {email}，请查收邮件。",
+    auth_consent_footnote: "ONY 始终重视用户安全、合乎伦理的人工智能与数据隐私。",
+    alt_ony_logo: "ONY 官方标志",
+    alt_ony_mascot: "ONY 官方绿叶猫咪吉祥物",
+    admin_reports_title: "内容审核报告",
+    admin_reports_sub: "仅限管理员 · 待处理举报",
+    admin_checking: "正在验证管理员权限…",
+    admin_required_title: "需要管理员权限",
+    admin_required_desc: "此页面仅对具有管理员角色的账号可见。",
+    admin_loading: "正在加载举报…",
+    admin_no_reports: "暂无待处理举报",
+    admin_all_clear: "目前一切正常。",
+    admin_mark_reviewed: "标记为已查看",
+    admin_mark_actioned: "标记为已处理",
+    admin_report_updated: "举报已更新。",
+    admin_report_failed: "更新举报失败，请检查您的管理员权限。",
+    admin_anonymous_note: "举报者对被举报用户保持匿名。",
+    a11y_clear_area_search: "清除地区搜索",
+    a11y_clear_search: "清除搜索",
+    a11y_select_mascot: "选择伙伴吉祥物",
+    a11y_available_online: "在线",
+    a11y_pause_calming: "暂停舒缓音频",
+    a11y_play_calming: "播放舒缓音频",
+    a11y_pause_voice: "暂停语音消息",
+    a11y_play_voice: "播放语音消息",
+    a11y_pause_preview: "暂停预览",
+    a11y_play_preview: "播放预览",
+    a11y_start_recording: "开始录音",
+    a11y_stop_recording: "停止录音",
+    a11y_dismiss_notice: "关闭通知",
+    a11y_switch_keyboard: "切换到文字键盘",
+    a11y_memory_preview: "记忆预览",
+    a11y_main_navigation: "主导航",
+    a11y_open_maps: "在 Google Maps 中打开实时导航",
+    error_globe: "社区星球出现问题",
+    error_posts: "社区帖子出现问题",
+    error_node: "您的节点页面出现问题",
+    error_back_garden: "返回心灵花园",
+    voice_done_recording: "录音完成",
+    phone_ph: "例如：+60 1X-XXX XXXX",
+    logs_download_btn: "下载标准 .log 文件",
+    logs_refresh_btn: "刷新日志流",
+    logs_label_id: "ID：",
+    logs_label_user: "用户：",
+    logs_label_platform: "平台：",
+    menu_section_account: "账号",
+    menu_account_sub: "显示名称、头像、简介与代词",
+    menu_password_sub: "更新登录凭据",
+    menu_connected_sub: "Google、Apple 与注册邮箱",
+    menu_section_preferences: "偏好设置",
+    menu_appearance_sub: "主题配色与字号滑块",
+    menu_sound_sub: "音频提示、触感振动与语音音量",
+    menu_section_privacy: "隐私与安全",
+    menu_applock_sub: "密码 PIN 与生物识别验证",
+    menu_section_support: "支持",
+    menu_feedback_sub: "与 ONY 团队分享想法与反馈",
+    menu_report_sub: "报告故障、同步错误或其他问题",
+    menu_section_about: "关于",
+    menu_terms_sub: "条款、条件与平台规范",
+    menu_privacy_sub: "马来西亚 PDPA 与用户隐私标准",
+    menu_section_data: "数据",
+    menu_export_sub: "下载完整的个人健康档案",
+    menu_delete_sub: "永久删除您的账号及全部数据",
+    menu_logout_sub: "退出 ONY 账号",
+    menu_logout_title: "退出 ONY？",
+    menu_logout_desc: "确定要退出登录吗？退出后需重新登录才能访问您的私密日记、打卡记录与伙伴对话。",
+    menu_logout_cancel: "取消",
+    menu_logout_confirm: "退出登录",
+    invite_paste_ph: "在此粘贴 https://.../?inviteTrusted=... 链接",
+    invite_label_account: "ONY 账号：",
+    applock_screen_title: "ONY 应用锁",
   },
 };
 

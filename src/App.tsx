@@ -900,7 +900,7 @@ function AreaSearchPicker({
                 setPage(0);
                 inputRef.current?.focus();
               }}
-              aria-label="Clear area search"
+              aria-label={t.a11y_clear_area_search}
             >
               <Icon name="close" />
             </button>
@@ -1228,7 +1228,7 @@ function AppLockGate({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="ONY App Lock"
+      aria-label={language === "Bahasa Melayu" ? "Kunci Aplikasi ONY" : language === "中文" ? "ONY 应用锁" : "ONY App Lock"}
       style={{
         position: "absolute",
         inset: 0,
@@ -3874,8 +3874,8 @@ function AuthFlowContent({
 
   const handleLogin = async (event: FormEvent) => {
     event.preventDefault();
-    if (!validEmail) return setError("Enter a valid email address.");
-    if (password.length < 6) return setError("Password must be at least 6 characters.");
+    if (!validEmail) return setError(t.auth_err_valid_email);
+    if (password.length < 6) return setError(t.auth_err_password_min);
     setLoading(true);
     setError("");
     try {
@@ -3890,21 +3890,21 @@ function AuthFlowContent({
 
   const handleRegisterStage1 = (event: FormEvent) => {
     event.preventDefault();
-    if (!validEmail) return setError("Enter a valid email address.");
+    if (!validEmail) return setError(t.auth_err_valid_email);
     if (!userPhone.trim() || userPhone.trim().length < 6) {
-      return setError("Please enter a valid phone number so it can be saved for emergency contact.");
+      return setError(t.auth_err_phone);
     }
-    if (password.length < 6) return setError("Password must be at least 6 characters.");
-    if (password !== confirmPassword) return setError("Passwords do not match.");
+    if (password.length < 6) return setError(t.auth_err_password_min);
+    if (password !== confirmPassword) return setError(t.auth_err_password_mismatch);
     setError("");
     setStage("name");
   };
 
   const handleNameStage = (event: FormEvent) => {
     event.preventDefault();
-    if (displayName.trim().length < 2) return setError("Enter a display name with at least 2 characters.");
+    if (displayName.trim().length < 2) return setError(t.auth_err_display_name);
     if (!userPhone.trim() || userPhone.trim().length < 6) {
-      return setError("Please enter a valid emergency phone number.");
+      return setError(t.auth_err_emergency_phone);
     }
     setError("");
     setStage("consent");
@@ -3927,12 +3927,12 @@ function AuthFlowContent({
 
   const handleForgotPassword = async (event: FormEvent) => {
     event.preventDefault();
-    if (!validEmail) return setError("Enter the email associated with your account.");
+    if (!validEmail) return setError(t.auth_forgot_email_hint);
     setLoading(true);
     setError("");
     try {
       await sendPasswordReset(email);
-      setNotice(`A password reset link has been sent to ${email}. Please check your inbox.`);
+      setNotice(t.auth_forgot_notice.replace("{email}", email));
     } catch (err) {
       setError(translateFirebaseError(err));
     } finally {
@@ -3940,11 +3940,11 @@ function AuthFlowContent({
     }
   };
 
-  if (legal) return <div className={`app-shell theme-${theme}`}><div className="phone auth-phone"><LegalDocument document={legal} back={() => setLegal(null)} forceLanguage="English" /></div></div>;
+  if (legal) return <div className={`app-shell theme-${theme}`}><div className="phone auth-phone"><LegalDocument document={legal} back={() => setLegal(null)} /></div></div>;
   return <div className={`app-shell theme-${theme}`}><div className="phone auth-phone"><div className={`environment environment-${theme}`} aria-hidden="true"><i /><i /><i /></div>
     <section className="auth-page">
       <div className="auth-brand">
-        <img src={logo} alt="Official ONY logo" />
+        <img src={logo} alt={t.alt_ony_logo} />
       </div>
 
       {pendingInvite && (
@@ -3957,12 +3957,12 @@ function AuthFlowContent({
             background: "var(--theme-surface-elevated)",
           }}
         >
-          <span className="eyebrow">Trusted Contact Invite Link</span>
+          <span className="eyebrow">{t.auth_invite_eyebrow}</span>
           <strong style={{ display: "block", marginTop: "2px" }}>
-            {pendingInvite.inviterName} invited you to be their Emergency Contact
+            {t.auth_invite_title.replace("{name}", pendingInvite.inviterName)}
           </strong>
           <small style={{ color: "var(--muted)", display: "block", marginTop: "2px" }}>
-            Log in or create an ONY account to send your request to {pendingInvite.inviterName}.
+            {t.auth_invite_lead.replace("{name}", pendingInvite.inviterName)}
           </small>
         </div>
       )}
@@ -3996,7 +3996,7 @@ function AuthFlowContent({
           {error && <div className="form-error"><Icon name="info" />{error}</div>}
           <Button className="full" type="submit" disabled={loading}>{loading ? t.common_loading : t.auth_login}</Button>
           <Button className="full" variant="secondary" disabled={loading} onClick={() => void handleGoogleLogin()}>
-            Continue with Google
+            {t.auth_continue_google}
           </Button>
           <Button variant="ghost" className="full" onClick={() => { setStage("forgot"); setError(""); }}>{t.auth_forgot_password_btn}</Button>
         </form>
@@ -4070,7 +4070,7 @@ function AuthFlowContent({
             {loading ? t.auth_creating_space : t.auth_create_space_btn}
           </Button>
           <small>
-            ONY is committed to user safety, ethical artificial intelligence, and data privacy.
+            {t.auth_consent_footnote}
           </small>
         </div>
       )}
@@ -4229,7 +4229,7 @@ function LegalDocument({ document, back, forceLanguage }: { document: LegalDocum
 // on the user's Firebase Auth token (see firestore.rules). Non-admins see a
 // plain notice; nothing is exposed to regular users or the reported user.
 function AdminReportsView({ back, notify }: { back: () => void; notify: (s: string) => void }) {
-  const { language } = useLanguage();
+  const { t, language } = useLanguage();
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [reports, setReports] = useState<ModerationReportRecord[] | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -4253,9 +4253,9 @@ function AdminReportsView({ back, notify }: { back: () => void; notify: (s: stri
     try {
       await updateModerationReportStatus(reportId, status);
       setReports((prev) => (prev || []).filter((r) => r.id !== reportId));
-      notify("Report updated.");
+      notify(t.admin_report_updated);
     } catch {
-      notify("Failed to update report. Check your admin permissions.");
+      notify(t.admin_report_failed);
     } finally {
       setBusyId(null);
     }
@@ -4263,18 +4263,18 @@ function AdminReportsView({ back, notify }: { back: () => void; notify: (s: stri
 
   return (
     <>
-      <PageHeader title="Moderation Reports" subtitle="Admin-only queue · open reports" back={back} />
+      <PageHeader title={t.admin_reports_title} subtitle={t.admin_reports_sub} back={back} />
       <section className="page-pad">
-        {isAdmin === null && <p className="muted">Checking admin permissions…</p>}
+        {isAdmin === null && <p className="muted">{t.admin_checking}</p>}
         {isAdmin === false && (
           <div className="empty">
-            <h3>Admin access required</h3>
-            <p>This screen is only visible to accounts with the admin role.</p>
+            <h3>{t.admin_required_title}</h3>
+            <p>{t.admin_required_desc}</p>
           </div>
         )}
-        {isAdmin === true && reports === null && <p className="muted">Loading reports…</p>}
+        {isAdmin === true && reports === null && <p className="muted">{t.admin_loading}</p>}
         {isAdmin === true && reports !== null && reports.length === 0 && (
-          <div className="empty"><h3>No open reports</h3><p>All clear for now.</p></div>
+          <div className="empty"><h3>{t.admin_no_reports}</h3><p>{t.admin_all_clear}</p></div>
         )}
         {isAdmin === true && reports !== null && reports.map((r) => (
           <div key={r.id} className="card" style={{ marginBottom: 12 }}>
@@ -4283,15 +4283,15 @@ function AdminReportsView({ back, notify }: { back: () => void; notify: (s: stri
               <span>{new Date(r.createdAt).toLocaleString()}</span>
             </div>
             <p>{r.reason}</p>
-            {r.targetAuthorId && <p className="muted" style={{ fontSize: 12 }}>Author: {r.targetAuthorId}</p>}
+            {r.targetAuthorId && <p className="muted" style={{ fontSize: 12 }}>{t.logs_label_user} {r.targetAuthorId}</p>}
             <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-              <Button disabled={busyId === r.id} onClick={() => handleStatus(r.id, "reviewed")}>Mark reviewed</Button>
-              <Button disabled={busyId === r.id} variant="ghost" onClick={() => handleStatus(r.id, "actioned")}>Mark actioned</Button>
+              <Button disabled={busyId === r.id} onClick={() => handleStatus(r.id, "reviewed")}>{t.admin_mark_reviewed}</Button>
+              <Button disabled={busyId === r.id} variant="ghost" onClick={() => handleStatus(r.id, "actioned")}>{t.admin_mark_actioned}</Button>
             </div>
           </div>
         ))}
         <p className="disclaimer">
-          Reporters stay anonymous to the reported user. {language === "Bahasa Melayu" ? "Kegunaan admin sahaja." : language === "中文" ? "仅供管理员使用。" : "Admin use only."}
+          {t.admin_anonymous_note} {language === "Bahasa Melayu" ? "Kegunaan admin sahaja." : language === "中文" ? "仅供管理员使用。" : t.admin_reports_sub}
         </p>
       </section>
     </>
@@ -4354,7 +4354,7 @@ function Onboarding({ step, setStep, displayName, consent, setConsent, language,
         <div className="progress"><span style={{ width: `${((step + 1) / 9) * 100}%` }} /></div>
         <div className="onboarding-body">
           {step === 0 && <>
-            <img className={`brand-art ${step === 0 ? "hero-art" : ""}`} src={logo} alt="Official ONY cat mascot with green leaves" />
+            <img className={`brand-art ${step === 0 ? "hero-art" : ""}`} src={logo} alt={t.alt_ony_mascot} />
             <div className="eyebrow">{t.onboarding_welcome_eyebrow}</div><h1>{t.onboarding_welcome_title}</h1>
             <p className="lead">{t.onboarding_welcome_lead}</p>
             <div className="segmented" style={{ marginTop: "16px" }}>
@@ -4364,7 +4364,7 @@ function Onboarding({ step, setStep, displayName, consent, setConsent, language,
             </div>
           </>}
           {step === 1 && <>
-            <img className="brand-art compact-art" src={logo} alt="Official ONY logo" />
+            <img className="brand-art compact-art" src={logo} alt={t.alt_ony_logo} />
             <div className="eyebrow">{t.onboarding_meet_eyebrow}</div><h1>{t.onboarding_meet_title}</h1>
             <p className="lead">{t.onboarding_meet_lead}</p>
           </>}
@@ -4392,7 +4392,7 @@ function Onboarding({ step, setStep, displayName, consent, setConsent, language,
             <div className="chips">{topics.map((x) => <Button key={x} variant={selectedTopics.includes(x) ? "primary" : "secondary"} onClick={() => setSelectedTopics(selectedTopics.includes(x) ? selectedTopics.filter((t) => t !== x) : [...selectedTopics, x])}>{getCategoryLabel(x, language as AppLanguage)}</Button>)}</div>
           </>}
           {step === 6 && <>
-            <img className="brand-art compact-art" src={logo} alt="Official ONY logo" />
+            <img className="brand-art compact-art" src={logo} alt={t.alt_ony_logo} />
             <div className="eyebrow">{t.onboarding_boundaries_eyebrow}</div><h1>{t.onboarding_boundaries_title}</h1>
             <p className="lead">{t.onboarding_boundaries_lead}</p>
             <div className="boundary-list"><span>{t.onboarding_boundaries_tag1}</span><span>{t.onboarding_boundaries_tag2}</span><span>{t.onboarding_boundaries_tag3}</span></div>
@@ -4481,13 +4481,13 @@ function CompanionAvatar({
 }
 
 function CompanionPicker({ value, setValue }: { value: Companion; setValue: (v: Companion) => void }) {
-  const { language } = useLanguage();
+  const { t, language } = useLanguage();
   const [showPreviewSheet, setShowPreviewSheet] = useState(false);
   const companions: Companion[] = ["Cat", "Dog", "Bunny", "Bear", "Fox", "Panda"];
 
   return (
     <>
-      <div className="companion-grid" role="radiogroup" aria-label="Select companion mascot">
+      <div className="companion-grid" role="radiogroup" aria-label={t.a11y_select_mascot}>
         {companions.map((item) => {
           const isSelected = value === item;
           return (
@@ -4610,6 +4610,7 @@ export function PageHeader({
   hideNotifications?: boolean;
   hideLanguage?: boolean;
 }) {
+  const { t } = useLanguage();
   const { unreadCount, openNotifications } = useNotifications();
   // ITEM 1: one shared top bar for every screen — fixed 56px height, the ONY
   // logo mark on all main screens (back arrow on sub-pages), identical
@@ -4618,7 +4619,7 @@ export function PageHeader({
   return (
     <header className={"page-header app-header" + (isBack ? " app-header-back" : "")}>
       {isBack ? (
-        <Button variant="ghost" className="icon-btn" onClick={back} aria-label="Go back">
+        <Button variant="ghost" className="icon-btn" onClick={back} aria-label={t.a11y_go_back}>
           <Icon name="back" />
         </Button>
       ) : (
@@ -5761,7 +5762,7 @@ function ChatHome({ navigate, goTab, displayName, companion, persona, setPersona
                     showGlow
                     interactive
                   />
-                  <span className="chat-hero-presence-badge" aria-label="Available & online">
+                  <span className="chat-hero-presence-badge" aria-label={t.a11y_available_online}>
                     <span className="chat-hero-presence-pulse" />
                   </span>
                 </div>
@@ -5797,7 +5798,7 @@ function ChatHome({ navigate, goTab, displayName, companion, persona, setPersona
                       setSoundOn(!soundOn);
                     }
                   }}
-                  aria-label={soundOn ? "Pause calming audio" : "Play calming audio"}
+                  aria-label={soundOn ? t.a11y_pause_calming : t.a11y_play_calming}
                 >
                   <span className="hero-ambience-eq-icon">
                     {soundOn ? (
@@ -6681,8 +6682,8 @@ function MemoryVault({
                 type="button"
                 className="memory-search-clear"
                 onClick={() => setQuery("")}
-                aria-label="Clear search"
-                title="Clear search"
+                aria-label={t.a11y_clear_search}
+                title={t.a11y_clear_search}
               >
                 <Icon name="close" />
               </button>
@@ -7034,7 +7035,7 @@ function AddMemory({ back, memories, setMemories, editing, notify }: {
               onClick={() => imageInputRef.current?.click()}
             >
               {imageUrl ? (
-                <img src={imageUrl} alt="Memory preview" style={{ width: "100%", height: "140px", objectFit: "cover", borderRadius: "14px" }} />
+                <img src={imageUrl} alt={t.a11y_memory_preview} style={{ width: "100%", height: "140px", objectFit: "cover", borderRadius: "14px" }} />
               ) : (
                 <span className="sample-photo forest"><i /></span>
               )}
@@ -8217,7 +8218,7 @@ function Community({
         {t.community_node_tab_short} ({visibleMySupportMessages.length})
       </Button>
     </div>
-    <AppErrorBoundary title="The community globe hit a snag" backLabel="Back to the garden" onBack={() => { setView("posts"); setSelectedCategory(null); }} retryKey={"globe-" + normalizedGlobeUsers.length + "-" + mapZoom}>
+    <AppErrorBoundary title={t.error_globe} backLabel={t.error_back_garden} onBack={() => { setView("posts"); setSelectedCategory(null); }} retryKey={"globe-" + normalizedGlobeUsers.length + "-" + mapZoom}>
     {view === "globe" && <>
       <div className="globe-stage-shell">
         <GlobeBreadcrumb
@@ -8462,7 +8463,7 @@ function Community({
         )}
     </>}
     </AppErrorBoundary>
-    <AppErrorBoundary title="Community posts hit a snag" backLabel="Back to the garden" onBack={() => { setSelectedCategory(null); setView("globe"); }} retryKey={"posts-" + posts.length}>
+    <AppErrorBoundary title={t.error_posts} backLabel={t.error_back_garden} onBack={() => { setSelectedCategory(null); setView("globe"); }} retryKey={"posts-" + posts.length}>
     {view === "posts" && (
       <div className="posts-stage-shell">
         {selectedCategory === null && gardenMode === "grid" ? (
@@ -8707,7 +8708,7 @@ function Community({
       />
     )}
     </AppErrorBoundary>
-    <AppErrorBoundary title="Your node screen hit a snag" backLabel="Back to the garden" onBack={() => { setView("globe"); setSelectedCategory(null); }} retryKey={"myNode-" + visibleMySupportMessages.length}>
+    <AppErrorBoundary title={t.error_node} backLabel={t.error_back_garden} onBack={() => { setView("globe"); setSelectedCategory(null); }} retryKey={"myNode-" + visibleMySupportMessages.length}>
     {view === "myNode" && (
       <MyNodeTab
         currentUid={cleanUid}
@@ -9223,6 +9224,7 @@ function VoiceNote({
   audioDuration?: number;
   notify: (s: string) => void;
 }) {
+  const { t } = useLanguage();
   const [playing, setPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -9283,7 +9285,7 @@ function VoiceNote({
       <Button
         className="icon-btn"
         onClick={togglePlay}
-        aria-label={playing ? "Pause voice message" : "Play voice message"}
+        aria-label={playing ? t.a11y_pause_voice : t.a11y_play_voice}
       >
         <Icon name={playing ? "pause" : "play"} />
       </Button>
@@ -9460,8 +9462,8 @@ function Marketplace({
                 type="button"
                 className="market-search-clear"
                 onClick={() => setQuery("")}
-                aria-label="Clear search"
-                title="Clear search"
+                aria-label={t.a11y_clear_search}
+                title={t.a11y_clear_search}
               >
                 <Icon name="close" />
               </button>
@@ -10001,11 +10003,11 @@ function Profile({
         />
 
         {/* SECTION: ACCOUNT */}
-        <SettingsSection title="ACCOUNT">
+        <SettingsSection title={t.menu_section_account}>
           <SettingsRow
             icon="user"
-            title="Edit Profile"
-            subtitle="Display username, avatar, bio & pronouns"
+            title={t.profile_edit_title}
+            subtitle={t.menu_account_sub}
             onClick={() => navigate("editProfile")}
           />
           <SettingsRow
@@ -10016,20 +10018,20 @@ function Profile({
           />
           <SettingsRow
             icon="key"
-            title="Change Password"
-            subtitle="Update sign-in credentials"
+            title={t.password_change_title}
+            subtitle={t.menu_password_sub}
             onClick={() => navigate("changePassword")}
           />
           <SettingsRow
             icon="link"
-            title="Connected Accounts"
-            subtitle="Google, Apple & registered email"
+            title={t.signin_accounts_title}
+            subtitle={t.menu_connected_sub}
             onClick={() => navigate("connectedAccounts")}
           />
         </SettingsSection>
 
         {/* SECTION: PREFERENCES */}
-        <SettingsSection title="PREFERENCES">
+        <SettingsSection title={t.menu_section_preferences}>
           <SettingsRow
             icon="globe"
             title={t.profile_menu_language}
@@ -10044,13 +10046,13 @@ function Profile({
           />
           <SettingsRow
             icon="palette"
-            title="Appearance"
-            subtitle="Color theme & text size slider"
+            title={t.appearance_title}
+            subtitle={t.menu_appearance_sub}
             onClick={() => navigate("appearance")}
           />
           <SettingsRow
             icon="bell"
-            title="Notifications"
+            title={t.notifications_title}
             subtitle={
               unreadNotificationsCount > 0
                 ? `${unreadNotificationsCount} unread alert(s)`
@@ -10060,14 +10062,14 @@ function Profile({
           />
           <SettingsRow
             icon="volume"
-            title="Sound & Haptics"
-            subtitle="Audio cues, tactile vibration & voice volume"
+            title={t.sound_title}
+            subtitle={t.menu_sound_sub}
             onClick={() => navigate("soundHaptics")}
           />
         </SettingsSection>
 
         {/* SECTION: PRIVACY & SECURITY */}
-        <SettingsSection title="PRIVACY & SECURITY">
+        <SettingsSection title={t.menu_section_privacy}>
           <SettingsRow
             icon="shield"
             title={t.profile_menu_privacy}
@@ -10082,8 +10084,8 @@ function Profile({
           />
           <SettingsRow
             icon="lock"
-            title="App Lock"
-            subtitle="Passcode PIN & biometric verification"
+            title={t.applock_title}
+            subtitle={t.menu_applock_sub}
             onClick={() => navigate("appLock")}
           />
           <SettingsRow
@@ -10095,7 +10097,7 @@ function Profile({
         </SettingsSection>
 
         {/* SECTION: SUPPORT */}
-        <SettingsSection title="SUPPORT">
+        <SettingsSection title={t.menu_section_support}>
           <SettingsRow
             icon="helpCircle"
             title={t.profile_menu_help}
@@ -10104,20 +10106,20 @@ function Profile({
           />
           <SettingsRow
             icon="messageSquare"
-            title="Send Feedback"
-            subtitle="Share ideas and reflections with ONY team"
+            title={t.feedback_send}
+            subtitle={t.menu_feedback_sub}
             onClick={() => navigate("sendFeedback")}
           />
           <SettingsRow
             icon="alertTriangle"
-            title="Report a Problem"
-            subtitle="Report a glitch, sync error or issue"
+            title={t.feedback_report}
+            subtitle={t.menu_report_sub}
             onClick={() => navigate("reportProblem")}
           />
         </SettingsSection>
 
         {/* SECTION: ABOUT */}
-        <SettingsSection title="ABOUT">
+        <SettingsSection title={t.menu_section_about}>
           <SettingsRow
             icon="info"
             title={t.profile_menu_about}
@@ -10132,31 +10134,31 @@ function Profile({
           />
           <SettingsRow
             icon="fileText"
-            title="Terms of Service"
-            subtitle="Terms, conditions & platform rules"
+            title={t.legal_terms_title}
+            subtitle={t.menu_terms_sub}
             onClick={() => navigate("terms")}
           />
           <SettingsRow
             icon="shield"
-            title="Privacy Policy"
-            subtitle="Malaysian PDPA & user privacy standards"
+            title={t.legal_privacy_title}
+            subtitle={t.menu_privacy_sub}
             onClick={() => navigate("privacyPolicy")}
           />
         </SettingsSection>
 
         {/* SECTION: DATA */}
-        <SettingsSection title="DATA">
+        <SettingsSection title={t.menu_section_data}>
           <SettingsRow
             icon="download"
-            title="Export My Data"
-            subtitle="Download complete personal wellness archive"
+            title={t.export_title}
+            subtitle={t.menu_export_sub}
             onClick={() => navigate("exportData")}
           />
           <SettingsRow
             icon="trash"
             destructive={true}
-            title="Delete Account"
-            subtitle="Permanently erase your account and all data"
+            title={t.delete_title}
+            subtitle={t.menu_delete_sub}
             onClick={() => navigate("deleteAccountConfirm")}
           />
         </SettingsSection>
@@ -10166,7 +10168,7 @@ function Profile({
           type="button"
           className="settings-logout-btn"
           onClick={() => setShowLogoutModal(true)}
-          aria-label="Log out of ONY account"
+          aria-label={t.menu_logout_sub}
         >
           <SettingsIcon name="logOut" />
           <span>{t.profile_menu_logout}</span>
@@ -10192,9 +10194,9 @@ function Profile({
               <div className="settings-modal-icon-alert">
                 <SettingsIcon name="logOut" />
               </div>
-              <h3 className="settings-modal-title">Log Out of ONY?</h3>
+              <h3 className="settings-modal-title">{t.menu_logout_title}</h3>
               <p className="settings-modal-desc">
-                Are you sure you want to log out? You will need to sign in again to access your private diary, check-ins, and companion chats.
+                {t.menu_logout_desc}
               </p>
               <div className="settings-modal-actions">
                 <button
@@ -10202,7 +10204,7 @@ function Profile({
                   className="settings-btn secondary"
                   onClick={() => setShowLogoutModal(false)}
                 >
-                  Cancel
+                  {t.menu_logout_cancel}
                 </button>
                 <button
                   type="button"
@@ -10212,7 +10214,7 @@ function Profile({
                     onLogout();
                   }}
                 >
-                  Log Out
+                  {t.menu_logout_confirm}
                 </button>
               </div>
             </div>
@@ -11820,7 +11822,7 @@ function ProfessionalSupport({
               type="button"
               className="area-search-clear-btn"
               onClick={() => setSearch("")}
-              aria-label="Clear search"
+              aria-label={t.a11y_clear_search}
             >
               <Icon name="close" />
             </button>
@@ -11994,7 +11996,7 @@ function ProfessionalSupport({
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{ textDecoration: "none" }}
-                    title="Open live navigation in Google Maps"
+                    title={t.a11y_open_maps}
                   >
                     <Icon name="location" /> {t.professional_directions_btn}
                   </a>
@@ -12725,7 +12727,7 @@ function TrustedContact({
                   setPasteLinkInput(e.target.value);
                   setInviteLinkError(null);
                 }}
-                placeholder="Paste https://.../?inviteTrusted=... link here"
+                placeholder="placeholder={t.invite_paste_ph}"
               />
               {inviteLinkError && (
                 <div className="form-error" style={{ marginTop: "8px" }}>
@@ -12975,7 +12977,7 @@ function TrustedContact({
               <span className="status-badge">{t.trusted_waiting_recipient}</span>
               <h1>{activeDirectOutgoing.toName}</h1>
               <p style={{ margin: "4px 0" }}>
-                <strong>ONY Account:</strong> {activeDirectOutgoing.toEmail}
+                <strong>{t.invite_label_account}</strong> {activeDirectOutgoing.toEmail}
               </p>
               {activeDirectOutgoing.contactPhone && (
                 <p style={{ margin: "2px 0" }}>
@@ -13996,7 +13998,7 @@ export function CommunityMember({
                     type="button"
                     className="notice-dismiss-btn"
                     onClick={() => setMicNotice(null)}
-                    aria-label="Dismiss notice"
+                    aria-label={t.a11y_dismiss_notice}
                   >
                     <Icon name="close" />
                   </button>
@@ -14014,7 +14016,7 @@ export function CommunityMember({
                     setComposerMode("text");
                   }}
                   title={t.chat_mode_text}
-                  aria-label="Switch to typing keyboard"
+                  aria-label={t.a11y_switch_keyboard}
                 >
                   <Icon name="keyboard" />
                 </button>
@@ -14031,8 +14033,8 @@ export function CommunityMember({
                         e.stopPropagation();
                         void handleStartVoice();
                       }}
-                      aria-label="Start recording audio"
-                      title="Record audio support"
+                      aria-label={t.a11y_start_recording}
+                      title={t.a11y_start_recording}
                     >
                       <Icon name="mic" />
                     </button>
@@ -14060,8 +14062,8 @@ export function CommunityMember({
                         e.stopPropagation();
                         void handleStopVoice();
                       }}
-                      aria-label="Stop recording audio"
-                      title="Stop recording"
+                      aria-label={t.a11y_stop_recording}
+                      title={t.a11y_stop_recording}
                     >
                       <Icon name="close" />
                     </button>
@@ -14094,8 +14096,8 @@ export function CommunityMember({
                         e.stopPropagation();
                         handleTogglePreview();
                       }}
-                      aria-label={isPlayingPreview ? "Pause preview" : "Play preview"}
-                      title={isPlayingPreview ? "Pause" : "Play preview"}
+                      aria-label={isPlayingPreview ? t.a11y_pause_preview : t.a11y_play_preview}
+                      title={isPlayingPreview ? t.common_pause : t.a11y_play_preview}
                     >
                       <Icon name={isPlayingPreview ? "pause" : "play"} />
                     </button>
@@ -14172,8 +14174,8 @@ export function CommunityMember({
                       type="button"
                       className="composer-icon-btn send-btn ready"
                       onClick={() => void handleStopVoice()}
-                      title="Done recording"
-                      aria-label="Done recording"
+                      title={t.voice_done_recording}
+                      aria-label={t.voice_done_recording}
                     >
                       <Icon name="check" />
                     </button>
@@ -14517,7 +14519,7 @@ function About({ back }: { back: () => void }) {
     <>
       <PageHeader title={t.about_title} subtitle={t.about_subtitle} back={back} />
       <section className="page-pad about">
-        <img src={logo} alt="Official ONY logo" />
+        <img src={logo} alt={t.alt_ony_logo} />
         <span className="eyebrow">{language === "Bahasa Melayu" ? "Rakan Kesejahteraan Minda" : language === "中文" ? "心灵相伴伴侣" : "Mental Wellness Companion"}</span>
         <h1>{t.about_hero_title}</h1>
         <p>{t.about_hero_desc}</p>
@@ -14558,7 +14560,7 @@ function SystemLogsView({
       const items = await listSystemLogs(100, currentUser?.uid);
       setLogs(items);
     } catch {
-      notify("Failed to fetch logs");
+      notify(language === "Bahasa Melayu" ? "Gagal mendapatkan log" : language === "中文" ? "获取日志失败" : "Failed to fetch logs");
     } finally {
       setLoading(false);
     }
@@ -14570,14 +14572,14 @@ function SystemLogsView({
 
   const handleDownloadLog = () => {
     if (logs.length === 0) {
-      notify("No log records available to export");
+      notify(language === "Bahasa Melayu" ? "Tiada rekod log untuk dieksport" : language === "中文" ? "暂无可导出的日志记录" : "No log records available to export");
       return;
     }
     const formatted = formatLogsAsTextFile(logs);
     const dateStr = new Date().toISOString().slice(0, 10);
     const fileName = `ony-system-audit-${dateStr}.log`;
     downloadLogFile(formatted, fileName, "text/plain");
-    notify(`Downloaded log file: ${fileName}`);
+    notify((language === "Bahasa Melayu" ? "Fail log dimuat turun: " : language === "中文" ? "日志文件已下载：" : "Downloaded log file: ") + fileName);
 
     writeSystemLog({
       level: "audit",
@@ -14591,7 +14593,7 @@ function SystemLogsView({
 
   const handleDownloadJson = () => {
     if (logs.length === 0) {
-      notify("No log records available to export");
+      notify(language === "Bahasa Melayu" ? "Tiada rekod log untuk dieksport" : language === "中文" ? "暂无可导出的日志记录" : "No log records available to export");
       return;
     }
     const dateStr = new Date().toISOString().slice(0, 10);
@@ -14665,7 +14667,7 @@ function SystemLogsView({
               variant="secondary"
               className="header-action-btn"
               onClick={handleDownloadLog}
-              title="Download standard .log file"
+              title={t.logs_download_btn}
             >
               <Icon name="download" /> .log
             </Button>
@@ -14698,7 +14700,7 @@ function SystemLogsView({
               className="refresh-btn"
               onClick={fetchLogs}
               disabled={loading}
-              title="Refresh log stream"
+              title={t.logs_refresh_btn}
             >
               <Icon name="refresh" /> {loading ? (language === "Bahasa Melayu" ? "Menyegerakkan…" : language === "中文" ? "正在同步…" : "Syncing…") : t.common_refresh}
             </Button>
@@ -14719,7 +14721,7 @@ function SystemLogsView({
             </div>
             <div className="log-file-meta-item">
               <strong>{language === "Bahasa Melayu" ? "Piawaian Log" : language === "中文" ? "日志格式" : "Log Standard"}</strong>
-              <span>RFC-5424 Syslog / JSON</span>
+              <span>RFC-5424</span>
             </div>
           </div>
 
@@ -14863,7 +14865,7 @@ function BottomNav({
   };
 
   return (
-    <nav className="bottom-nav" role="tablist" aria-label="Main navigation">
+    <nav className="bottom-nav" role="tablist" aria-label={t.a11y_main_navigation}>
       {nav.map((item) => {
         const isActive = tab === item.id;
         const hasBadge = (item.badgeCount || 0) > 0;
