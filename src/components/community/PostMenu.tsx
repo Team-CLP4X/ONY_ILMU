@@ -25,19 +25,6 @@ export interface PostMenuProps {
   onDeletePost?: () => void;
 }
 
-// ITEM 2: below 600px the menu renders as a bottom action sheet in the shared
-// OverlayLayer; at 600px and up it renders as a plain CSS popover anchored in
-// the trigger's own wrapper (top: 100%, right: 0) — no coordinates maths.
-function usePhoneMode(): boolean {
-  const [phone, setPhone] = useState(() => typeof window === "undefined" ? true : window.innerWidth < 600);
-  useEffect(() => {
-    const sync = () => setPhone(window.innerWidth < 600);
-    window.addEventListener("resize", sync);
-    return () => window.removeEventListener("resize", sync);
-  }, []);
-  return phone;
-}
-
 export function PostMenu({
   post,
   shouldOfferTranslate,
@@ -56,7 +43,6 @@ export function PostMenu({
 }: PostMenuProps) {
   const { t, language } = useLanguage();
   const [open, setOpen] = useState(false);
-  const phoneMode = usePhoneMode();
 
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -340,7 +326,7 @@ export function PostMenu({
         </svg>
       </button>
 
-      {open && phoneMode && (
+      {open && (
         <OverlayPortal>
           <div className="overlay-dim" onClick={() => closeWithFocus()} />
           <div
@@ -350,7 +336,30 @@ export function PostMenu({
             aria-label={language === "Bahasa Melayu" ? "Pilihan siaran" : language === "中文" ? "帖子选项" : "Post options"}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="action-sheet-handle" aria-hidden="true" />
+            <div
+              className="action-sheet-handle"
+              aria-hidden="true"
+              data-drag-handle
+              onPointerDown={(e) => {
+                const startY = e.clientY;
+                const sheet = e.currentTarget.closest(".action-sheet") as HTMLElement | null;
+                if (!sheet) return;
+                let dragging = false;
+                const onMove = (ev: PointerEvent) => {
+                  const dy = ev.clientY - startY;
+                  if (dy > 8) dragging = true;
+                  sheet.style.transform = dy > 0 ? `translateY(${dy}px)` : "";
+                };
+                const onUp = (ev: PointerEvent) => {
+                  window.removeEventListener("pointermove", onMove);
+                  window.removeEventListener("pointerup", onUp);
+                  sheet.style.transform = "";
+                  if (dragging && ev.clientY - startY > 56) closeWithFocus();
+                };
+                window.addEventListener("pointermove", onMove);
+                window.addEventListener("pointerup", onUp);
+              }}
+            />
             <header className="action-sheet-head">
               <span className="action-sheet-title">{post.title || (language === "Bahasa Melayu" ? "Pilihan" : language === "中文" ? "选项" : "Options")}</span>
               <button type="button" className="action-sheet-close" onClick={() => closeWithFocus()} aria-label={language === "Bahasa Melayu" ? "Tutup" : language === "中文" ? "关闭" : "Close"}>
@@ -365,17 +374,6 @@ export function PostMenu({
         </OverlayPortal>
       )}
 
-      {open && !phoneMode && (
-        <div
-          ref={menuRef}
-          className={"ony-portal-menu post-card-popover" + (prefersReducedMotion() ? " no-anim" : "")}
-          role="menu"
-          aria-label={language === "Bahasa Melayu" ? "Pilihan siaran" : language === "中文" ? "帖子选项" : "Post options"}
-          onClick={(e) => e.stopPropagation()}
-        >
-      {items}
-        </div>
-      )}
     </div>
   );
 }
