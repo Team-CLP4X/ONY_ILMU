@@ -36,6 +36,11 @@ export interface ToolkitPageProps {
   ) => Promise<void> | void;
   onPreloadChatTopic?: (topic: string) => void;
   initialGuideId?: string;
+  /** TASK 3: plan-gated guide ids (premium features). Locked guides render
+      with a lock badge and tapping them calls onLockedFeature. Quick Relief
+      and the default tools are NEVER gated. */
+  lockedGuideIds?: string[];
+  onLockedFeature?: (guideId: string) => void;
 }
 
 const FEELING_OPTIONS: ToolkitFeeling[] = [
@@ -62,6 +67,8 @@ export function ToolkitPage({
   onRecordCompletion,
   onPreloadChatTopic,
   initialGuideId,
+  lockedGuideIds = [],
+  onLockedFeature,
 }: ToolkitPageProps) {
   const { isDark } = useTheme();
   const { language } = useLanguage();
@@ -504,12 +511,44 @@ export function ToolkitPage({
 
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
             {filteredGuides.map((guide) => (
-              <GuideCard
-                key={guide.id}
-                guide={guide}
-                onClick={() => setActiveGuide(guide)}
-                lang={language}
-              />
+              <div key={guide.id} style={{ position: "relative" }}>
+                <GuideCard
+                  guide={guide}
+                  onClick={() => {
+                    if (lockedGuideIds.includes(guide.id)) {
+                      onLockedFeature?.(guide.id);
+                      return;
+                    }
+                    setActiveGuide(guide);
+                  }}
+                  lang={language}
+                />
+                {lockedGuideIds.includes(guide.id) && (
+                  <span
+                    className="toolkit-guide-lock"
+                    aria-hidden="true"
+                    title={isBm ? "Pelan berbayar" : isZh ? "付费计划功能" : "Paid plan feature"}
+                    style={{
+                      position: "absolute",
+                      top: "10px",
+                      right: "10px",
+                      width: "30px",
+                      height: "30px",
+                      borderRadius: "50%",
+                      display: "grid",
+                      placeItems: "center",
+                      background: "var(--theme-surface-soft, #eef2f1)",
+                      color: "var(--theme-text-secondary, #5b6b66)",
+                      pointerEvents: "none",
+                    }}
+                  >
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="4" y="11" width="16" height="9" rx="2" />
+                      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                    </svg>
+                  </span>
+                )}
+              </div>
             ))}
           </div>
         </section>

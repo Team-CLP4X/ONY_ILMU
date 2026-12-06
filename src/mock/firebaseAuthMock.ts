@@ -252,6 +252,10 @@ export interface MockAuthUser {
   isAnonymous: boolean;
   photoURL: string | null;
   providerData: { providerId: string; uid: string; displayName: string | null; email: string | null }[];
+  /** Firebase Auth shape: account creation time drives the derived 3-day
+      trial window (src/billing/entitlement.ts). Mock: 2 days ago so the
+      countdown shows Day 3 of 3. */
+  metadata?: { creationTime?: string; lastSignInTime?: string };
 }
 
 const authListeners: ((u: MockAuthUser | null) => void)[] = [];
@@ -262,6 +266,7 @@ currentUser = makeUser();
 (globalThis as unknown as { __onyMockAuthUser?: typeof currentUser }).__onyMockAuthUser = currentUser;
 
 function makeUser(): MockAuthUser & { getIdToken: (force?: boolean) => Promise<string> } {
+  const twoDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
   return {
     uid: MOCK_UID,
     email: MOCK_EMAIL,
@@ -270,6 +275,7 @@ function makeUser(): MockAuthUser & { getIdToken: (force?: boolean) => Promise<s
     isAnonymous: false,
     photoURL: null,
     providerData: [{ providerId: "password", uid: MOCK_EMAIL, displayName: MOCK_NAME, email: MOCK_EMAIL }],
+    metadata: { creationTime: twoDaysAgo, lastSignInTime: new Date().toISOString() },
     getIdToken: async (_force?: boolean) => "mock-id-token",
   };
 }

@@ -2580,6 +2580,10 @@ export interface ChatTonePickerSheetProps {
   personaOptions: PersonaOptionItem[];
   language: AppLanguage;
   onSelectPersona: (nextPersona: ChatPersonaId) => void;
+  /** TASK 3: plan-gated tones (advanced personalization). Locked options
+      render with a lock badge; tapping one calls onLockedFeature. */
+  lockedToneIds?: ChatPersonaId[];
+  onLockedFeature?: () => void;
 }
 
 export function ChatTonePickerSheet({
@@ -2589,6 +2593,8 @@ export function ChatTonePickerSheet({
   personaOptions,
   language,
   onSelectPersona,
+  lockedToneIds = [],
+  onLockedFeature,
 }: ChatTonePickerSheetProps) {
   const isBm = language === "Bahasa Melayu";
   const isZh = language === "中文";
@@ -2650,14 +2656,19 @@ export function ChatTonePickerSheet({
               language,
             );
             const active = persona === opt.id;
+            const locked = lockedToneIds.includes(opt.id);
             return (
               <button
                 key={opt.id}
                 type="button"
                 role="radio"
                 aria-checked={active}
-                className={`chat-tone-option-card ${active ? "active" : ""}`}
+                className={`chat-tone-option-card ${active ? "active" : ""} ${locked ? "is-locked" : ""}`}
                 onClick={() => {
+                  if (locked) {
+                    onLockedFeature?.();
+                    return;
+                  }
                   onSelectPersona(opt.id);
                   onClose();
                 }}
@@ -2670,11 +2681,18 @@ export function ChatTonePickerSheet({
                     <strong>{details.name}</strong>
                     <small>{details.note}</small>
                   </div>
-                  {active && (
+                  {locked ? (
+                    <span className="chat-tone-option-lock" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="4" y="11" width="16" height="9" rx="2" />
+                        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                      </svg>
+                    </span>
+                  ) : active ? (
                     <span className="chat-tone-option-check">
                       <ChatIcon name="check" />
                     </span>
-                  )}
+                  ) : null}
                 </div>
                 <p className="chat-tone-option-preview">"{details.preview}"</p>
               </button>
