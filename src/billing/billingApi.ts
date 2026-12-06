@@ -34,8 +34,13 @@ export interface CheckoutResponse {
 
 /** Starts Stripe Checkout for a plan. Returns {url} or {error}. */
 export async function startCheckout(planId: string): Promise<CheckoutResponse> {
-  const idToken = await getCurrentIdToken().catch(() => null);
+  console.log("[BILLING-DBG] startCheckout", planId);
+  const idToken = await getCurrentIdToken().catch((e: unknown) => {
+    console.log("[BILLING-DBG] token err", String(e).slice(0, 120));
+    return null;
+  });
   if (!idToken) return { error: "UNAUTHORIZED" };
+  console.log("[BILLING-DBG] fetching checkout, token:", idToken ? "yes" : "null");
   const res = await fetch("/api/billing/checkout", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },

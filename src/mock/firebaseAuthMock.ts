@@ -258,6 +258,8 @@ const authListeners: ((u: MockAuthUser | null) => void)[] = [];
 let currentUser: MockAuthUser | null = null;
 // Mock mode starts signed in (the app shell drives the real flow on top).
 currentUser = makeUser();
+// Expose for the config mock's auth.currentUser getter (getCurrentIdToken).
+(globalThis as unknown as { __onyMockAuthUser?: typeof currentUser }).__onyMockAuthUser = currentUser;
 
 function makeUser(): MockAuthUser & { getIdToken: (force?: boolean) => Promise<string> } {
   return {
@@ -274,6 +276,7 @@ function makeUser(): MockAuthUser & { getIdToken: (force?: boolean) => Promise<s
 
 export async function signInWithEmailAndPassword(_auth: unknown, _email?: string, _pass?: string): Promise<{ user: MockAuthUser }> {
   currentUser = makeUser();
+  (globalThis as unknown as { __onyMockAuthUser?: typeof currentUser }).__onyMockAuthUser = currentUser;
   authListeners.forEach((cb) => cb(currentUser));
   return { user: currentUser };
 }
@@ -285,6 +288,7 @@ export async function createUserWithEmailAndPassword(_auth: unknown, _email?: st
 export async function updateProfile(_u: unknown, _p: unknown): Promise<void> { /* no-op */ }
 export async function signOut(_auth: unknown): Promise<void> {
   currentUser = null;
+  (globalThis as unknown as { __onyMockAuthUser?: typeof currentUser }).__onyMockAuthUser = null;
   authListeners.forEach((cb) => cb(null));
 }
 export async function sendPasswordResetEmail(_auth: unknown, _email?: string): Promise<void> { /* no-op */ }

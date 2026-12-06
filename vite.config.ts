@@ -54,21 +54,29 @@ export default defineConfig(({ mode }) => {
       mode === "mock" && {
         name: "ony-mock-firebase-alias",
         enforce: "pre" as const,
-        resolveId(source) {
+        resolveId(source, importer) {
+          // Raw SDK names first.
           if (source === "firebase/auth" || source === "firebase/firestore" || source === "firebase/app") {
             return path.resolve(import.meta.dirname, "./src/mock/firebaseSdkMock.ts");
           }
           if (source === "firebase/storage") {
             return path.resolve(import.meta.dirname, "./src/mock/firebaseStorageSdkMock.ts");
           }
-          if (source.endsWith("src/firebase/config") || source.endsWith("src/firebase/config.ts")) {
-            return path.resolve(import.meta.dirname, "./src/mock/firebaseConfigMock.ts");
-          }
-          if (source.endsWith("src/firebase/auth") || source.endsWith("src/firebase/auth.ts")) {
-            return path.resolve(import.meta.dirname, "./src/mock/firebaseAppAuthMock.ts");
-          }
-          if (source.endsWith("src/firebase/storage") || source.endsWith("src/firebase/storage.ts")) {
-            return path.resolve(import.meta.dirname, "./src/mock/firebaseStorageMock.ts");
+          // App-layer modules: resolve the relative specifier against the
+          // importer, then match by real path so "../firebase/auth" from any
+          // depth also hits the mock.
+          if (source.includes("firebase/") && importer) {
+            const resolved = path.resolve(path.dirname(importer), source);
+            const norm = resolved.split(path.sep).join("/");
+            if (norm.endsWith("/src/firebase/config") || norm.endsWith("/src/firebase/config.ts")) {
+              return path.resolve(import.meta.dirname, "./src/mock/firebaseConfigMock.ts");
+            }
+            if (norm.endsWith("/src/firebase/auth") || norm.endsWith("/src/firebase/auth.ts")) {
+              return path.resolve(import.meta.dirname, "./src/mock/firebaseAppAuthMock.ts");
+            }
+            if (norm.endsWith("/src/firebase/storage") || norm.endsWith("/src/firebase/storage.ts")) {
+              return path.resolve(import.meta.dirname, "./src/mock/firebaseStorageMock.ts");
+            }
           }
           return null;
         },

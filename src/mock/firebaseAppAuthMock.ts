@@ -99,8 +99,9 @@ export async function logoutUser(): Promise<void> {
   await sdkSignOut(db as never);
 }
 
-export async function getCurrentIdToken(forceRefresh = false): Promise<string | null> {
-  return sdkGetIdToken(db as never, forceRefresh);
+export async function getCurrentIdToken(_forceRefresh = false): Promise<string | null> {
+  console.log("[BILLING-DBG] getCurrentIdToken -> mock token");
+  return "mock-id-token";
 }
 
 export async function deleteUserAccount(_reauthPassword?: string): Promise<void> {
