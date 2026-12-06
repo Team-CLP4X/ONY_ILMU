@@ -1,0 +1,412 @@
+{
+ "perFile": {
+  "src/App.tsx": {
+   "A": 108,
+   "B": 1496,
+   "C": 9,
+   "attr": 83
+  },
+  "src/billing/billingApi.ts": {
+   "A": 2,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/CalmingMusicPlayer.tsx": {
+   "A": 11,
+   "B": 8,
+   "C": 0,
+   "attr": 6
+  },
+  "src/components/ChatComponents.tsx": {
+   "A": 4,
+   "B": 161,
+   "C": 0,
+   "attr": 8
+  },
+  "src/components/chats/ChatOrganizeSheet.tsx": {
+   "A": 0,
+   "B": 15,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/chats/ChatsLibraryScreen.tsx": {
+   "A": 0,
+   "B": 107,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/chats/FolderCard.tsx": {
+   "A": 0,
+   "B": 5,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/chats/FolderGrid.tsx": {
+   "A": 0,
+   "B": 6,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/chats/FolderSheet.tsx": {
+   "A": 0,
+   "B": 12,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/chats/FolderTree.tsx": {
+   "A": 0,
+   "B": 13,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/chats/LibraryHeader.tsx": {
+   "A": 0,
+   "B": 39,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/chats/SuggestionChip.tsx": {
+   "A": 0,
+   "B": 3,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/community/CategoryHeader.tsx": {
+   "A": 0,
+   "B": 12,
+   "C": 0,
+   "attr": 3
+  },
+  "src/components/community/CommentComposer.tsx": {
+   "A": 2,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/community/CommentList.tsx": {
+   "A": 0,
+   "B": 8,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/community/CommentSheet.tsx": {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/community/CommunityWorldScene.tsx": {
+   "A": 0,
+   "B": 42,
+   "C": 0,
+   "attr": 1
+  },
+  "src/components/community/ConfirmDialog.tsx": {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/community/MineSavedPage.tsx": {
+   "A": 63,
+   "B": 0,
+   "C": 18,
+   "attr": 0
+  },
+  "src/components/community/PostDetailScreen.tsx": {
+   "A": 2,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/community/PostFeed.tsx": {
+   "A": 2,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/community/PostListCard.tsx": {
+   "A": 0,
+   "B": 12,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/community/PostMenu.tsx": {
+   "A": 0,
+   "B": 21,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/community/RoomGrid.tsx": {
+   "A": 0,
+   "B": 10,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/CompanionPreviewSheet.tsx": {
+   "A": 7,
+   "B": 8,
+   "C": 0,
+   "attr": 2
+  },
+  "src/components/ContextualVoucherCard.tsx": {
+   "A": 0,
+   "B": 3,
+   "C": 0,
+   "attr": 1
+  },
+  "src/components/DigitalJournal.tsx": {
+   "A": 10,
+   "B": 152,
+   "C": 0,
+   "attr": 42
+  },
+  "src/components/globe/ClusterLayer.tsx": {
+   "A": 0,
+   "B": 11,
+   "C": 0,
+   "attr": 2
+  },
+  "src/components/globe/Fallback2DMap.tsx": {
+   "A": 5,
+   "B": 0,
+   "C": 0,
+   "attr": 1
+  },
+  "src/components/globe/GlobeBreadcrumb.tsx": {
+   "A": 0,
+   "B": 2,
+   "C": 0,
+   "attr": 2
+  },
+  "src/components/globe/GlobeControls.tsx": {
+   "A": 0,
+   "B": 8,
+   "C": 0,
+   "attr": 4
+  },
+  "src/components/globe/GlobeView.tsx": {
+   "A": 7,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/globe/InboxFilterChips.tsx": {
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "attr": 1
+  },
+  "src/components/globe/MessageRow.tsx": {
+   "A": 2,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/globe/MyNodeTab.tsx": {
+   "A": 4,
+   "B": 0,
+   "C": 0,
+   "attr": 1
+  },
+  "src/components/globe/NodeSettingsScreen.tsx": {
+   "A": 2,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/globe/NodeSheet.tsx": {
+   "A": 5,
+   "B": 12,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/MoodIcon.tsx": {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/RootErrorBoundary.tsx": {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/components/SettingsComponents.tsx": {
+   "A": 142,
+   "B": 0,
+   "C": 0,
+   "attr": 56
+  },
+  "src/components/SuggestedToolkitCard.tsx": {
+   "A": 0,
+   "B": 9,
+   "C": 0,
+   "attr": 1
+  },
+  "src/components/SupportiveMessageBubble.tsx": {
+   "A": 6,
+   "B": 8,
+   "C": 1,
+   "attr": 2
+  },
+  "src/components/ToolkitComponents.tsx": {
+   "A": 30,
+   "B": 182,
+   "C": 0,
+   "attr": 6
+  },
+  "src/components/ToolkitPage.tsx": {
+   "A": 4,
+   "B": 65,
+   "C": 0,
+   "attr": 2
+  },
+  "src/data/merchants.ts": {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/data/worldRegions.ts": {
+   "A": 11,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/debug/DebugHarness.tsx": {
+   "A": 3,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/debug/DebugPanel.tsx": {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/firebase/firestore.ts": {
+   "A": 6,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/firebase/storage.ts": {
+   "A": 2,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/main.tsx": {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/mock/firebaseAuthMock.ts": {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/mock/firebaseConfigMock.ts": {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/mock/firebaseSdkMock.ts": {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/server/app.ts": {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/services/bookshelfService.ts": {
+   "A": 2,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/services/chatSuggestions.ts": {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/services/communityTranslationService.ts": {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/services/offlineQueue.ts": {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/services/vaultService.ts": {
+   "A": 2,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/theme/palettes.ts": {
+   "A": 65,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/theme/ThemeContext.tsx": {
+   "A": 5,
+   "B": 0,
+   "C": 0,
+   "attr": 1
+  },
+  "src/utils/bookColorUtils.ts": {
+   "A": 5,
+   "B": 0,
+   "C": 0,
+   "attr": 0
+  },
+  "src/utils/chatLibraryHelpers.ts": {
+   "A": 0,
+   "B": 20,
+   "C": 0,
+   "attr": 0
+  },
+  "src/utils/communityPostHelpers.ts": {
+   "A": 1,
+   "B": 14,
+   "C": 0,
+   "attr": 0
+  },
+  "src/utils/geo.ts": {
+   "A": 0,
+   "B": 4,
+   "C": 0,
+   "attr": 0
+  },
+  "src/utils/nodeInboxHelpers.ts": {
+   "A": 6,
+   "B": 232,
+   "C": 1,
+   "attr": 0
+  }
+ },
+ "totals": {
+  "A": 540,
+  "B": 2700,
+  "C": 29,
+  "attr": 225
+ }
+}

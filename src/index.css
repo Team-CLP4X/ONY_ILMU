@@ -24466,3 +24466,161 @@ input, textarea, select {
   font-size: calc(12px * var(--font-scale, 1));
   color: var(--theme-text-secondary);
 }
+
+/* ==========================================================================
+   TASK 2 (2026-12): redesigned globe member card. 20px padding, 14px gaps,
+   40px mood orb, title + muted area, 44px icon targets with 4px gaps,
+   animated info row above the button row, 52px primary button (radius 14px)
+   with a one-line anonymity caption.
+   ========================================================================== */
+.globe-node-sheet {
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  gap: 14px;
+  border-radius: 22px 22px 0 0;
+}
+
+/* Row 1: mood orb (40px) + title group + icon targets */
+.globe-sheet-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.globe-sheet-mood-orb {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--globe-node-neutral);
+  box-shadow: 0 0 10px var(--globe-node-neutral-glow);
+}
+.globe-sheet-mood-orb.mood-bright {
+  background: var(--globe-node-bright);
+  box-shadow: 0 0 0 5px var(--globe-node-bright-ring), 0 0 14px var(--globe-node-bright-glow);
+}
+.globe-sheet-mood-orb.mood-soft {
+  background: var(--globe-node-soft);
+  box-shadow: 0 0 10px var(--globe-node-soft-glow);
+}
+.globe-sheet-mood-orb.mood-dim {
+  background: var(--globe-node-dim);
+  box-shadow: 0 0 6px var(--globe-node-dim-glow);
+}
+.globe-sheet-mood-orb.mood-neutral {
+  background: var(--globe-node-neutral);
+  box-shadow: 0 0 7px var(--globe-node-neutral-glow);
+}
+
+.globe-sheet-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.globe-sheet-title {
+  font-size: calc(15px * var(--font-scale));
+  font-weight: 800;
+  color: var(--theme-text-primary);
+  line-height: 1.25;
+}
+.globe-sheet-area {
+  font-size: calc(12.5px * var(--font-scale));
+  font-weight: 600;
+  color: var(--theme-text-secondary);
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.globe-sheet-top-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+/* Icon targets: 44px, top-aligned with the title row */
+.globe-node-sheet .globe-sheet-mini-icon {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+/* Row 2: mood chip on the left */
+.globe-sheet-mood-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+/* Info row: animated height, sits ABOVE the button row, never overlaps */
+.globe-sheet-info-row {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms ease-out;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.globe-sheet-info-row.is-open {
+  grid-template-rows: 1fr;
+}
+.globe-sheet-info-text {
+  margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--theme-surface-soft);
+  color: var(--theme-text-secondary);
+  font-size: calc(13px * var(--font-scale));
+  line-height: 1.45;
+  min-height: 0;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .globe-sheet-info-row { transition: none; }
+}
+
+/* Row 3: full-width primary button, 52px, radius 14px + caption */
+.globe-sheet-compact-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+}
+.globe-send-note-btn {
+  min-height: 52px;
+  border-radius: 14px;
+}
+.globe-sheet-anonymity-caption {
+  margin: 0;
+  text-align: center;
+  font-size: calc(11.5px * var(--font-scale));
+  line-height: 1.4;
+  color: var(--theme-text-secondary);
+  /* one line: ellipsize on the narrowest screens */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Own-node secondary buttons keep 44px+ targets and stack full-width */
+.globe-node-sheet .globe-sheet-compact-btn {
+  width: 100%;
+  min-height: 48px;
+}
+
+/* Old inline confirm box and privacy note are gone from the card; keep the
+   classes harmless in case other sheets still reference them. */
+.globe-sheet-privacy-note { display: none; }
+
+/* 360px: keep 20px padding (spec) — text scales down instead */
+@media (max-width: 374px) {
+  .globe-sheet-title { font-size: calc(14px * var(--font-scale)); }
+  .globe-sheet-anonymity-caption { font-size: calc(11px * var(--font-scale)); }
+}

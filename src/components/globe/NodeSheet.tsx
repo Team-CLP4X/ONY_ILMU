@@ -4,6 +4,7 @@ import {
   resolveNodeMoodKey,
   type GlobeUser,
 } from "../../data/worldRegions";
+import { ConfirmDialog } from "../community/ConfirmDialog";
 
 export interface NodeSheetProps {
   node: GlobeUser | null;
@@ -22,10 +23,14 @@ export interface NodeSheetProps {
 }
 
 /**
- * Docked bottom sheet for a selected globe node.
- * Lives inside the map container (absolute, left/right/bottom 0), flush above
- * the bottom nav, full width of the map, rounded top corners only, slide
- * up/down animation, max-height 45% with internal scrolling.
+ * TASK 2: redesigned member card docked at the bottom of the map container.
+ * Calm teal ONY style, 20px padding / 14px gaps. Row 1: mood orb (40px),
+ * title "Member #N" (or "You") with the coarse area in muted text below,
+ * info / "..." / close as 44px targets (4px gaps) on the right. Row 2: mood
+ * chip. Row 3: full-width "Send a kind note" (52px, radius 14px) with a
+ * one-line anonymity caption. Info toggles an animated info row ABOVE the
+ * button row. Report / Block open the shared centered ConfirmDialog in the
+ * OverlayLayer (alertdialog, focus trapped, 48px buttons) — never inline.
  */
 export default function NodeSheet({
   node,
@@ -62,6 +67,7 @@ export default function NodeSheet({
     }
   }, [node?.id, isMe]);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const moreBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -109,6 +115,7 @@ export default function NodeSheet({
         : language === "中文"
           ? "已隐藏"
           : "Hidden",
+    ownTitle: language === "Bahasa Melayu" ? "Anda" : language === "中文" ? "你" : "You",
     peerTag:
       language === "Bahasa Melayu"
         ? `Ahli #${node.id}`
@@ -133,6 +140,13 @@ export default function NodeSheet({
         : language === "中文"
           ? "仅展示模糊大区与心情状态，不保存任何个人昵称或精确位置。"
           : "Only broad regional area (~25 km) and optional mood check-in are shared.",
+    anonymityCaption:
+      language === "Bahasa Melayu"
+        ? "Nota anda kekal tanpa nama — hanya kawasan luas dan mood dikongsi."
+        : language === "中文"
+          ? "留言保持匿名——仅分享大区与心情。"
+          : "Your note stays anonymous — only the broad region and mood are shared.",
+    moodLabel: isBm ? "Mood" : isZh ? "心情" : "Mood",
     viewSupport:
       language === "Bahasa Melayu"
         ? `Lihat Sokongan (${mySupportCount})`
@@ -144,7 +158,7 @@ export default function NodeSheet({
         ? "Buka tetapan"
         : language === "中文"
           ? "打开设置"
-          : "Open setting",
+          : "Open settings",
     messagesOff:
       language === "Bahasa Melayu"
         ? "Ahli ini tidak menerima mesej buat masa ini."
@@ -163,6 +177,12 @@ export default function NodeSheet({
       language === "Bahasa Melayu" ? "Sekat" : language === "中文" ? "屏蔽" : "Block",
     cancelBtn:
       language === "Bahasa Melayu" ? "Batal" : language === "中文" ? "取消" : "Cancel",
+    confirmReportTitle:
+      language === "Bahasa Melayu"
+        ? `Laporkan Ahli #${node.id}?`
+        : language === "中文"
+          ? `举报成员 #${node.id}？`
+          : `Report Member #${node.id}?`,
     confirmReportPrompt:
       language === "Bahasa Melayu"
         ? `Laporkan Ahli #${node.id} untuk semakan?`
@@ -175,6 +195,10 @@ export default function NodeSheet({
         : language === "中文"
           ? `确认屏蔽成员 #${node.id}？屏蔽后将从地图和收件箱隐藏。`
           : `Block Member #${node.id}? They will be hidden from your globe and inbox.`,
+    reportingBusy:
+      language === "Bahasa Melayu" ? "Melaporkan…" : language === "中文" ? "举报中…" : "Reporting…",
+    blockingBusy:
+      language === "Bahasa Melayu" ? "Menyekat…" : language === "中文" ? "屏蔽中…" : "Blocking…",
   };
 
   return (
@@ -212,20 +236,15 @@ export default function NodeSheet({
         />
         {/* ITEM 4: collapsed shows one summary line; expanded shows the card. */}
         <div className={collapsed ? "globe-node-body is-hidden" : "globe-node-body"}>
-        {/* Row 1: avatar dot + Member #N + region — icons right, 44px targets */}
+        {/* Row 1: mood orb + title with muted area below — 44px targets right */}
         <div className="globe-sheet-top-row">
-          <div className="globe-sheet-status-group">
-            <span className={`anonymous-light mini mood-${node.moodGlow}`} aria-hidden="true" />
-            {isMe ? (
-              <span
-                className={`globe-visibility-pill ${isHiddenSelf ? "is-hidden" : "is-visible"}`}
-              >
-                {isHiddenSelf ? copy.statusHidden : copy.statusVisible}
-              </span>
-            ) : (
-              <span className="globe-visibility-pill is-peer">{copy.peerTag}</span>
-            )}
-            <span className="globe-sheet-region">{regionLine}</span>
+          <span className={`globe-sheet-mood-orb mood-${node.moodGlow}`} aria-hidden="true" />
+          <div className="globe-sheet-title-group">
+            <span className="globe-sheet-title">
+              {isMe ? copy.ownTitle : copy.peerTag}
+              {isMe && (isHiddenSelf ? ` · ${copy.statusHidden}` : ` · ${copy.statusVisible}`)}
+            </span>
+            <span className="globe-sheet-area">{regionLine}</span>
           </div>
 
           <div className="globe-sheet-top-icons">
@@ -247,6 +266,7 @@ export default function NodeSheet({
               <div className="globe-sheet-menu-wrap" ref={menuRef}>
                 <button
                   type="button"
+                  ref={moreBtnRef}
                   className={`globe-sheet-mini-icon ${menuOpen ? "active" : ""}`}
                   onClick={() => setMenuOpen((prev) => !prev)}
                   aria-expanded={menuOpen}
@@ -303,49 +323,23 @@ export default function NodeSheet({
           </div>
         </div>
 
-        {/* Collapsed privacy note */}
-        {privacyOpen && <p className="globe-sheet-privacy-note">{copy.privacyNote}</p>}
-
-        {/* In-sheet confirmation for Report / Block */}
-        {confirmAction && !isMe && (
-          <div className="globe-sheet-confirm-box" role="alertdialog" aria-label={confirmAction === "block" ? copy.blockBtn : copy.reportBtn}>
-            <p>{confirmAction === "block" ? copy.confirmBlockPrompt : copy.confirmReportPrompt}</p>
-            <div className="globe-sheet-confirm-actions">
-              <button
-                type="button"
-                className="btn btn-secondary globe-sheet-confirm-btn"
-                onClick={() => setConfirmAction(null)}
-              >
-                {copy.cancelBtn}
-              </button>
-              <button
-                type="button"
-                className={`btn globe-sheet-confirm-btn ${confirmAction === "block" ? "danger-btn" : "btn-primary"}`}
-                onClick={() => {
-                  const act = confirmAction;
-                  setConfirmAction(null);
-                  if (act === "block") onBlock(node);
-                  else onReport(node);
-                }}
-              >
-                {confirmAction === "block" ? copy.blockBtn : copy.reportBtn}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Row 2: mood chip (colour-coded) + check-in text beside it, once */}
+        {/* Row 2: mood chip ("Mood: Okay") on the left */}
         <div className="globe-sheet-mood-row">
           <span className={`globe-mood-chip mood-${node.moodGlow}`}>
             <i className="globe-mood-chip-dot" aria-hidden="true" />
-            <span className="globe-mood-chip-label">{localizedMood}</span>
-          </span>
-          <span className="globe-mood-row-text">
-            {isBm ? "Rekod semak emosi" : isZh ? "心情记录" : "Mood check-in"}
+            <span className="globe-mood-chip-label">{copy.moodLabel}: {localizedMood}</span>
           </span>
         </div>
 
-        {/* Row 3: full-width primary button with a gentle heart icon */}
+        {/* Info row (animated height) above the button row */}
+        <div
+          className={"globe-sheet-info-row" + (privacyOpen ? " is-open" : "")}
+          aria-hidden={!privacyOpen}
+        >
+          <p className="globe-sheet-info-text">{copy.privacyNote}</p>
+        </div>
+
+        {/* Row 3: full-width primary action */}
         <div className="globe-sheet-compact-actions">
           {isMe ? (
             <>
@@ -358,7 +352,7 @@ export default function NodeSheet({
               </button>
               <button
                 type="button"
-                className="globe-sheet-text-link"
+                className="btn btn-secondary globe-sheet-compact-btn"
                 onClick={onOpenVisibilitySetting}
               >
                 {copy.openSetting}
@@ -380,6 +374,7 @@ export default function NodeSheet({
                   {node.acceptsMessages ? copy.sendKindNote : copy.messagesOff}
                 </span>
               </button>
+              <p className="globe-sheet-anonymity-caption">{copy.anonymityCaption}</p>
               {!node.acceptsMessages && (
                 <p className="globe-sheet-messages-off-note">{copy.messagesOff}</p>
               )}
@@ -388,6 +383,31 @@ export default function NodeSheet({
         </div>
         </div>
       </div>
+
+      {/* TASK 2: Report / Block confirmation — shared centered dialog in the
+          OverlayLayer (alertdialog, focus trapped, two equal 48px buttons),
+          never squeezed inside the card. */}
+      {confirmAction && !isMe && node && (
+        <ConfirmDialog
+          open
+          strings={{
+            title: confirmAction === "block" ? copy.blockBtn : copy.confirmReportTitle,
+            body: confirmAction === "block" ? copy.confirmBlockPrompt : copy.confirmReportPrompt,
+            cancel: copy.cancelBtn,
+            confirm: confirmAction === "block" ? copy.blockBtn : copy.reportBtn,
+            confirmBusy: confirmAction === "block" ? copy.blockingBusy : copy.reportingBusy,
+            retry: language === "Bahasa Melayu" ? "Cuba lagi" : language === "中文" ? "重试" : "Retry",
+          }}
+          returnFocusRef={moreBtnRef}
+          onClose={() => setConfirmAction(null)}
+          onConfirm={async () => {
+            const act = confirmAction;
+            setConfirmAction(null);
+            if (act === "block") onBlock(node);
+            else onReport(node);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -255,7 +255,7 @@ import {
   loadStoredProfile,
 } from "./components/SettingsComponents";
 import { ToolkitPage } from "./components/ToolkitPage";
-import MoodIcon, { MOOD_ORDER } from "./components/MoodIcon";
+import MoodIcon, { MOOD_ORDER, moodKeyFromLabel, moodLabelFromKey } from "./components/MoodIcon";
 import {
   ChatHeader,
   CompanionStage,
@@ -365,7 +365,7 @@ type Message = {
 type Conversation = ChatLibraryConversation;
 type ChatFolder = ChatLibraryFolder;
 type LegalDocumentId = "disclaimer" | "terms" | "privacy" | "crisis";
-type MoodEntry = { id: number; dateKey?: string; level: number; emoji: string; label: string; note: string; createdAt: string; reportAllowed: boolean };
+type MoodEntry = { id: number; dateKey?: string; level: number; emoji: string; label: string; note: string; createdAt: string; reportAllowed: boolean; /** neutral mood key (e.g. "good") — label is translated on display */ moodKey?: string };
 
 function getMoodDateKey(entry: Pick<MoodEntry, "dateKey" | "createdAt">): string {
   if (entry.dateKey && /^\d{4}-\d{2}-\d{2}$/.test(entry.dateKey)) {
@@ -4694,6 +4694,8 @@ function ChatHome({ navigate, goTab, displayName, companion, persona, setPersona
   onClearPreloadedTopic?: () => void;
 }) {
   const onyxGreeting = useMemo(() => getOnyTimeGreeting(language, displayName), [language, displayName]);
+  // Translate a stored mood label (any language) for display in this language.
+  const displayMoodLabel = (raw: string | undefined | null) => moodLabelFromKey(moodKeyFromLabel(raw), language);
   const activeIdRef = useRef<number | null>(activeChatId);
   activeIdRef.current = activeChatId;
   const messages = conversations.find((chat) => chat.id === activeChatId)?.messages || [];
@@ -5569,7 +5571,7 @@ function ChatHome({ navigate, goTab, displayName, companion, persona, setPersona
           <button type="button" className="icon-btn top-notification-btn" onClick={() => setShowHistorySheet(true)} aria-label={language === "Bahasa Melayu" ? "Sejarah perbualan" : language === "中文" ? "对话记录" : "Conversation history"} title={language === "Bahasa Melayu" ? "Sejarah perbualan" : language === "中文" ? "对话记录" : "Conversation history"}>
             <Icon name="clock" />
           </button>
-          <button type="button" className="icon-btn top-notification-btn" onClick={() => navigate(todayMoodEntry ? "trend" : "mood")} aria-label={todayMoodEntry ? `${todayMoodEntry.emoji} ${todayMoodEntry.label}` : (language === "Bahasa Melayu" ? "Daftar perasaan harian" : language === "中文" ? "每日心情打卡" : "Daily mood check-in")} title={language === "Bahasa Melayu" ? "Daftar perasaan harian" : language === "中文" ? "每日心情打卡" : "Daily mood check-in"}>
+          <button type="button" className="icon-btn top-notification-btn" onClick={() => navigate(todayMoodEntry ? "trend" : "mood")} aria-label={todayMoodEntry ? `${todayMoodEntry.emoji} ${displayMoodLabel(todayMoodEntry.label)}` : (language === "Bahasa Melayu" ? "Daftar perasaan harian" : language === "中文" ? "每日心情打卡" : "Daily mood check-in")} title={language === "Bahasa Melayu" ? "Daftar perasaan harian" : language === "中文" ? "每日心情打卡" : "Daily mood check-in"}>
             <Icon name="heart" />
           </button>
           <button type="button" className="icon-btn top-notification-btn" onClick={() => setShowOverflowMenu(true)} aria-label={language === "Bahasa Melayu" ? "Menu pilihan lain" : language === "中文" ? "更多功能选项" : "More chat options"} title={language === "Bahasa Melayu" ? "Menu pilihan lain" : language === "中文" ? "更多功能选项" : "More chat options"}>
@@ -6038,6 +6040,11 @@ function MoodCheck({ back, navigate, entries, setEntries, notify }: { back: () =
     { id: "other", en: "Other", bm: "Lain-lain", zh: "其他" },
   ];
 
+  // Display label for a stored mood label: legacy stored labels (any
+  // language) are mapped to the neutral key and translated for the UI.
+  const displayMoodLabel = (rawLabel: string | undefined | null) =>
+    moodLabelFromKey(moodKeyFromLabel(rawLabel), language);
+
   const getMoodLabel = (index: number) => {
     switch (index) {
       case 0: return t.mood_difficult;
@@ -6074,6 +6081,7 @@ function MoodCheck({ back, navigate, entries, setEntries, notify }: { back: () =
       level: mood + 1,
       emoji: selected.emoji,
       label: getMoodLabel(mood),
+      moodKey: MOOD_ORDER[mood] || "okay",
       note: note.trim(),
       createdAt: nowIso,
       reportAllowed: true,
@@ -6105,11 +6113,11 @@ function MoodCheck({ back, navigate, entries, setEntries, notify }: { back: () =
         <h1>{t.mood_saved_today_title}</h1>
         <p>
           {language === "Bahasa Melayu" ? (
-            <>Anda telah mendaftar masuk hari ini sebagai <strong>{todayEntry.emoji} {todayEntry.label}</strong>{todayEntry.note ? <> — <em>“{todayEntry.note}”</em></> : "."} {t.mood_saved_today_desc}</>
+            <>Anda telah mendaftar masuk hari ini sebagai <strong>{todayEntry.emoji} {displayMoodLabel(todayEntry.label)}</strong>{todayEntry.note ? <> — <em>“{todayEntry.note}”</em></> : "."} {t.mood_saved_today_desc}</>
           ) : language === "中文" ? (
-            <>您今天的记录为 <strong>{todayEntry.emoji} {todayEntry.label}</strong>{todayEntry.note ? <> — <em>“{todayEntry.note}”</em></> : "。"} {t.mood_saved_today_desc}</>
+            <>您今天的记录为 <strong>{todayEntry.emoji} {displayMoodLabel(todayEntry.label)}</strong>{todayEntry.note ? <> — <em>“{todayEntry.note}”</em></> : "。"} {t.mood_saved_today_desc}</>
           ) : (
-            <>You checked in today as <strong>{todayEntry.emoji} {todayEntry.label}</strong>{todayEntry.note ? <> — <em>“{todayEntry.note}”</em></> : "."} {t.mood_saved_today_desc}</>
+            <>You checked in today as <strong>{todayEntry.emoji} {displayMoodLabel(todayEntry.label)}</strong>{todayEntry.note ? <> — <em>“{todayEntry.note}”</em></> : "."} {t.mood_saved_today_desc}</>
           )}
         </p>
         <Button onClick={() => navigate("trend")}>{t.mood_view_history}</Button>
@@ -6232,6 +6240,7 @@ function MoodCheck({ back, navigate, entries, setEntries, notify }: { back: () =
 
 function MoodTrend({ back, entries, setEntries }: { back: () => void; entries: MoodEntry[]; setEntries: (entries: MoodEntry[]) => void }) {
   const { t, language } = useLanguage();
+  const displayMoodLabel = (raw: string | undefined | null) => moodLabelFromKey(moodKeyFromLabel(raw), language);
   const recent = entries[0];
   const todayKey = getLocalDateKey();
   const todayEntry = entries.find((entry) => getMoodDateKey(entry) === todayKey) || null;
@@ -6240,15 +6249,15 @@ function MoodTrend({ back, entries, setEntries }: { back: () => void; entries: M
       <div className="community-note" style={{ marginBottom: "12px" }}>
         <Icon name="check" />
         <span>
-          <strong>{t.mood_complete_banner} ({todayKey}):</strong> {todayEntry.emoji} {todayEntry.label}
+          <strong>{t.mood_complete_banner} ({todayKey}):</strong> {todayEntry.emoji} {displayMoodLabel(todayEntry.label)}
         </span>
       </div>
     )}
-    {recent && <div className="trend-summary"><div><span>{t.mood_most_recent} ({getMoodDateKey(recent) === todayKey ? t.mood_today_label : getMoodDateKey(recent)})</span><strong>{recent.emoji} {recent.label}</strong><small>{new Date(recent.createdAt).toLocaleDateString(language === "Bahasa Melayu" ? "ms-MY" : language === "中文" ? "zh-CN" : "en-MY", { day: "numeric", month: "short", year: "numeric" })}</small></div><span className="score">{recent.level}/5</span></div>}
+    {recent && <div className="trend-summary"><div><span>{t.mood_most_recent} ({getMoodDateKey(recent) === todayKey ? t.mood_today_label : getMoodDateKey(recent)})</span><strong>{recent.emoji} {displayMoodLabel(recent.label)}</strong><small>{new Date(recent.createdAt).toLocaleDateString(language === "Bahasa Melayu" ? "ms-MY" : language === "中文" ? "zh-CN" : "en-MY", { day: "numeric", month: "short", year: "numeric" })}</small></div><span className="score">{recent.level}/5</span></div>}
     {entries.length === 0 ? <div className="empty"><span className="empty-emoji">😐</span><h3>{t.mood_empty_title}</h3><p>{t.mood_empty_desc}</p></div> : <><div className="card"><div className="card-title"><h3>{t.mood_daily_checkins}</h3><span>{entries.length} {entries.length === 1 ? t.mood_day_saved : t.mood_days_saved}</span></div><div className="mood-history-list">{entries.map((entry) => {
       const dKey = getMoodDateKey(entry);
       const isToday = dKey === todayKey;
-      return <div key={dKey || entry.id}><span className="history-emoji">{entry.emoji}</span><div><strong>{entry.label} {isToday ? `· ${t.mood_today_label}` : ""}</strong><small>{dKey} · {new Date(entry.createdAt).toLocaleString(language === "Bahasa Melayu" ? "ms-MY" : language === "中文" ? "zh-CN" : "en-MY", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</small>{entry.note && <p>{entry.note}</p>}</div><Toggle on={entry.reportAllowed} setOn={(value) => setEntries(entries.map((item) => getMoodDateKey(item) === dKey ? { ...item, reportAllowed: value } : item))} /><Button variant="ghost" onClick={() => setEntries(entries.filter((item) => getMoodDateKey(item) !== dKey))}><Icon name="trash" /></Button></div>;
+      return <div key={dKey || entry.id}><span className="history-emoji">{entry.emoji}</span><div><strong>{displayMoodLabel(entry.label)} {isToday ? `· ${t.mood_today_label}` : ""}</strong><small>{dKey} · {new Date(entry.createdAt).toLocaleString(language === "Bahasa Melayu" ? "ms-MY" : language === "中文" ? "zh-CN" : "en-MY", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</small>{entry.note && <p>{entry.note}</p>}</div><Toggle on={entry.reportAllowed} setOn={(value) => setEntries(entries.map((item) => getMoodDateKey(item) === dKey ? { ...item, reportAllowed: value } : item))} /><Button variant="ghost" onClick={() => setEntries(entries.filter((item) => getMoodDateKey(item) !== dKey))}><Icon name="trash" /></Button></div>;
     })}</div></div>{entries.length >= 3 ? <div className="card"><h3>{t.mood_recent_pattern}</h3><div className="bars mood-entry-bars">{[...entries].reverse().slice(-7).map((entry) => <div key={getMoodDateKey(entry) || entry.id}><span style={{ height: `${entry.level * 20}%` }} /><small>{entry.emoji}</small></div>)}</div><p className="muted">{t.mood_pattern_disclaimer}</p></div> : <div className="community-note"><Icon name="info" />{t.mood_need_three}</div>}</>}
     <p className="disclaimer"><Icon name="info" />{t.mood_firestore_disclaimer}</p>
   </section></>;
@@ -10295,7 +10304,7 @@ function MonthlyReport({ back, moodEntries, setMoodEntries, conversations, setCo
     <div className="monthly-hero"><SmallLogo /><span className="eyebrow">{language === "Bahasa Melayu" ? "Bulanan bersama ONY" : language === "中文" ? "ONY 月度纪实" : "Monthly with ONY"}</span><h1>{language === "Bahasa Melayu" ? "Refleksi anda" : language === "中文" ? "您的心绪反思" : "Your reflection"}</h1><p>{dateRange}</p></div>
     <div className="report-source"><Icon name="info" /><p>{language === "Bahasa Melayu" ? `Dihasilkan setempat daripada ${allowedMoods.length} rekod mood dibenarkan, ${allowedChats.length} perbualan, dan ${allowedMemories.length} memori terpilih aktif. Versi ${generated}.` : language === "中文" ? `基于本地 ${allowedMoods.length} 条已授权心情记录、${allowedChats.length} 个对话以及 ${allowedMemories.length} 条精选活跃记忆生成。版本 ${generated}。` : `Generated locally from ${allowedMoods.length} allowed mood entries, ${allowedChats.length} conversations, and ${allowedMemories.length} active selected memories. Version ${generated}.`}</p></div>
     <div className="report-grid"><div><span>{language === "Bahasa Melayu" ? "Rekod mood disertakan" : language === "中文" ? "已纳入心情记录" : "Included mood entries"}</span><strong>{allowedMoods.length}</strong><small>{language === "Bahasa Melayu" ? `${moodEntries.length - allowedMoods.length} dikecualikan daripada laporan ini` : language === "中文" ? `${moodEntries.length - allowedMoods.length} 条未纳入此总结` : `${moodEntries.length - allowedMoods.length} excluded from this report`}</small></div><div><span>{language === "Bahasa Melayu" ? "Sembang disertakan" : language === "中文" ? "已纳入对话" : "Included chats"}</span><strong>{allowedChats.length}</strong><small>{language === "Bahasa Melayu" ? `${conversations.length - allowedChats.length} dikecualikan atau diarkibkan` : language === "中文" ? `${conversations.length - allowedChats.length} 个已排除或已归档` : `${conversations.length - allowedChats.length} excluded or archived`}</small></div></div>
-    <div className="card"><h3>{language === "Bahasa Melayu" ? "Corak mood" : language === "中文" ? "情绪走势" : "Mood patterns"}</h3>{allowedMoods.length >= 3 ? <><div className="bars mood-entry-bars">{[...allowedMoods].reverse().slice(-7).map((entry) => <div key={entry.id}><span style={{ height: `${entry.level * 20}%` }} /><small>{entry.emoji}</small></div>)}</div><p>{language === "Bahasa Melayu" ? "Visualisasi ringkas bagi daftar masuk anda. ONY tidak mentafsirkannya sebagai diagnosis klinikal." : language === "中文" ? "您心情记录的直观展示。ONY 绝不将其视作医学诊断或临床依据。" : "Simple visualization of your included check-ins. ONY does not interpret this as a diagnosis or clinical trend."}</p></> : <p>{language === "Bahasa Melayu" ? "Sekurang-kurangnya tiga daftar masuk mood diperlukan sebelum corak dapat dipaparkan. ONY tidak akan mencipta data yang tiada." : language === "中文" ? "至少需要纳入三条心情记录方可显示趋势。ONY 绝不捏造缺失记录。" : "At least three included mood entries are needed before a trend is shown. ONY will not invent missing check-ins."}</p>}<div className="report-memory-list mood-report-list">{moodEntries.map((entry) => <div key={entry.id}><Toggle on={entry.reportAllowed} setOn={(value) => setMoodEntries(moodEntries.map((item) => item.id === entry.id ? { ...item, reportAllowed: value } : item))} /><span><strong>{entry.emoji} {entry.label}</strong><small>{new Date(entry.createdAt).toLocaleDateString(language === "Bahasa Melayu" ? "ms-MY" : language === "中文" ? "zh-CN" : "en-MY", { day: "numeric", month: "short" })}{entry.note ? ` · ${entry.note}` : ""}</small></span></div>)}</div></div>
+    <div className="card"><h3>{language === "Bahasa Melayu" ? "Corak mood" : language === "中文" ? "情绪走势" : "Mood patterns"}</h3>{allowedMoods.length >= 3 ? <><div className="bars mood-entry-bars">{[...allowedMoods].reverse().slice(-7).map((entry) => <div key={entry.id}><span style={{ height: `${entry.level * 20}%` }} /><small>{entry.emoji}</small></div>)}</div><p>{language === "Bahasa Melayu" ? "Visualisasi ringkas bagi daftar masuk anda. ONY tidak mentafsirkannya sebagai diagnosis klinikal." : language === "中文" ? "您心情记录的直观展示。ONY 绝不将其视作医学诊断或临床依据。" : "Simple visualization of your included check-ins. ONY does not interpret this as a diagnosis or clinical trend."}</p></> : <p>{language === "Bahasa Melayu" ? "Sekurang-kurangnya tiga daftar masuk mood diperlukan sebelum corak dapat dipaparkan. ONY tidak akan mencipta data yang tiada." : language === "中文" ? "至少需要纳入三条心情记录方可显示趋势。ONY 绝不捏造缺失记录。" : "At least three included mood entries are needed before a trend is shown. ONY will not invent missing check-ins."}</p>}<div className="report-memory-list mood-report-list">{moodEntries.map((entry) => <div key={entry.id}><Toggle on={entry.reportAllowed} setOn={(value) => setMoodEntries(moodEntries.map((item) => item.id === entry.id ? { ...item, reportAllowed: value } : item))} /><span><strong>{entry.emoji} {moodLabelFromKey(moodKeyFromLabel(entry.label), language)}</strong><small>{new Date(entry.createdAt).toLocaleDateString(language === "Bahasa Melayu" ? "ms-MY" : language === "中文" ? "zh-CN" : "en-MY", { day: "numeric", month: "short" })}{entry.note ? ` · ${entry.note}` : ""}</small></span></div>)}</div></div>
     <div className="card"><h3>{language === "Bahasa Melayu" ? "Tema perbualan" : language === "中文" ? "对话主要主题" : "Conversation themes"}</h3>{themes.length ? <div className="theme-bars">{themes.map(([theme, count]) => <div key={theme}><span><strong>{getCategoryLabel(theme, language)}</strong><small>{count} {count === 1 ? (language === "Bahasa Melayu" ? "perbualan" : language === "中文" ? "次对话" : "conversation") : (language === "Bahasa Melayu" ? "perbualan" : language === "中文" ? "次对话" : "conversations")}</small></span><i><b style={{ width: `${Math.max(12, (count / allowedChats.length) * 100)}%` }} /></i></div>)}</div> : <p>{language === "Bahasa Melayu" ? "Tiada perbualan disertakan buat masa ini. Benarkan perbualan dari folder Sembang untuk melihat tema di sini." : language === "中文" ? "当前未纳入任何对话。可在对话文件夹中开启授权以在此查看主题。" : "No conversations are currently included. Allow a conversation from Chat folders to see themes here."}</p>}</div>
     <div className="card"><h3>{language === "Bahasa Melayu" ? "Refleksi & memori peribadi" : language === "中文" ? "个人反思与记忆" : "Personal reflections & memories"}</h3>{memories.length ? <div className="report-memory-list">{memories.map((memory) => <div key={memory.id}><Toggle on={includedMemories.includes(memory.id)} setOn={(value) => setIncludedMemories(value ? [...includedMemories, memory.id] : includedMemories.filter((id) => id !== memory.id))} /><span><strong>{memory.text}</strong><small>{memory.active ? (language === "Bahasa Melayu" ? "Memori aktif" : language === "中文" ? "活跃记忆" : "Active memory") : (language === "Bahasa Melayu" ? "Dijeda dalam Peti Memori" : language === "中文" ? "已在记忆库中暂停" : "Paused in Memory Vault")}</small></span></div>)}</div> : <p>{language === "Bahasa Melayu" ? "Tiada memori disimpan buat masa ini. ONY tidak akan mencipta refleksi tiruan." : language === "中文" ? "暂无已保存的记忆。ONY 绝不捏造任何反思内容。" : "No saved memories are available. ONY will not invent personal reflections."}</p>}</div>
     <div className="card"><h3>{language === "Bahasa Melayu" ? "Daya tindak & penjagaan diri" : language === "中文" ? "应对方法与自我关怀" : "Coping and self-care"}</h3>{copingMemories.length ? copingMemories.map((memory) => <p key={memory.id}>{memory.text}<small className="source-note">{language === "Bahasa Melayu" ? "Sumber: memori diluluskan pengguna" : language === "中文" ? "来源：用户确认的记忆" : "Source: user-approved memory"}</small></p>) : <p>{language === "Bahasa Melayu" ? "Tiada strategi daya tindak yang diluluskan telah disimpan." : language === "中文" ? "尚未保存任何经确认的应对策略。" : "No approved coping strategies have been saved yet."}</p>}</div>

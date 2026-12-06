@@ -54,6 +54,51 @@ export const MOOD_COLORS: Record<OnyMood, MoodColors> = {
 
 export const MOOD_ORDER: OnyMood[] = ["difficult", "low", "okay", "good", "great"];
 
+/**
+ * Maps a stored mood label (any language, or the neutral key itself) to the
+ * neutral mood key, so display can translate. Legacy English/Malay/Chinese
+ * labels stored before the neutral-key migration all resolve.
+ */
+export function moodKeyFromLabel(label: string | undefined | null): OnyMood {
+  const s = (label || "").trim().toLowerCase();
+  if (!s) return "okay";
+  if (MOOD_ORDER.includes(s as OnyMood)) return s as OnyMood;
+  const legacy: Record<string, OnyMood> = {
+    "very low": "difficult", low: "low", okay: "okay", good: "good", great: "great",
+    // Legacy English display labels
+    difficult: "difficult",
+    // Malay legacy labels
+    "sangat rendah": "difficult", "perasaan sukar": "difficult",
+    "perasaan rendah": "low", rendah: "low",
+    "perasaan okay": "okay", "sederhana": "okay",
+    "perasaan baik": "good", baik: "good",
+    "perasaan hebat": "great", hebat: "great",
+    // Chinese legacy labels
+    "困难的心情": "difficult", "非常低": "difficult", "困难": "difficult",
+    "低落的心情": "low", "低落": "low",
+    "还好": "okay", "一般": "okay",
+    "好心情": "good", "好": "good",
+    "很棒的心情": "great", "很棒": "great",
+    // Neutral-ish aliases
+    calm: "okay", sad: "low", happy: "good",
+  };
+  return legacy[s] || "okay";
+}
+
+/** Display label for a mood key in the app languages. */
+export function moodLabelFromKey(key: OnyMood, language: string): string {
+  if (language.includes("Melayu")) {
+    const map: Record<OnyMood, string> = { difficult: "Sangat rendah", low: "Rendah", okay: "Okay", good: "Baik", great: "Hebat" };
+    return map[key];
+  }
+  if (language.includes("中文")) {
+    const map: Record<OnyMood, string> = { difficult: "非常低", low: "低落", okay: "还好", good: "好", great: "很棒" };
+    return map[key];
+  }
+  const map: Record<OnyMood, string> = { difficult: "Very low", low: "Low", okay: "Okay", good: "Good", great: "Great" };
+  return map[key];
+}
+
 /** Accessible label per mood in the app languages. */
 export function moodAriaLabel(mood: OnyMood, language: string): string {
   if (language.includes("Melayu")) {
