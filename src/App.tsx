@@ -201,6 +201,7 @@ import { ReportReasonSheet } from "./components/community/PostMenu";
 import { PostFeed } from "./components/community/PostFeed";
 import { ConfirmDialog } from "./components/community/ConfirmDialog";
 import { OverlayPortal } from "./components/community/OverlayLayer";
+import { SheetActionBar } from "./components/community/SheetActionBar";
 import { MineSavedPage } from "./components/community/MineSavedPage";
 import { CommentSheet } from "./components/community/CommentSheet";
 import {
@@ -8621,20 +8622,18 @@ function Community({
                     (secondary outlined, same height) side by side, pinned at
                     the sheet bottom, always visible above the keyboard. */}
               </div>
-              <div className="room-sheet-foot">
-                <div className="edit-post-actions edit-post-actions-bar">
-                  <Button
-                    className="edit-save-btn"
-                    disabled={editSaving || !editDirty || !editTitle.trim() || !editBody.trim()}
-                    onClick={() => void handleSaveEditedPost()}
-                  >
-                    {editSaving ? t.common_syncing : t.community_edit_save}
-                  </Button>
-                  <button type="button" className="edit-cancel-btn" onClick={closeEditSheet} disabled={editSaving}>
-                    {t.community_edit_cancel}
-                  </button>
-                </div>
-              </div>
+            <SheetActionBar
+              primary={{
+                label: editSaving ? t.common_syncing : t.community_edit_save,
+                onClick: () => void handleSaveEditedPost(),
+                disabled: editSaving || !editDirty || !editTitle.trim() || !editBody.trim(),
+              }}
+              secondary={{
+                label: t.community_edit_cancel,
+                onClick: closeEditSheet,
+                disabled: editSaving,
+              }}
+            />
             </div>
           </div>
         )}

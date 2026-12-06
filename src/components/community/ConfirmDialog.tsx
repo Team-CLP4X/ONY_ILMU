@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { prefersReducedMotion } from "../../utils/communityPostHelpers";
 import { OverlayPortal } from "./OverlayLayer";
+import { SheetActionBar } from "./SheetActionBar";
 
 export interface ConfirmDialogStrings {
   title: string;
@@ -155,7 +156,7 @@ export function ConfirmDialog({
         <p id="ony-confirm-desc" className="confirm-desc">{strings.body}</p>
 
         {error && (
-          <div className="confirm-error" role="alert">
+          <div className="confirm-error sheet-action-bar-extra" role="alert">
             <span>{error}</span>
             <button type="button" className="confirm-retry-btn" onClick={() => void handleConfirm()} disabled={busy}>
               {strings.retry || "Retry"}
@@ -169,27 +170,19 @@ export function ConfirmDialog({
           </button>
         )}
 
-        <div className="confirm-actions">
-          <button
-            ref={cancelRef}
-            type="button"
-            className="confirm-btn outlined"
-            onClick={handleCancel}
-            disabled={busy}
-          >
-            {strings.cancel}
-          </button>
-          <button
-            type="button"
-            className="confirm-btn solid-danger"
-            onClick={() => void handleConfirm()}
-            disabled={busy}
-            aria-busy={busy}
-          >
-            {busy && <span className="confirm-spinner" aria-hidden="true" />}
-            {busy ? strings.confirmBusy : strings.confirm}
-          </button>
-        </div>
+        <SheetActionBar
+          primary={{
+            label: busy ? (<><span className="confirm-spinner" aria-hidden="true" />{strings.confirmBusy}</>) : strings.confirm,
+            onClick: () => void handleConfirm(),
+            disabled: busy,
+            danger: true,
+          }}
+          secondary={{
+            label: strings.cancel,
+            onClick: handleCancel,
+            disabled: busy,
+          }}
+        />
       </div>
     </div>
     </OverlayPortal>

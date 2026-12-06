@@ -17,6 +17,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { OverlayPortal } from "./OverlayLayer";
+import { SheetActionBar } from "./SheetActionBar";
 import type { FirestoreCommunityPost } from "../../firebase/firestore";
 import {
   formatFriendlyTime,
@@ -101,6 +102,7 @@ export function CommunityWorldScene({
 
   const isBm = language.includes("Melayu") || language.includes("bm");
   const isZh = language.includes("中文") || language.includes("zh");
+  const closeRoomSheetLabel = isBm ? "Kembali ke taman" : isZh ? "返回花园" : "Back to the garden";
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
@@ -704,14 +706,16 @@ export function CommunityWorldScene({
               )}
             </div>
 
-            <footer className="room-sheet-footer">
-              <button type="button" className="room-sheet-post-btn" onClick={() => { setOpenRoom(null); onCreatePostInRoom(openRoom.category); }}>
-                + {isBm ? "Kongsi di sini" : isZh ? "在这里分享" : "Post here"}
-              </button>
-              <button type="button" className="room-sheet-back-btn" onClick={closeRoomSheet}>
-                {backLabel}
-              </button>
-            </footer>
+            <SheetActionBar
+              primary={{
+                label: `+ ${isBm ? "Kongsi di sini" : isZh ? "在这里分享" : "Post here"}`,
+                onClick: () => { setOpenRoom(null); onCreatePostInRoom(openRoom.category); },
+              }}
+              secondary={{
+                label: closeRoomSheetLabel,
+                onClick: closeRoomSheet,
+              }}
+            />
           </div>
         </div>,
         </OverlayPortal>

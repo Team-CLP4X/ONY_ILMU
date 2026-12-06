@@ -24069,3 +24069,58 @@ input, textarea, select {
   cursor: pointer;
 }
 .edit-cancel-btn:disabled { opacity: 0.6; cursor: default; }
+
+/* ==========================================================================
+   ITEM 2: shared SheetActionBar — two equal columns, 48px buttons,
+   box-sizing border-box, sticky at the sheet bottom, never overflows.
+   ========================================================================== */
+.sheet-action-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  background: var(--theme-surface);
+  border-top: 1px solid var(--theme-border);
+  flex: none;
+  min-width: 0;
+}
+.sheet-action-bar > * { min-width: 0; }
+.sheet-action-bar .sheet-action-bar-extra {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+.sheet-action-btn {
+  min-height: 48px;
+  border-radius: 14px;
+  font-size: calc(13px * var(--font-scale, 1));
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.sheet-action-btn.primary {
+  background: var(--theme-primary);
+  border: 1.5px solid var(--theme-primary);
+  color: var(--theme-on-primary, #fff);
+}
+.sheet-action-btn.primary.danger {
+  background: #b3261e;
+  border-color: #b3261e;
+}
+.sheet-action-btn.secondary {
+  background: transparent;
+  border: 1.5px solid var(--theme-border);
+  color: var(--theme-text-primary);
+}
+.sheet-action-btn.disabled { opacity: 0.55; cursor: default; }
+/* Sheets themselves: never overflow horizontally. */
+.room-sheet, .action-sheet, .confirm-dialog {
+  overflow-x: hidden;
+}
