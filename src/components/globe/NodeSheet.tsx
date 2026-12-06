@@ -46,6 +46,8 @@ export default function NodeSheet({
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState<"report" | "block" | null>(null);
+  // ITEM 4: start collapsed; the drag handle/chevron expands the full card.
+  const [collapsed, setCollapsed] = useState(true);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -165,13 +167,26 @@ export default function NodeSheet({
   return (
     <div className="globe-node-sheet-layer" role="presentation">
       <div
-        className="globe-node-sheet"
+        className={"globe-node-sheet" + (collapsed ? " is-collapsed" : "")}
         role="dialog"
         aria-modal="false"
         aria-label={isMe ? "Your anonymous node" : copy.peerTag}
       >
-        <div className="globe-sheet-handle" aria-hidden="true" />
-
+        <span className={collapsed ? "globe-node-collapsed-text" : "globe-node-collapsed-text is-hidden"}>
+          {isHiddenSelf ? copy.statusHidden : copy.statusVisible} · {stateName || countryName} ·{" "}
+          {language.includes("Melayu") ? "ketik untuk butiran" : language.includes("中文") ? "点按查看详情" : "tap for details"}
+        </span>
+        <button
+          type="button"
+          className="globe-sheet-handle as-button"
+          onClick={() => setCollapsed((v) => !v)}
+          aria-expanded={!collapsed}
+          aria-label={collapsed
+            ? (language.includes("Melayu") ? "Buka butiran" : language.includes("中文") ? "展开详情" : "Expand details")
+            : (language.includes("Melayu") ? "Tutup butiran" : language.includes("中文") ? "收起详情" : "Collapse details")}
+        />
+        {/* ITEM 4: collapsed shows one summary line; expanded shows the card. */}
+        <div className={collapsed ? "globe-node-body is-hidden" : "globe-node-body"}>
         {/* Row 1: avatar dot + Member #N + region — icons right, 44px targets */}
         <div className="globe-sheet-top-row">
           <div className="globe-sheet-status-group">
@@ -345,6 +360,7 @@ export default function NodeSheet({
               )}
             </>
           )}
+        </div>
         </div>
       </div>
     </div>

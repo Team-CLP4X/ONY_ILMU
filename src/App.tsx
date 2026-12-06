@@ -8154,6 +8154,7 @@ function Community({
           isSheetOpen={Boolean(selectedNodeInfo || visibilitySheetOpen)}
           language={language}
         />
+        </div>
 
         <NodeSheet
           node={selectedNodeInfo?.user ?? null}
@@ -8292,7 +8293,6 @@ function Community({
             </div>
           </div>
         )}
-      </div>
     </>}
     </AppErrorBoundary>
     <AppErrorBoundary title="Community posts hit a snag" backLabel="Back to the garden" onBack={() => { setSelectedCategory(null); setView("globe"); }} retryKey={"posts-" + posts.length}>

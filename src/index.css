@@ -2096,7 +2096,10 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
 .empty { text-align: center; padding: 30px; color: var(--muted); }.empty .small-logo, .empty .companion-logo, .empty .companion-face { margin: auto auto 12px; }
 .community-note { background: var(--sage-soft); color: var(--theme-success); display: flex; gap: 8px; border-radius: 14px; padding: 11px 13px; font-size: calc(11px * var(--font-scale, 1)); line-height: 1.4; margin-bottom: 13px; margin-top: 12px; }
 .community-world { background: var(--globe-world-bg); color: var(--theme-on-dark); border-radius: 25px; padding: 18px; margin: 3px 0 14px; overflow: hidden; }.world-copy h2 { margin: 0 0 4px; font-size: calc(21px * var(--font-scale, 1)); }.world-copy p { color: color-mix(in srgb, var(--theme-on-dark) 66%, transparent); margin: 0; font-size: calc(10px * var(--font-scale, 1)); }.community-world .eyebrow { color: var(--globe-node-bright); }
-.community-page { padding-top: 8px; }.community-view-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px; }.community-view-switch .btn { min-height: 38px; font-size: calc(10px * var(--font-scale, 1)); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-inline: 8px; }.create-post-top { min-height: 38px; padding: 7px 10px; white-space: nowrap; font-size: calc(10px * var(--font-scale, 1)); }
+.community-page { padding-top: 8px; }
+/* ITEM 4: the map container must end exactly at the nav top — remove the
+   10px bottom padding from .page-pad on the globe tab. */
+.community-page.globe-tab-active { padding-bottom: 0; }.community-view-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px; }.community-view-switch .btn { min-height: 38px; font-size: calc(10px * var(--font-scale, 1)); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-inline: 8px; }.create-post-top { min-height: 38px; padding: 7px 10px; white-space: nowrap; font-size: calc(10px * var(--font-scale, 1)); }
 .full-globe { min-height: calc(100dvh - 300px); display: flex; flex-direction: column; justify-content: space-between; position: relative; }
 .globe-stage { display: flex; flex-direction: column; align-items: center; perspective: 700px; }.globe { width: min(72vw, 300px); height: min(72vw, 300px); margin: 12px auto 5px; flex: none; border-radius: 50%; position: relative; overflow: hidden; touch-action: none; cursor: grab; user-select: none; border: 1px solid color-mix(in srgb, var(--theme-on-dark) 30%, transparent); background-color: var(--globe-sphere-bg); background-image: repeating-linear-gradient(0deg, transparent 0 34px, color-mix(in srgb, var(--theme-on-dark) 5%, transparent) 35px 36px), repeating-linear-gradient(90deg, transparent 0 39px, color-mix(in srgb, var(--theme-on-dark) 5%, transparent) 40px 41px); background-size: 100% 100%; box-shadow: var(--globe-inset-shadow), inset 16px 10px 28px var(--globe-node-bright-ring); transition: box-shadow .2s; }.globe:active { cursor: grabbing; box-shadow: var(--globe-inset-shadow-active), inset 16px 10px 28px var(--globe-node-bright-ring); }.globe:before, .globe:after { content: ""; position: absolute; inset: 18px -1px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--theme-on-dark) 12%, transparent); pointer-events: none; }.globe:after { inset: -1px 24%; }.rotate-hint { color: color-mix(in srgb, var(--theme-on-dark) 62%, transparent); font-size: calc(8px * var(--font-scale, 1)); text-transform: uppercase; letter-spacing: .1em; }.orbit { position: absolute; inset: 50% -7px auto; border-top: 1px solid color-mix(in srgb, var(--theme-on-dark) 13%, transparent); transform: rotate(22deg); pointer-events: none; }.orbit.two { transform: rotate(-28deg); }
 .globe-node { position: absolute; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; touch-action: manipulation; transition: left .08s linear, opacity .08s linear; }.globe-node span { display: block; width: 8px; height: 8px; margin: 18px; border-radius: 50%; transition: box-shadow .18s, background .18s; }.globe-node:focus-visible { outline-color: var(--globe-node-bright); }.globe-node.mood-bright span { background: var(--globe-node-bright); box-shadow: 0 0 0 3px var(--globe-node-bright-ring), 0 0 13px var(--globe-node-bright-glow); animation: glow 1.7s infinite alternate; }.globe-node.mood-soft span { background: var(--globe-node-soft); box-shadow: 0 0 8px var(--globe-node-soft-glow); }.globe-node.mood-dim span { background: var(--globe-node-dim); box-shadow: 0 0 5px var(--globe-node-dim-glow); }.globe-node.mood-neutral span { background: var(--globe-node-neutral); box-shadow: 0 0 7px var(--globe-node-neutral-glow); }@keyframes glow { to { box-shadow: 0 0 0 4px var(--globe-node-bright-ring), 0 0 16px var(--globe-node-bright-glow); } }
@@ -13143,7 +13146,8 @@ input, textarea, select {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 6px 12px 10px;
+  /* ITEM 4: no bottom padding — the map ends exactly at the nav top. */
+  padding: 6px 12px 0;
 }
 
 .community-page.globe-tab-active .community-view-switch {
@@ -24132,4 +24136,47 @@ input, textarea, select {
 .mine-card-author-name {
   font-weight: 700;
   color: var(--theme-text-secondary);
+}
+
+/* ITEM 4: collapsible docked card */
+.globe-node-body.is-hidden {
+  display: none;
+}
+.globe-node-collapsed-text.is-hidden {
+  display: none;
+}
+.globe-node-collapsed-text {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font-size: calc(11.5px * var(--font-scale, 1));
+  font-weight: 700;
+  color: var(--theme-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 4px 0;
+}
+.globe-node-sheet.is-collapsed .globe-sheet-handle.as-button {
+  transform: rotate(180deg);
+}
+.globe-sheet-handle.as-button {
+  width: 100%;
+  height: 18px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  padding: 0;
+}
+.globe-sheet-handle.as-button::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 28px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--theme-border);
 }
