@@ -41,6 +41,8 @@ export interface GlobeViewProps {
   onZoomChange: (zoom: number, center: { lon: number; lat: number }) => void;
   onClusterTap: (cluster: GlobeClusterDisplayItem) => void;
   onNodeTap: (node: GlobeNodeDisplayItem) => void;
+  /** ITEM 5: tapping the map background deselects the node without moving the camera. */
+  onDeselect?: () => void;
   onWebGlError: (reason: string) => void;
 }
 
@@ -126,6 +128,7 @@ export default function GlobeView({
   onZoomChange,
   onClusterTap,
   onNodeTap,
+  onDeselect,
   onWebGlError,
 }: GlobeViewProps) {
   const { tokens } = useTheme();
@@ -133,6 +136,8 @@ export default function GlobeView({
   const mapRef = useRef<maplibregl.Map | null>(null);
   const itemsRef = useRef(items);
   const hiddenSelfRef = useRef(hiddenSelf);
+  const onDeselectRef = useRef(onDeselect);
+  onDeselectRef.current = onDeselect;
   const onWebGlErrorRef = useRef(onWebGlError);
   const lastTapRef = useRef<number>(0);
 
@@ -471,6 +476,8 @@ export default function GlobeView({
       }
 
       mapRef.current = map;
+      // ITEM 5: tapping empty map deselects the node; camera untouched.
+      map.on("click", () => { onDeselectRef.current?.(); });
       // ITEM 7b: expose the map for verification (marker-vs-project
       // assertions in the test harness). Harmless in production.
       (window as unknown as { __onyGlobeMap?: unknown }).__onyGlobeMap = map;

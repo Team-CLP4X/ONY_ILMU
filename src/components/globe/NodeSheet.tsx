@@ -176,6 +176,18 @@ export default function NodeSheet({
           {isHiddenSelf ? copy.statusHidden : copy.statusVisible} · {stateName || countryName} ·{" "}
           {language.includes("Melayu") ? "ketik untuk butiran" : language.includes("中文") ? "点按查看详情" : "tap for details"}
         </span>
+        {collapsed && (
+          <button
+            type="button"
+            className="globe-sheet-mini-icon"
+            onClick={onClose}
+            aria-label={copy.closeAria}
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        )}
         <button
           type="button"
           className="globe-sheet-handle as-button"

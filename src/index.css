@@ -13770,6 +13770,8 @@ input, textarea, select {
   top: 50%;
   transform: translate(-50%, -50%);
   z-index: 5;
+  /* ITEM 5: informational only — must never block marker taps. */
+  pointer-events: none;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -24179,4 +24181,10 @@ input, textarea, select {
   height: 4px;
   border-radius: 999px;
   background: var(--theme-border);
+}
+/* ITEM 5: X visible in the collapsed one-line bar */
+.globe-node-sheet.is-collapsed .globe-sheet-mini-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
 }

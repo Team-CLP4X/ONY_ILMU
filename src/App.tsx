@@ -7500,18 +7500,11 @@ function Community({
         state: nodeItem.stateName,
         isHiddenSelf: nodeItem.isHiddenSelf,
       });
-      // P2A: always fly the camera to the selected node at a moderate zoom
-      // (region/state level, never max) so the sheet never opens far away.
-      setMapZoom(4.2);
-      flyTo(
-        nodeItem.lon,
-        nodeItem.lat,
-        4.2,
-        nodeItem.countryName ?? null,
-        nodeItem.stateName ?? null,
-      );
+      // ITEM 5: selecting a node must NOT change zoom, bearing, pitch or the
+      // breadcrumb level — the docked card overlays the map, so no camera
+      // move is needed at all. The camera stays exactly where the user put it.
     },
-    [flyTo],
+    [],
   );
 
   const handleResetView = useCallback(() => {
@@ -8093,6 +8086,7 @@ function Community({
             onZoomChange={(zoom, center) => handleMapZoomChange(zoom, center)}
             onClusterTap={handleClusterTap}
             onNodeTap={handleNodeTap}
+            onDeselect={() => setSelectedNodeInfo(null)}
             onWebGlError={(reason) => {
               setWebglErrorDetail(reason);
               setUse2DFallback(true);
