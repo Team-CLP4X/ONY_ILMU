@@ -155,8 +155,13 @@ import {
 import { LanguageProvider, useLanguage } from "./i18n/LanguageContext";
 import {
   type AppLanguage,
-  getTranslation,
   formatFriendlyTime,
+  formatDateLocalized,
+  formatDateTimeLocalized,
+  formatNumberLocalized,
+  formatMyrLocalized,
+  pluralizedCount,
+  localeFor,
   getCategoryLabel,
   getCompanionLabel,
   getThemeDetails,
@@ -195,7 +200,10 @@ import { DebugPanel } from "./debug/DebugPanel";
 import { createPortal } from "react-dom";
 import { CommunityWorldScene } from "./components/community/CommunityWorldScene";
 import { RoomGrid } from "./components/community/RoomGrid";
-import { CLIENT_PLANS, useEntitlement, effectiveStatus, type PlanId, type ClientPlan } from "./billing/entitlement";
+import { CLIENT_PLANS, useEntitlement, effectiveStatus, canUse, trialDayNumber, type PlanId, type ClientPlan } from "./billing/entitlement";
+import { MonthlyInsights } from "./components/billing/MonthlyInsights";
+import { LockedFeature } from "./components/billing/LockedFeature";
+import { PLANS as CONFIG_PLANS, TRIAL_DAYS, isStudentEmailByConfig } from "./config/plans";
 import { fetchBillingMode, startCheckout as apiStartCheckout, openBillingPortal, cameFromCheckoutRedirect, type BillingMode } from "./billing/billingApi";
 import { LandmarkArt } from "./components/community/Landmark";
 import { CategoryHeader } from "./components/community/CategoryHeader";
@@ -317,6 +325,7 @@ type Screen =
   | "guidelines"
   | "chatHistory"
   | "monthlyReport"
+  | "monthlyInsights"
   | "postDetail"
   | "resources"
   | "legal"
@@ -1060,6 +1069,18 @@ const personaOptions: { id: Persona; name: string; note: string; preview: string
   { id: "calm", name: "Calm & Thoughtful", note: "Reflective, patient, and composed", preview: "Let’s pause with what you’re feeling. Which part needs your attention first?" },
 ];
 
+// TASK 3c (premium features mapping): extended Toolkit guides — the V2
+// additions beyond the free core (Quick Relief breathing/grounding and the
+// original self-help guides). These are REAL content that exists today.
+const PREMIUM_GUIDE_IDS = [
+  "stop_skill",
+  "thought_check",
+  "self_compassion_break_v2",
+  "small_step_activity",
+  "brain_dump",
+  "body_scan",
+];
+
 export type TrustedInvitePayload = {
   inviterUid: string;
   inviterName: string;
@@ -1374,6 +1395,11 @@ function AppInner() {
   const [tab, setTab] = useState<Tab>("chat");
   const [screen, setScreen] = useState<Screen>("main");
   const [selectedToolkitGuideId, setSelectedToolkitGuideId] = useState<string | undefined>(undefined);
+  // TASK 3: entitlement-driven gating for premium Toolkit guides. Quick
+  // Relief and the default tools are NEVER gated (see config/plans.ts).
+  const { entitlement: appEntitlement } = useEntitlement();
+  const toolkitPremiumAvailable = canUse(appEntitlement, "premiumFeatures");
+  const [toolkitLockedNotice, setToolkitLockedNotice] = useState(false);
   const [createPostInitialCategory, setCreatePostInitialCategory] = useState<string>("General");
   const [preloadedChatTopic, setPreloadedChatTopic] = useState<string | undefined>(undefined);
   const [isWritingJournalBook, setIsWritingJournalBook] = useState(false);
@@ -3374,6 +3400,33 @@ function AppInner() {
                 />
               )}
             {screen === "subscription" && <Subscription back={back} openHelp={() => navigate("help")} />}
+            {screen === "monthlyInsights" && (
+              <>
+                <PageHeader
+                  title={language === "Bahasa Melayu" ? "Wawasan Bulanan" : language === "中文" ? "月度洞察" : "Monthly Insights"}
+                  subtitle={language === "Bahasa Melayu" ? "Pandangan lembut tentang 30 hari terakhir anda" : language === "中文" ? "温柔回顾您的过去 30 天" : "A gentle look at your last 30 days"}
+                  back={back}
+                />
+                {canUse(appEntitlement, "monthlyInsights") ? (
+                  <MonthlyInsights entries={moodEntries} language={language} />
+                ) : (
+                  <section className="page-pad">
+                    <LockedFeature
+                      feature="monthlyInsights"
+                      language={language}
+                      description={
+                        language === "Bahasa Melayu"
+                          ? "Ringkasan mood 30 hari: kiraan setiap mood, garis trend, dan mood paling kerap — daripada daftar masuk mood harian anda."
+                          : language === "中文"
+                            ? "30 天心情总结：各心情次数、趋势线以及最常见心情——来自您的每日打卡。"
+                            : "A 30-day mood summary: counts per mood, a trend line, and your most common mood — built from your daily check-ins."
+                      }
+                      onSeePlans={() => navigate("subscription")}
+                    />
+                  </section>
+                )}
+              </>
+            )}
             {screen === "merchant" && (
               <MerchantDetail
                 back={back}
@@ -3511,6 +3564,8 @@ function AppInner() {
                 onOpenMusicModal={() => setShowMusicModal(true)}
                 isMusicPlaying={soundOn}
                 onToggleMusic={() => handleSetSoundOn(!soundOn)}
+                lockedGuideIds={toolkitPremiumAvailable ? [] : PREMIUM_GUIDE_IDS}
+                onLockedFeature={() => setToolkitLockedNotice(true)}
                 onRecordCompletion={async (guideId, guideTitle) => {
                   if (!currentUser?.uid) return;
                   try {
@@ -3687,6 +3742,33 @@ function AppInner() {
             )}
           </div>
         )}
+        {/* TASK 3: LockedFeature card when a premium Toolkit guide is tapped */}
+        {toolkitLockedNotice && (
+          <OverlayPortal>
+            <div className="chat-sheet-backdrop" role="dialog" aria-modal="true" aria-label="Locked feature" onClick={() => setToolkitLockedNotice(false)}>
+              <div className="chat-bottom-sheet tone-locked-sheet" onClick={(e) => e.stopPropagation()}>
+                <div className="chat-sheet-handle-row" onClick={() => setToolkitLockedNotice(false)}>
+                  <span className="chat-sheet-handle" aria-hidden="true" />
+                </div>
+                <LockedFeature
+                  feature="premiumFeatures"
+                  language={language}
+                  description={
+                    language === "Bahasa Melayu"
+                      ? "Panduan bantuan diri lanjutan dalam Toolkit (STOP Skill, Brain Dump, Body Scan dan lain-lain)."
+                      : language === "中文"
+                        ? "工具库中的扩展自护指引（STOP 技巧、大脑倾倒、身体扫描等）。"
+                        : "Extended self-help guides in the Toolkit (STOP Skill, Brain Dump, Body Scan and more)."
+                  }
+                  onSeePlans={() => {
+                    setToolkitLockedNotice(false);
+                    navigate("subscription");
+                  }}
+                />
+              </div>
+            </div>
+          </OverlayPortal>
+        )}
         <CalmingMusicModal
           isOpen={showMusicModal}
           onClose={() => setShowMusicModal(false)}
@@ -3713,8 +3795,9 @@ function AuthFlowContent({
   pendingInvite,
   onComplete,
 }: AuthFlowProps) {
-  // First page (login/register) does not follow user's previous preference language; strictly default to English
-  const t = getTranslation("English");
+  // STEP 5: pre-auth screens respect the persisted language (localStorage
+  // via LanguageProvider, and profile preferredLanguage after sign-in sync).
+  const { t, language } = useLanguage();
   const [stage, setStage] = useState<"welcome" | "login" | "register" | "forgot" | "name" | "consent">("welcome");
   const [legal, setLegal] = useState<LegalDocumentId | null>(null);
   const [email, setEmail] = useState("");
@@ -3729,28 +3812,51 @@ function AuthFlowContent({
 
   const translateFirebaseError = (err: unknown): string => {
     const msg = (err instanceof Error ? err.message : String(err)).toLowerCase();
+    // Localized Firebase Auth error messages (spec: no English fallback in
+    // Malay/Chinese mode).
+    const bm = {
+      inUse: "Emel ini sudah mempunyai akaun. Cuba log masuk.",
+      badCred: "Emel atau kata laluan tidak betul. Sila semak dan cuba lagi.",
+      weak: "Kata laluan mestilah sekurang-kurangnya 6 aksara.",
+      badEmail: "Sila masukkan alamat emel yang sah.",
+      popup: "Log masuk Google dibatalkan. Anda boleh cuba lagi bila-bila masa.",
+      diffCred: "Akaun dengan emel ini wujud menggunakan kaedah log masuk yang lain.",
+      network: "Ralat rangkaian. Sila semak sambungan anda.",
+      generic: "Pengesahan gagal. Sila semak butiran anda dan cuba lagi.",
+    };
+    const zh = {
+      inUse: "此邮箱已注册账号，请尝试登录。",
+      badCred: "邮箱或密码不正确，请核实后重试。",
+      weak: "密码至少需要 6 个字符。",
+      badEmail: "请输入有效的邮箱地址。",
+      popup: "Google 登录已取消，您可以随时重试。",
+      diffCred: "此邮箱已通过其他登录方式注册。",
+      network: "网络错误，请检查您的连接。",
+      generic: "身份验证失败，请核实信息后重试。",
+    };
+    const L = language === "Bahasa Melayu" ? bm : language === "中文" ? zh : null;
     if (msg.includes("email-already-in-use")) {
-      return "An account with this email already exists. Try logging in.";
+      return L ? L.inUse : "An account with this email already exists. Try logging in.";
     }
     if (msg.includes("invalid-credential") || msg.includes("wrong-password") || msg.includes("user-not-found")) {
-      return "Incorrect email or password. Please verify and try again.";
+      return L ? L.badCred : "Incorrect email or password. Please verify and try again.";
     }
     if (msg.includes("weak-password")) {
-      return "Password should be at least 6 characters.";
+      return L ? L.weak : "Password should be at least 6 characters.";
     }
     if (msg.includes("invalid-email")) {
-      return "Please enter a valid email address.";
+      return L ? L.badEmail : "Please enter a valid email address.";
     }
     if (msg.includes("popup-closed-by-user") || msg.includes("cancelled-popup-request")) {
-      return "Google sign-in was cancelled. You can try again anytime.";
+      return L ? L.popup : "Google sign-in was cancelled. You can try again anytime.";
     }
     if (msg.includes("account-exists-with-different-credential")) {
-      return "An account already exists with this email using another sign-in method.";
+      return L ? L.diffCred : "An account already exists with this email using another sign-in method.";
     }
     if (msg.includes("network-request-failed")) {
-      return "Network error. Please check your connection.";
+      return L ? L.network : "Network error. Please check your connection.";
     }
-    return "Authentication failed. Please verify your details and try again.";
+    return L ? L.generic : "Authentication failed. Please verify your details and try again.";
   };
 
   const handleGoogleLogin = async () => {
@@ -3868,7 +3974,7 @@ function AuthFlowContent({
           <Button className="full" onClick={() => setStage("register")}>{t.auth_create_account}</Button>
           <Button className="full" variant="secondary" onClick={() => setStage("login")}>{t.auth_login}</Button>
           <Button className="full" variant="ghost" disabled={loading} onClick={() => void handleGoogleLogin()}>
-            {loading ? t.common_loading : "Continue with Google"}
+            {loading ? t.common_loading : t.auth_continue_google}
           </Button>
           {error && <div className="form-error"><Icon name="info" />{error}</div>}
         </div>
@@ -3884,9 +3990,9 @@ function AuthFlowContent({
           <h1>{t.auth_login_title}</h1>
           <p className="muted">{t.auth_login_lead}</p>
           <label className="field-label">{t.auth_email_label}</label>
-          <TextInput type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" />
+          <TextInput type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t.auth_email_placeholder} autoComplete="email" />
           <label className="field-label">{t.auth_password_label}</label>
-          <TextInput type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 6 characters" autoComplete="current-password" />
+          <TextInput type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder={t.auth_password_placeholder} autoComplete="current-password" />
           {error && <div className="form-error"><Icon name="info" />{error}</div>}
           <Button className="full" type="submit" disabled={loading}>{loading ? t.common_loading : t.auth_login}</Button>
           <Button className="full" variant="secondary" disabled={loading} onClick={() => void handleGoogleLogin()}>
@@ -3906,13 +4012,13 @@ function AuthFlowContent({
           <h1>{t.auth_register_title}</h1>
           <p className="muted">{t.auth_register_lead}</p>
           <label className="field-label">{t.auth_email_label}</label>
-          <TextInput type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" />
+          <TextInput type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t.auth_email_placeholder} autoComplete="email" />
           <label className="field-label">{t.auth_phone_label}</label>
-          <TextInput type="tel" value={userPhone} onChange={(event) => setUserPhone(event.target.value)} placeholder="e.g. +60 1X-XXX XXXX" autoComplete="tel" />
+          <TextInput type="tel" value={userPhone} onChange={(event) => setUserPhone(event.target.value)} placeholder={t.auth_phone_placeholder} autoComplete="tel" />
           <label className="field-label">{t.auth_password_label}</label>
-          <TextInput type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 6 characters" autoComplete="new-password" />
+          <TextInput type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder={t.auth_password_placeholder} autoComplete="new-password" />
           <label className="field-label">{t.auth_confirm_password_label}</label>
-          <TextInput type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Repeat your password" autoComplete="new-password" />
+          <TextInput type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder={t.auth_confirm_password_placeholder} autoComplete="new-password" />
           {error && <div className="form-error"><Icon name="info" />{error}</div>}
           <Button className="full" type="submit" disabled={loading}>{t.onboarding_btn_continue}</Button>
         </form>
@@ -3926,7 +4032,7 @@ function AuthFlowContent({
           <h1>{t.auth_forgot_title}</h1>
           <p className="muted">{t.auth_forgot_lead}</p>
           <label className="field-label">{t.auth_email_label}</label>
-          <TextInput type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
+          <TextInput type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t.auth_email_placeholder} />
           {error && <div className="form-error"><Icon name="info" />{error}</div>}
           {notice ? <div className="form-success"><Icon name="check" />{notice}</div> : <Button className="full" type="submit" disabled={loading}>{loading ? t.auth_sending_reset : t.auth_send_reset_btn}</Button>}
         </form>
@@ -3937,9 +4043,9 @@ function AuthFlowContent({
           <h1>{t.auth_name_stage_title}</h1>
           <p className="muted">{t.auth_name_stage_lead}</p>
           <label className="field-label">{t.auth_name_label}</label>
-          <TextInput value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={30} placeholder="Write your name or nickname..." />
+          <TextInput value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={30} placeholder={t.auth_name_placeholder} />
           <label className="field-label">{t.auth_phone_label}</label>
-          <TextInput type="tel" value={userPhone} onChange={(event) => setUserPhone(event.target.value)} placeholder="e.g. +60 1X-XXX XXXX" autoComplete="tel" />
+          <TextInput type="tel" value={userPhone} onChange={(event) => setUserPhone(event.target.value)} placeholder={t.auth_phone_placeholder} autoComplete="tel" />
           {error && <div className="form-error"><Icon name="info" />{error}</div>}
           <Button className="full" type="submit">{t.onboarding_btn_continue}</Button>
         </form>
@@ -4693,6 +4799,11 @@ function ChatHome({ navigate, goTab, displayName, companion, persona, setPersona
   preloadedTopic?: string;
   onClearPreloadedTopic?: () => void;
 }) {
+  // TASK 3: entitlement for the tone gating (advanced personalization).
+  // The default "gentle" tone stays free; friendly/calm are plan features.
+  const { entitlement: chatEntitlement } = useEntitlement();
+  const advancedPersonalization = canUse(chatEntitlement, "advancedPersonalization");
+  const [toneLockedNotice, setToneLockedNotice] = useState(false);
   const onyxGreeting = useMemo(() => getOnyTimeGreeting(language, displayName), [language, displayName]);
   // Translate a stored mood label (any language) for display in this language.
   const displayMoodLabel = (raw: string | undefined | null) => moodLabelFromKey(moodKeyFromLabel(raw), language);
@@ -5077,7 +5188,7 @@ function ChatHome({ navigate, goTab, displayName, companion, persona, setPersona
     setChatError(null);
 
     const activeConsentedMemories =
-      memoryConsent === "allow" && useActiveMemories
+      memoryConsent === "allow" && useActiveMemories && advancedPersonalization
         ? memories.filter((m) => m.active && m.kind !== "image")
         : [];
 
@@ -5983,6 +6094,8 @@ function ChatHome({ navigate, goTab, displayName, companion, persona, setPersona
         persona={persona}
         personaOptions={personaOptions}
         language={language}
+        lockedToneIds={advancedPersonalization ? [] : ["friendly", "calm"]}
+        onLockedFeature={() => setToneLockedNotice(true)}
         onSelectPersona={(nextPersona) => {
           if (setPersona && persona !== nextPersona) {
             setPersona(nextPersona);
@@ -6013,6 +6126,34 @@ function ChatHome({ navigate, goTab, displayName, companion, persona, setPersona
         onOpenSafety={() => navigate("safety")}
         onOpenToolkit={() => navigate("resources")}
       />
+
+      {/* TASK 3: LockedFeature card when a plan-gated tone is tapped */}
+      {toneLockedNotice && (
+        <OverlayPortal>
+          <div className="chat-sheet-backdrop" role="dialog" aria-modal="true" aria-label="Locked feature" onClick={() => setToneLockedNotice(false)}>
+            <div className="chat-bottom-sheet tone-locked-sheet" onClick={(e) => e.stopPropagation()}>
+              <div className="chat-sheet-handle-row" onClick={() => setToneLockedNotice(false)}>
+                <span className="chat-sheet-handle" aria-hidden="true" />
+              </div>
+              <LockedFeature
+                feature="advancedPersonalization"
+                language={language}
+                description={
+                  language === "Bahasa Melayu"
+                    ? "Nada perbualan tambahan (Santai, Tenang) dan ingatan Memory Vault dalam sembang."
+                    : language === "中文"
+                      ? "更多对话语气（轻松、沉稳）以及聊天中的记忆宝库回忆。"
+                      : "Extra conversation tones (Friendly, Calm) and Memory Vault recall in chats."
+                }
+                onSeePlans={() => {
+                  setToneLockedNotice(false);
+                  navigate("subscription");
+                }}
+              />
+            </div>
+          </div>
+        </OverlayPortal>
+      )}
     </div>
   );
 }
@@ -6253,11 +6394,11 @@ function MoodTrend({ back, entries, setEntries }: { back: () => void; entries: M
         </span>
       </div>
     )}
-    {recent && <div className="trend-summary"><div><span>{t.mood_most_recent} ({getMoodDateKey(recent) === todayKey ? t.mood_today_label : getMoodDateKey(recent)})</span><strong>{recent.emoji} {displayMoodLabel(recent.label)}</strong><small>{new Date(recent.createdAt).toLocaleDateString(language === "Bahasa Melayu" ? "ms-MY" : language === "中文" ? "zh-CN" : "en-MY", { day: "numeric", month: "short", year: "numeric" })}</small></div><span className="score">{recent.level}/5</span></div>}
+    {recent && <div className="trend-summary"><div><span>{t.mood_most_recent} ({getMoodDateKey(recent) === todayKey ? t.mood_today_label : getMoodDateKey(recent)})</span><strong>{recent.emoji} {displayMoodLabel(recent.label)}</strong><small>{new Date(recent.createdAt).toLocaleDateString(localeFor(language), { day: "numeric", month: "short", year: "numeric" })}</small></div><span className="score">{recent.level}/5</span></div>}
     {entries.length === 0 ? <div className="empty"><span className="empty-emoji">😐</span><h3>{t.mood_empty_title}</h3><p>{t.mood_empty_desc}</p></div> : <><div className="card"><div className="card-title"><h3>{t.mood_daily_checkins}</h3><span>{entries.length} {entries.length === 1 ? t.mood_day_saved : t.mood_days_saved}</span></div><div className="mood-history-list">{entries.map((entry) => {
       const dKey = getMoodDateKey(entry);
       const isToday = dKey === todayKey;
-      return <div key={dKey || entry.id}><span className="history-emoji">{entry.emoji}</span><div><strong>{displayMoodLabel(entry.label)} {isToday ? `· ${t.mood_today_label}` : ""}</strong><small>{dKey} · {new Date(entry.createdAt).toLocaleString(language === "Bahasa Melayu" ? "ms-MY" : language === "中文" ? "zh-CN" : "en-MY", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</small>{entry.note && <p>{entry.note}</p>}</div><Toggle on={entry.reportAllowed} setOn={(value) => setEntries(entries.map((item) => getMoodDateKey(item) === dKey ? { ...item, reportAllowed: value } : item))} /><Button variant="ghost" onClick={() => setEntries(entries.filter((item) => getMoodDateKey(item) !== dKey))}><Icon name="trash" /></Button></div>;
+      return <div key={dKey || entry.id}><span className="history-emoji">{entry.emoji}</span><div><strong>{displayMoodLabel(entry.label)} {isToday ? `· ${t.mood_today_label}` : ""}</strong><small>{dKey} · {new Date(entry.createdAt).toLocaleString(localeFor(language), { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</small>{entry.note && <p>{entry.note}</p>}</div><Toggle on={entry.reportAllowed} setOn={(value) => setEntries(entries.map((item) => getMoodDateKey(item) === dKey ? { ...item, reportAllowed: value } : item))} /><Button variant="ghost" onClick={() => setEntries(entries.filter((item) => getMoodDateKey(item) !== dKey))}><Icon name="trash" /></Button></div>;
     })}</div></div>{entries.length >= 3 ? <div className="card"><h3>{t.mood_recent_pattern}</h3><div className="bars mood-entry-bars">{[...entries].reverse().slice(-7).map((entry) => <div key={getMoodDateKey(entry) || entry.id}><span style={{ height: `${entry.level * 20}%` }} /><small>{entry.emoji}</small></div>)}</div><p className="muted">{t.mood_pattern_disclaimer}</p></div> : <div className="community-note"><Icon name="info" />{t.mood_need_three}</div>}</>}
     <p className="disclaimer"><Icon name="info" />{t.mood_firestore_disclaimer}</p>
   </section></>;
@@ -9757,6 +9898,10 @@ function Profile({
   const currentLang = (language as AppLanguage) || "English";
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const storedProfile = loadStoredProfile(currentUser?.uid);
+  // TASK 3: the Profile row shows the REAL current plan name (entitlement or
+  // the derived trial), not a hardcoded "Free · Full Sanctuary Access".
+  const { entitlement: profileEntitlement } = useEntitlement();
+  const profileStatus = effectiveStatus(profileEntitlement);
 
   const contactLabel =
     pendingIncomingCount > 0
@@ -9769,12 +9914,36 @@ function Profile({
             ? `${trustedName} · ${currentLang === "Bahasa Melayu" ? "Permohonan ditolak" : currentLang === "中文" ? "已谢绝" : "Request declined"}`
             : currentLang === "Bahasa Melayu" ? "Tiada kenalan dipercayai disambungkan" : currentLang === "中文" ? "未绑定信任联系人" : "No trusted contact connected";
 
-  const subscriptionLabel =
-    currentLang === "Bahasa Melayu"
-      ? "Percuma · Akses penuh ruang tenang ONY"
+  const subscriptionLabel = (() => {
+    const plan = profileEntitlement.planId ? CONFIG_PLANS[profileEntitlement.planId] : null;
+    const planName = plan
+      ? CLIENT_PLANS.find((p) => p.id === profileEntitlement.planId)?.name[
+          currentLang === "Bahasa Melayu" ? "bm" : currentLang === "中文" ? "zh" : "en"
+        ] || plan.id
+      : null;
+    const activePlan = plan ?? null;
+    if (planName && activePlan && profileStatus === "active") {
+      return activePlan.id === "student"
+        ? `${planName} · ${currentLang === "Bahasa Melayu" ? "RM9.90 / bulan" : currentLang === "中文" ? "RM9.90 / 月" : "RM9.90 / month"}`
+        : activePlan.id === "plus"
+          ? `${planName} · ${currentLang === "Bahasa Melayu" ? "RM19.90 / bulan" : currentLang === "中文" ? "RM19.90 / 月" : "RM19.90 / month"}`
+          : planName;
+    }
+    if (profileEntitlement.planId === "trial") {
+      const day = trialDayNumber(profileEntitlement.currentPeriodEnd);
+      const expired = profileStatus === "expired";
+      return currentLang === "Bahasa Melayu"
+        ? `Percubaan · ${expired ? "Tamat" : `Hari ${day} / ${TRIAL_DAYS}`}`
+        : currentLang === "中文"
+          ? `免费试用 · ${expired ? "已结束" : `第 ${day} / ${TRIAL_DAYS} 天`}`
+          : `Free trial · ${expired ? "Ended" : `Day ${day} of ${TRIAL_DAYS}`}`;
+    }
+    return currentLang === "Bahasa Melayu"
+      ? "Percubaan · Tiada langganan aktif"
       : currentLang === "中文"
-        ? "免费版 · 完整心灵庇护所功能开放"
-        : "Free · Full Sanctuary Access";
+        ? "免费试用 · 未订阅"
+        : "Free trial · no active plan";
+  })();
 
   const languageDisplayLabel =
     language === "Bahasa Melayu"
@@ -9806,6 +9975,29 @@ function Profile({
           subtitle={t.profile_menu_monthly_sub}
           onClick={() => navigate("monthlyReport")}
           ariaLabel="Monthly Reflection: Review your monthly wellness highlights"
+        />
+
+        {/* TASK 3: Monthly Insights (30-day mood summary) — plan-gated
+            (Student and ONY Plus); shows a LockedFeature card otherwise. */}
+        <SettingsRow
+          isStandalone={true}
+          icon="mood"
+          title={
+            currentLang === "Bahasa Melayu"
+              ? "Wawasan Bulanan (30 hari)"
+              : currentLang === "中文"
+                ? "月度洞察（30 天）"
+                : "Monthly Insights (30-day)"
+          }
+          subtitle={
+            currentLang === "Bahasa Melayu"
+              ? "Ringkasan mood ringkas: kiraan, trend, mood paling kerap"
+              : currentLang === "中文"
+                ? "简单心情总结：次数、趋势、最常见心情"
+                : "Simple mood summary: counts, trend, most common mood"
+          }
+          onClick={() => navigate("monthlyInsights")}
+          ariaLabel="Monthly Insights: 30-day mood summary"
         />
 
         {/* SECTION: ACCOUNT */}
@@ -10290,7 +10482,7 @@ function MonthlyReport({ back, moodEntries, setMoodEntries, conversations, setCo
   const copingMemories = allowedMemories.filter((memory) => memory.category === "Wellbeing" || memory.category === "Things That Help Me");
   const positiveMemories = allowedMemories.filter((memory) => memory.category === "Special Memories" || memory.category === "Goals");
   const now = new Date();
-  const monthName = new Intl.DateTimeFormat(language === "Bahasa Melayu" ? "ms-MY" : language === "中文" ? "zh-CN" : "en-MY", { month: "long", year: "numeric" }).format(now);
+  const monthName = new Intl.DateTimeFormat(localeFor(language), { month: "long", year: "numeric" }).format(now);
   const memberSubtitle = language === "Bahasa Melayu" ? "Wawasan Ahli Aktif" : language === "中文" ? "活跃会员洞察" : "Active Member Insights";
   const dateRange = `${monthName} · ${memberSubtitle}`;
   const deleteReportData = () => {
@@ -10304,7 +10496,7 @@ function MonthlyReport({ back, moodEntries, setMoodEntries, conversations, setCo
     <div className="monthly-hero"><SmallLogo /><span className="eyebrow">{language === "Bahasa Melayu" ? "Bulanan bersama ONY" : language === "中文" ? "ONY 月度纪实" : "Monthly with ONY"}</span><h1>{language === "Bahasa Melayu" ? "Refleksi anda" : language === "中文" ? "您的心绪反思" : "Your reflection"}</h1><p>{dateRange}</p></div>
     <div className="report-source"><Icon name="info" /><p>{language === "Bahasa Melayu" ? `Dihasilkan setempat daripada ${allowedMoods.length} rekod mood dibenarkan, ${allowedChats.length} perbualan, dan ${allowedMemories.length} memori terpilih aktif. Versi ${generated}.` : language === "中文" ? `基于本地 ${allowedMoods.length} 条已授权心情记录、${allowedChats.length} 个对话以及 ${allowedMemories.length} 条精选活跃记忆生成。版本 ${generated}。` : `Generated locally from ${allowedMoods.length} allowed mood entries, ${allowedChats.length} conversations, and ${allowedMemories.length} active selected memories. Version ${generated}.`}</p></div>
     <div className="report-grid"><div><span>{language === "Bahasa Melayu" ? "Rekod mood disertakan" : language === "中文" ? "已纳入心情记录" : "Included mood entries"}</span><strong>{allowedMoods.length}</strong><small>{language === "Bahasa Melayu" ? `${moodEntries.length - allowedMoods.length} dikecualikan daripada laporan ini` : language === "中文" ? `${moodEntries.length - allowedMoods.length} 条未纳入此总结` : `${moodEntries.length - allowedMoods.length} excluded from this report`}</small></div><div><span>{language === "Bahasa Melayu" ? "Sembang disertakan" : language === "中文" ? "已纳入对话" : "Included chats"}</span><strong>{allowedChats.length}</strong><small>{language === "Bahasa Melayu" ? `${conversations.length - allowedChats.length} dikecualikan atau diarkibkan` : language === "中文" ? `${conversations.length - allowedChats.length} 个已排除或已归档` : `${conversations.length - allowedChats.length} excluded or archived`}</small></div></div>
-    <div className="card"><h3>{language === "Bahasa Melayu" ? "Corak mood" : language === "中文" ? "情绪走势" : "Mood patterns"}</h3>{allowedMoods.length >= 3 ? <><div className="bars mood-entry-bars">{[...allowedMoods].reverse().slice(-7).map((entry) => <div key={entry.id}><span style={{ height: `${entry.level * 20}%` }} /><small>{entry.emoji}</small></div>)}</div><p>{language === "Bahasa Melayu" ? "Visualisasi ringkas bagi daftar masuk anda. ONY tidak mentafsirkannya sebagai diagnosis klinikal." : language === "中文" ? "您心情记录的直观展示。ONY 绝不将其视作医学诊断或临床依据。" : "Simple visualization of your included check-ins. ONY does not interpret this as a diagnosis or clinical trend."}</p></> : <p>{language === "Bahasa Melayu" ? "Sekurang-kurangnya tiga daftar masuk mood diperlukan sebelum corak dapat dipaparkan. ONY tidak akan mencipta data yang tiada." : language === "中文" ? "至少需要纳入三条心情记录方可显示趋势。ONY 绝不捏造缺失记录。" : "At least three included mood entries are needed before a trend is shown. ONY will not invent missing check-ins."}</p>}<div className="report-memory-list mood-report-list">{moodEntries.map((entry) => <div key={entry.id}><Toggle on={entry.reportAllowed} setOn={(value) => setMoodEntries(moodEntries.map((item) => item.id === entry.id ? { ...item, reportAllowed: value } : item))} /><span><strong>{entry.emoji} {moodLabelFromKey(moodKeyFromLabel(entry.label), language)}</strong><small>{new Date(entry.createdAt).toLocaleDateString(language === "Bahasa Melayu" ? "ms-MY" : language === "中文" ? "zh-CN" : "en-MY", { day: "numeric", month: "short" })}{entry.note ? ` · ${entry.note}` : ""}</small></span></div>)}</div></div>
+    <div className="card"><h3>{language === "Bahasa Melayu" ? "Corak mood" : language === "中文" ? "情绪走势" : "Mood patterns"}</h3>{allowedMoods.length >= 3 ? <><div className="bars mood-entry-bars">{[...allowedMoods].reverse().slice(-7).map((entry) => <div key={entry.id}><span style={{ height: `${entry.level * 20}%` }} /><small>{entry.emoji}</small></div>)}</div><p>{language === "Bahasa Melayu" ? "Visualisasi ringkas bagi daftar masuk anda. ONY tidak mentafsirkannya sebagai diagnosis klinikal." : language === "中文" ? "您心情记录的直观展示。ONY 绝不将其视作医学诊断或临床依据。" : "Simple visualization of your included check-ins. ONY does not interpret this as a diagnosis or clinical trend."}</p></> : <p>{language === "Bahasa Melayu" ? "Sekurang-kurangnya tiga daftar masuk mood diperlukan sebelum corak dapat dipaparkan. ONY tidak akan mencipta data yang tiada." : language === "中文" ? "至少需要纳入三条心情记录方可显示趋势。ONY 绝不捏造缺失记录。" : "At least three included mood entries are needed before a trend is shown. ONY will not invent missing check-ins."}</p>}<div className="report-memory-list mood-report-list">{moodEntries.map((entry) => <div key={entry.id}><Toggle on={entry.reportAllowed} setOn={(value) => setMoodEntries(moodEntries.map((item) => item.id === entry.id ? { ...item, reportAllowed: value } : item))} /><span><strong>{entry.emoji} {moodLabelFromKey(moodKeyFromLabel(entry.label), language)}</strong><small>{new Date(entry.createdAt).toLocaleDateString(localeFor(language), { day: "numeric", month: "short" })}{entry.note ? ` · ${entry.note}` : ""}</small></span></div>)}</div></div>
     <div className="card"><h3>{language === "Bahasa Melayu" ? "Tema perbualan" : language === "中文" ? "对话主要主题" : "Conversation themes"}</h3>{themes.length ? <div className="theme-bars">{themes.map(([theme, count]) => <div key={theme}><span><strong>{getCategoryLabel(theme, language)}</strong><small>{count} {count === 1 ? (language === "Bahasa Melayu" ? "perbualan" : language === "中文" ? "次对话" : "conversation") : (language === "Bahasa Melayu" ? "perbualan" : language === "中文" ? "次对话" : "conversations")}</small></span><i><b style={{ width: `${Math.max(12, (count / allowedChats.length) * 100)}%` }} /></i></div>)}</div> : <p>{language === "Bahasa Melayu" ? "Tiada perbualan disertakan buat masa ini. Benarkan perbualan dari folder Sembang untuk melihat tema di sini." : language === "中文" ? "当前未纳入任何对话。可在对话文件夹中开启授权以在此查看主题。" : "No conversations are currently included. Allow a conversation from Chat folders to see themes here."}</p>}</div>
     <div className="card"><h3>{language === "Bahasa Melayu" ? "Refleksi & memori peribadi" : language === "中文" ? "个人反思与记忆" : "Personal reflections & memories"}</h3>{memories.length ? <div className="report-memory-list">{memories.map((memory) => <div key={memory.id}><Toggle on={includedMemories.includes(memory.id)} setOn={(value) => setIncludedMemories(value ? [...includedMemories, memory.id] : includedMemories.filter((id) => id !== memory.id))} /><span><strong>{memory.text}</strong><small>{memory.active ? (language === "Bahasa Melayu" ? "Memori aktif" : language === "中文" ? "活跃记忆" : "Active memory") : (language === "Bahasa Melayu" ? "Dijeda dalam Peti Memori" : language === "中文" ? "已在记忆库中暂停" : "Paused in Memory Vault")}</small></span></div>)}</div> : <p>{language === "Bahasa Melayu" ? "Tiada memori disimpan buat masa ini. ONY tidak akan mencipta refleksi tiruan." : language === "中文" ? "暂无已保存的记忆。ONY 绝不捏造任何反思内容。" : "No saved memories are available. ONY will not invent personal reflections."}</p>}</div>
     <div className="card"><h3>{language === "Bahasa Melayu" ? "Daya tindak & penjagaan diri" : language === "中文" ? "应对方法与自我关怀" : "Coping and self-care"}</h3>{copingMemories.length ? copingMemories.map((memory) => <p key={memory.id}>{memory.text}<small className="source-note">{language === "Bahasa Melayu" ? "Sumber: memori diluluskan pengguna" : language === "中文" ? "来源：用户确认的记忆" : "Source: user-approved memory"}</small></p>) : <p>{language === "Bahasa Melayu" ? "Tiada strategi daya tindak yang diluluskan telah disimpan." : language === "中文" ? "尚未保存任何经确认的应对策略。" : "No approved coping strategies have been saved yet."}</p>}</div>
@@ -10685,7 +10877,7 @@ function Subscription({ back, openHelp }: {
   const langKey: "en" | "bm" | "zh" = isBm ? "bm" : isZh ? "zh" : "en";
   const redirect = cameFromCheckoutRedirect();
   const [confirming, setConfirming] = useState(redirect === "success");
-  const { entitlement, confirming: entConfirming } = useEntitlement({ confirming: redirect === "success" });
+  const { entitlement, confirming: entConfirming, trialActive } = useEntitlement({ confirming: redirect === "success" });
   const [billingMode, setBillingMode] = useState<BillingMode>("off");
   const [startingPlan, setStartingPlan] = useState<PlanId | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
@@ -10695,7 +10887,7 @@ function Subscription({ back, openHelp }: {
   useEffect(() => {
     void fetchBillingMode().then(setBillingMode);
     const email = auth.currentUser?.email || "";
-    setStudentEligible(email.toLowerCase().endsWith(".edu.my") || email.toLowerCase().endsWith(".edu"));
+    setStudentEligible(isStudentEmailByConfig(email));
   }, []);
 
   const startCheckout = async (planId: PlanId) => {
@@ -10739,6 +10931,28 @@ function Subscription({ back, openHelp }: {
   const entStatus = effectiveStatus(entitlement);
   const isCurrent = (plan: ClientPlan) => entitlement.planId === plan.id && entStatus === "active";
   const showConfirming = (confirming || entConfirming) && entStatus !== "active";
+  const trialDay = entitlement.planId === "trial" ? trialDayNumber(entitlement.currentPeriodEnd) : 1;
+  const paymentsComingSoon = billingMode === "off";
+
+  // Feature checklist rows: [key, label per language]. Derived from
+  // src/config/plans.ts (single source of truth).
+  const featureRows: { key: keyof typeof CONFIG_PLANS.trial.features; label: string }[] = [
+    { key: "aiConversation", label: isBm ? "Perbualan AI" : isZh ? "AI 对话" : "AI conversation" },
+    { key: "dailyMoodCheckIn", label: isBm ? "Daftar masuk mood harian" : isZh ? "每日心情打卡" : "Daily mood check-in" },
+    { key: "basicPersonalization", label: isBm ? "Personalisasi asas" : isZh ? "基础个性化" : "Basic personalization" },
+    { key: "memoryVault", label: isBm ? "Kubah Memori" : isZh ? "记忆宝库" : "Memory Vault" },
+    { key: "community", label: isBm ? "Komuniti tanpa nama" : isZh ? "匿名社区" : "Anonymous community" },
+    { key: "supportRouting", label: isBm ? "Penghalaan sokongan & sumber" : isZh ? "支持与资源指引" : "Support & resource routing" },
+    { key: "advancedPersonalization", label: isBm ? "Personalisasi lanjutan" : isZh ? "高级个性化" : "Advanced personalization" },
+    { key: "monthlyInsights", label: isBm ? "Wawasan bulanan" : isZh ? "月度洞察" : "Monthly insights" },
+    { key: "premiumFeatures", label: isBm ? "Ciri premium (Toolkit lanjutan)" : isZh ? "高级功能（扩展工具库）" : "Premium features (extended Toolkit)" },
+  ];
+  const taglines: Record<string, { en: string; bm: string; zh: string }> = {
+    trial: { en: "Introductory access — everything core, free.", bm: "Akses pengenalan — semua yang teras, percuma.", zh: "入门体验——核心功能全部免费。" },
+    pass3: { en: "Pay-as-you-go, no lock-in.", bm: "Bayar bila perlu, tanpa ikatan.", zh: "按需付费，无绑定。" },
+    student: { en: "For students (lightweight email check).", bm: "Untuk pelajar (semakan ringkas email).", zh: "面向学生（轻量邮箱验证）。" },
+    plus: { en: "The main plan for general users.", bm: "Pelan utama untuk pengguna umum.", zh: "面向普通用户的主力计划。" },
+  };
 
   return (
     <>
@@ -10753,10 +10967,10 @@ function Subscription({ back, openHelp }: {
           </h1>
           <p>
             {isBm
-              ? "Semua ciri sedia ada kekal percuma. Pelan pilihan menambah ciri tambahan sahaja — tanpa tekanan, tanpa kiraan turun."
+              ? "Semua ciri sejagat kekal percuma. Pelan pilihan hanya menambah ciri tambahan."
               : isZh
-                ? "现有功能保持免费。可选付费计划只增加附加功能——没有压力，没有倒计时。"
-                : "Everything you have today stays free. Optional paid plans only add extras — no pressure, no countdowns."}
+                ? "所有通用功能保持免费。可选计划只增加附加功能。"
+                : "All universal features stay free. Optional plans only add extras."}
           </p>
         </div>
 
@@ -10838,26 +11052,63 @@ function Subscription({ back, openHelp }: {
 
         {CLIENT_PLANS.map((plan) => {
           const current = isCurrent(plan);
+          const config = CONFIG_PLANS[plan.id];
           const ineligible = Boolean(plan.studentOnly) && !studentEligible;
           const busy = startingPlan === plan.id;
-          const renewalLine = plan.duration[langKey];
-          const passEnds = plan.id === "pass3" && entitlement.planId === "pass3" && entitlement.currentPeriodEnd;
+          const isTrialCard = plan.id === "trial";
+          const mostPopular = Boolean(config.mostPopular);
+          const tagline = taglines[plan.id][langKey];
           return (
-            <div key={plan.id} className={"subscription-plan" + (current ? " current" : "")}>
+            <div
+              key={plan.id}
+              className={
+                "subscription-plan plans-v2 " +
+                (current || (isTrialCard && trialActive) ? "current " : "") +
+                (mostPopular ? "most-popular " : "") +
+                (isTrialCard ? "trial-plan" : plan.id === "pass3" ? "payg-plan" : "monthly-plan")
+              }
+              data-plan-id={plan.id}
+            >
               <div className="plan-heading">
                 <span>{plan.name[langKey]}</span>
-                {current && <b>{t.sub_current_plan}</b>}
+                {(current || (isTrialCard && trialActive)) && <b>{t.sub_current_plan}</b>}
+                {mostPopular && <b className="plan-popular-badge">{isBm ? "Paling popular" : isZh ? "最受欢迎" : "Most popular"}</b>}
               </div>
+              <h2>{plan.name[langKey]}</h2>
               <strong>{plan.priceLabel}</strong>
-              <p className="billing-duration-line">{renewalLine}</p>
-              <ul>
-                {plan.features[langKey].map((f) => (
-                  <li key={f}>{f}</li>
-                ))}
+              <p className="plan-tagline">{tagline}</p>
+
+              {/* Feature checklist: tick (included), dash (not included). */}
+              <ul className="plan-checklist" role="list">
+                {featureRows.map((row) => {
+                  const included = Boolean(config.features[row.key]);
+                  return (
+                    <li key={row.key} className={included ? "yes" : "no"} role="listitem">
+                      <span className="plan-tick" aria-hidden="true">{included ? "✓" : "–"}</span>
+                      <span>{row.label}</span>
+                    </li>
+                  );
+                })}
               </ul>
+
+              {isTrialCard && trialActive && (
+                <div className="days-remaining" role="status">
+                  {isBm ? `Hari ${trialDay} daripada ${TRIAL_DAYS}` : isZh ? `第 ${trialDay} / ${TRIAL_DAYS} 天` : `Day ${trialDay} of ${TRIAL_DAYS}`}
+                </div>
+              )}
+              {isTrialCard && !trialActive && entitlement.planId === "trial" && entStatus === "expired" && (
+                <div className="days-remaining ended" role="status">
+                  {isBm ? "Percubaan telah tamat — ciri teras kekal terbuka." : isZh ? "试用已结束——核心功能保持开放。" : "Trial ended — core features stay open."}
+                </div>
+              )}
+
               {current ? (
                 <Button variant="primary" className="full" disabled>
                   {t.sub_current_plan}
+                </Button>
+              ) : isTrialCard ? (
+                <Button variant="secondary" className="full" disabled>
+                  {isBm ? "Percubaan aktif" : isZh ? "试用中" : "Trial active"}
                 </Button>
               ) : ineligible ? (
                 <>
@@ -10865,15 +11116,23 @@ function Subscription({ back, openHelp }: {
                     {isBm ? "Email pelajar diperlukan" : isZh ? "需要学生邮箱" : "Student email required"}
                   </Button>
                   <small className="billing-ineligible-note">
-                    {isBm ? "Daftar dengan email .edu untuk harga pelajar." : isZh ? "使用 .edu 邮箱注册即可获得学生价。" : "Sign in with a .edu email for the student price."}
+                    {isBm
+                      ? "Semakan ringkas sahaja (bukan pengesahan penuh): email yang berakhir dengan .edu.my atau .edu."
+                      : isZh
+                        ? "仅轻量校验（非完整验证）：需以 .edu.my 或 .edu 结尾的邮箱。"
+                        : "Lightweight check only (not full verification): an email ending in .edu.my or .edu."}
                   </small>
                 </>
+              ) : paymentsComingSoon ? (
+                <Button variant="primary" className="full" disabled aria-disabled="true">
+                  {isBm ? "Pembayaran akan datang tidak lama lagi" : isZh ? "支付功能即将上线" : "Payments coming soon"}
+                </Button>
               ) : (
                 <>
                   <Button
                     variant="primary"
                     className="full"
-                    disabled={busy || billingMode === "off"}
+                    disabled={busy}
                     onClick={() => void startCheckout(plan.id)}
                   >
                     {busy ? t.common_syncing : (isBm ? "Pilih pelan" : isZh ? "选择计划" : "Choose plan")}
@@ -10882,57 +11141,36 @@ function Subscription({ back, openHelp }: {
                     <Button
                       variant="secondary"
                       className="full"
-                      disabled={portalOpening || billingMode === "off"}
+                      disabled={portalOpening}
                       onClick={() => void openPortal()}
                     >
                       {isBm ? "Urus langganan" : isZh ? "管理订阅" : "Manage subscription"}
                     </Button>
                   )}
-                  {passEnds && (
-                    <small className="billing-ineligible-note">
-                      {isBm ? "Tamat pada " : isZh ? "到期于 " : "Ends on "}
-                      {new Date(passEnds).toLocaleDateString()}
-                    </small>
-                  )}
-                  <p className="billing-stripe-note">
-                    {isBm ? "Pembayaran diproses oleh Stripe." : isZh ? "付款由 Stripe 处理。" : "Payments are processed by Stripe."}
-                  </p>
                 </>
+              )}
+              {plan.id === "pass3" && entitlement.planId === "pass3" && entitlement.currentPeriodEnd && (
+                <small className="billing-ineligible-note">
+                  {isBm ? "Tamat pada " : isZh ? "到期于 " : "Ends on "}
+                  {new Date(entitlement.currentPeriodEnd).toLocaleDateString()}
+                </small>
               )}
             </div>
           );
         })}
-
-        <div className="subscription-plan free-plan current">
-          <div className="plan-heading">
-            <span>{t.sub_free_tier}</span>
-            <b>{t.sub_current_plan}</b>
-          </div>
-          <h2>
-            {isBm ? "Akses Komuniti & Kesejahteraan Penuh" : isZh ? "完整心灵庇护所访问权限" : "Full Sanctuary Access"}
-          </h2>
-          <strong>{t.sub_rm0}</strong>
-          <ul>
-            <li>{t.sub_free_feat1}</li>
-            <li>{t.sub_free_feat2}</li>
-            <li>{t.sub_free_feat3}</li>
-            <li>{t.sub_free_feat4}</li>
-            <li>{t.sub_free_feat5}</li>
-          </ul>
-        </div>
 
         <Button className="full" variant="ghost" onClick={openHelp}>
           <Icon name="shield" />{" "}
           {isBm ? "Akses sokongan krisis penting" : isZh ? "获取核心紧急支持" : "Access essential crisis support"}
         </Button>
 
-        <p className="disclaimer">
+        <p className="disclaimer plans-v2-notes" role="note">
           <Icon name="info" />
           {isBm
-            ? "Sumber keselamatan dan talian krisis sentiasa percuma. Bayaran diproses oleh Stripe; ONY tidak menyimpan data kad."
+            ? "Harga adalah anggaran rintis dan boleh berubah. Sumber keselamatan dan krisis yang penting kekal boleh diakses pada setiap pelan."
             : isZh
-              ? "安全工具与危机热线永远免费。付款由 Stripe 处理；ONY 不保存任何卡片数据。"
-              : "Essential safety tools and hotlines are always free. Payments are processed by Stripe; ONY never stores card data."}
+              ? "价格为试点估算，可能调整。重要的安全与危机资源在所有计划中均可访问。"
+              : "Prices are pilot estimates and may change. Essential safety and crisis resources stay accessible on every plan."}
         </p>
       </section>
     </>
@@ -12366,7 +12604,7 @@ function TrustedContact({
                 type="tel"
                 value={myPhoneDraft}
                 onChange={(e) => setMyPhoneDraft(e.target.value)}
-                placeholder="e.g. +60 1X-XXX XXXX"
+                placeholder={t.auth_phone_placeholder}
               />
               <Button type="submit" disabled={!myPhoneDraft.trim()}>
                 {t.common_save}
@@ -12411,7 +12649,7 @@ function TrustedContact({
                   setInviteFriendPhone(e.target.value);
                   setInviteLinkError(null);
                 }}
-                placeholder="e.g. +60 1X-XXX XXXX"
+                placeholder={t.auth_phone_placeholder}
               />
               <label className="field-label">
                 {language === "Bahasa Melayu" ? `Mesej kepada ${pendingInvite.inviterName}` : language === "中文" ? `附言给 ${pendingInvite.inviterName}` : `Message to ${pendingInvite.inviterName}`} <small>{t.common_optional}</small>
@@ -12699,7 +12937,7 @@ function TrustedContact({
                 setNumber(e.target.value);
                 setFormError(null);
               }}
-              placeholder="e.g. +60 1X-XXX XXXX"
+              placeholder={t.auth_phone_placeholder}
             />
 
             <label className="field-label">

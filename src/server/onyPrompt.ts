@@ -180,7 +180,8 @@ function buildLanguageGuide(language: string): string {
 - DO NOT reply in English or translate an English draft. Deliver your reply natively in natural Malay from the very first word.
 - Use natural conversational vocabulary (e.g., "penat", "tak apa", "rehat kejap", "ambillah masa", "berserabut", "rasa macam berat sangat").
 - NEVER use stiff, archaic, or textbook machine-translated Malay (e.g., avoid "Saya amat bersimpati di atas kesulitan yang menimpa diri anda").
-- Understand Malaysian youth and young adult contexts effortlessly (SPM/STPM, assignment deadline, FYP, elaun internship, bos cerewet, jalan jammed, keluarga).`;
+- Understand Malaysian youth and young adult contexts effortlessly (SPM/STPM, assignment deadline, FYP, elaun internship, bos cerewet, jalan jammed, keluarga).
+- Match the user's register: if they write casually ("macam mana nak...", "penat gila"), reply casually; if they write formally, reply with a slightly more composed but still warm tone.`;
   }
   if (language === "中文") {
     return `[DIRECT NATIVE LANGUAGE OUTPUT: 中文 / CHINESE]

@@ -38,6 +38,15 @@ export function LanguageProvider({
     } catch {
       // fallback
     }
+    // STEP 5: first launch defaults from the browser/device language
+    // (ms -> Bahasa Melayu, zh -> 中文, anything else -> English).
+    try {
+      const nav = (navigator.language || "").toLowerCase();
+      if (nav.startsWith("ms")) return "Bahasa Melayu";
+      if (nav.startsWith("zh")) return "中文";
+    } catch {
+      // SSR or restricted navigator
+    }
     return "English";
   });
 
@@ -52,6 +61,13 @@ export function LanguageProvider({
       onLanguageChange(lang);
     }
   };
+
+  // Set lang on <html> (zh-CN for Chinese, ms for Malay, en otherwise) so
+  // screen readers, IMEs and font fallback pick the right language.
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.documentElement.lang = language === "中文" ? "zh-CN" : language === "Bahasa Melayu" ? "ms" : "en";
+  }, [language]);
 
   const t = useMemo(() => getTranslation(language), [language]);
 

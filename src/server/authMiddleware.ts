@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
+import { localizedError, normalizeServerLang } from "./serverStrings.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -75,10 +76,11 @@ export async function verifyAuthToken(
 
   const app = await ensureAdminInitialized();
   if (!app) {
+    const lang = normalizeServerLang((req.body as { language?: string } | undefined)?.language);
     res.status(503).json({
       error: {
         code: "UPSTREAM_ERROR",
-        message: "Authentication verification service is not ready on the server.",
+        message: localizedError("AUTH_NOT_READY", lang),
       },
     });
     return;
@@ -96,10 +98,11 @@ export async function verifyAuthToken(
     return next();
   } catch (error) {
     console.warn("[ONY Server] Token verification failed:", error);
+    const lang = normalizeServerLang((req.body as { language?: string } | undefined)?.language);
     res.status(401).json({
       error: {
         code: "UNAUTHORIZED",
-        message: "Your session has expired or is invalid. Please sign in again.",
+        message: localizedError("SESSION_EXPIRED", lang),
       },
     });
     return;
@@ -116,7 +119,7 @@ export function requireAuth(
     res.status(401).json({
       error: {
         code: "UNAUTHORIZED",
-        message: "Authentication is required to access this endpoint.",
+        message: localizedError("UNAUTHORIZED", normalizeServerLang((req.body as { language?: string } | undefined)?.language)),
       },
     });
     return;

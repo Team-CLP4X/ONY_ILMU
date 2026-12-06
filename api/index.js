@@ -320,6 +320,48 @@ var GeminiChatProvider = class {
 };
 var geminiProvider = new GeminiChatProvider();
 
+// src/server/serverStrings.ts
+function normalizeServerLang(lang) {
+  if (lang === "Bahasa Melayu" || lang === "ms") return "Bahasa Melayu";
+  if (lang === "\u4E2D\u6587" || lang === "zh") return "\u4E2D\u6587";
+  return "English";
+}
+var ERROR_MESSAGES = {
+  UNAUTHORIZED: {
+    English: "Authentication is required to access this endpoint.",
+    "Bahasa Melayu": "Log masuk diperlukan untuk mengakses endpoint ini.",
+    \u4E2D\u6587: "\u9700\u8981\u767B\u5F55\u540E\u624D\u80FD\u8BBF\u95EE\u6B64\u529F\u80FD\u3002"
+  },
+  SESSION_EXPIRED: {
+    English: "Your session has expired or is invalid. Please sign in again.",
+    "Bahasa Melayu": "Sesi anda telah tamat atau tidak sah. Sila log masuk semula.",
+    \u4E2D\u6587: "\u60A8\u7684\u4F1A\u8BDD\u5DF2\u8FC7\u671F\u6216\u65E0\u6548\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u3002"
+  },
+  AUTH_NOT_READY: {
+    English: "Authentication verification service is not ready on the server.",
+    "Bahasa Melayu": "Perkhidmatan pengesahan log masuk belum sedia di pelayan.",
+    \u4E2D\u6587: "\u670D\u52A1\u5668\u4E0A\u7684\u767B\u5F55\u9A8C\u8BC1\u670D\u52A1\u5C1A\u672A\u5C31\u7EEA\u3002"
+  },
+  INVALID_REQUEST: {
+    English: "Malformed JSON request body.",
+    "Bahasa Melayu": "Format permintaan JSON tidak sah.",
+    \u4E2D\u6587: "\u8BF7\u6C42\u7684 JSON \u683C\u5F0F\u4E0D\u6B63\u786E\u3002"
+  },
+  PAYLOAD_TOO_LARGE: {
+    English: "The request payload is too large. Please shorten your message and try again.",
+    "Bahasa Melayu": "Muatan permintaan terlalu besar. Sila pendekkan mesej anda dan cuba lagi.",
+    \u4E2D\u6587: "\u8BF7\u6C42\u5185\u5BB9\u8FC7\u5927\uFF0C\u8BF7\u7F29\u77ED\u6D88\u606F\u540E\u91CD\u8BD5\u3002"
+  },
+  RATE_LIMITED: {
+    English: "You're sending messages a little too quickly. Please pause for a moment.",
+    "Bahasa Melayu": "Anda menghantar mesej terlalu cepat. Sila rehat seketika.",
+    \u4E2D\u6587: "\u60A8\u53D1\u9001\u6D88\u606F\u592A\u5FEB\u4E86\uFF0C\u8BF7\u7A0D\u4F5C\u505C\u987F\u3002"
+  }
+};
+function localizedError(code, lang) {
+  return ERROR_MESSAGES[code]?.[lang] ?? ERROR_MESSAGES[code]?.English ?? code;
+}
+
 // src/server/authMiddleware.ts
 import fs from "node:fs";
 import path from "node:path";
@@ -375,10 +417,11 @@ async function verifyAuthToken(req, res, next) {
   }
   const app = await ensureAdminInitialized();
   if (!app) {
+    const lang = normalizeServerLang(req.body?.language);
     res.status(503).json({
       error: {
         code: "UPSTREAM_ERROR",
-        message: "Authentication verification service is not ready on the server."
+        message: localizedError("AUTH_NOT_READY", lang)
       }
     });
     return;
@@ -395,10 +438,11 @@ async function verifyAuthToken(req, res, next) {
     return next();
   } catch (error) {
     console.warn("[ONY Server] Token verification failed:", error);
+    const lang = normalizeServerLang(req.body?.language);
     res.status(401).json({
       error: {
         code: "UNAUTHORIZED",
-        message: "Your session has expired or is invalid. Please sign in again."
+        message: localizedError("SESSION_EXPIRED", lang)
       }
     });
     return;
@@ -409,7 +453,7 @@ function requireAuth(req, res, next) {
     res.status(401).json({
       error: {
         code: "UNAUTHORIZED",
-        message: "Authentication is required to access this endpoint."
+        message: localizedError("UNAUTHORIZED", normalizeServerLang(req.body?.language))
       }
     });
     return;
@@ -575,7 +619,8 @@ function buildLanguageGuide(language) {
 - DO NOT reply in English or translate an English draft. Deliver your reply natively in natural Malay from the very first word.
 - Use natural conversational vocabulary (e.g., "penat", "tak apa", "rehat kejap", "ambillah masa", "berserabut", "rasa macam berat sangat").
 - NEVER use stiff, archaic, or textbook machine-translated Malay (e.g., avoid "Saya amat bersimpati di atas kesulitan yang menimpa diri anda").
-- Understand Malaysian youth and young adult contexts effortlessly (SPM/STPM, assignment deadline, FYP, elaun internship, bos cerewet, jalan jammed, keluarga).`;
+- Understand Malaysian youth and young adult contexts effortlessly (SPM/STPM, assignment deadline, FYP, elaun internship, bos cerewet, jalan jammed, keluarga).
+- Match the user's register: if they write casually ("macam mana nak...", "penat gila"), reply casually; if they write formally, reply with a slightly more composed but still warm tone.`;
   }
   if (language === "\u4E2D\u6587") {
     return `[DIRECT NATIVE LANGUAGE OUTPUT: \u4E2D\u6587 / CHINESE]

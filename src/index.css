@@ -152,7 +152,7 @@ body {
   margin: 0;
   background: var(--theme-shell-bg);
   color: var(--theme-text-primary);
-  font-family: "DM Sans", sans-serif;
+  font-family: "DM Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   font-size: var(--font-body);
   transition: background-color 0.25s ease, color 0.25s ease;
 }
@@ -160,7 +160,7 @@ button, input, textarea, select { font: inherit; }
 button { color: inherit; }
 button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid color-mix(in srgb, var(--theme-primary) 40%, transparent); outline-offset: 2px; }
 h1, h2, h3, p { margin-top: 0; }
-h1, h2, h3 { font-family: "Nunito", sans-serif; letter-spacing: -.025em; color: var(--theme-text-primary); }
+h1, h2, h3 { font-family: "Nunito", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif; letter-spacing: -.025em; color: var(--theme-text-primary); }
 h1 { font-size: var(--font-title); }
 h2 { font-size: var(--font-heading); }
 h3 { font-size: var(--font-subheading); }
@@ -24631,3 +24631,284 @@ button.globe-send-note-btn,
   .globe-sheet-title { font-size: calc(14px * var(--font-scale)); }
   .globe-sheet-anonymity-caption { font-size: calc(11px * var(--font-scale)); }
 }
+
+/* ==========================================================================
+   TASK 3: LockedFeature card + Monthly Insights page
+   ========================================================================== */
+.locked-feature-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 16px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--theme-primary) 30%, var(--theme-border));
+  background: color-mix(in srgb, var(--theme-primary) 6%, var(--theme-surface));
+  color: var(--theme-text-primary);
+  box-sizing: border-box;
+}
+.locked-feature-lock {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--theme-primary) 14%, var(--theme-surface));
+  color: var(--theme-primary);
+  flex: none;
+}
+.locked-feature-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.locked-feature-title {
+  font-size: calc(15px * var(--font-scale));
+  font-weight: 800;
+  line-height: 1.35;
+}
+.locked-feature-plans {
+  font-size: calc(13px * var(--font-scale));
+  font-weight: 700;
+  color: var(--theme-primary);
+}
+.locked-feature-desc {
+  margin: 0;
+  font-size: calc(12.5px * var(--font-scale));
+  color: var(--theme-text-secondary);
+  line-height: 1.45;
+}
+.locked-feature-note {
+  margin: 0;
+  font-size: calc(11.5px * var(--font-scale));
+  color: var(--theme-text-secondary);
+  line-height: 1.4;
+}
+.locked-feature-cta {
+  min-height: 48px;
+  align-self: stretch;
+}
+
+.insights-window-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--theme-primary) 10%, var(--theme-surface));
+  color: var(--theme-primary);
+  font-size: calc(12px * var(--font-scale));
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+.insights-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+  align-items: center;
+}
+.insights-empty strong {
+  color: var(--theme-text-primary);
+  font-size: calc(14px * var(--font-scale));
+}
+.insights-empty p {
+  margin: 0;
+  color: var(--theme-text-secondary);
+  font-size: calc(12.5px * var(--font-scale));
+}
+.insights-most-common {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.insights-label {
+  font-size: calc(11px * var(--font-scale));
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  color: var(--theme-primary);
+}
+.insights-most-mood {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.insights-most-mood strong {
+  font-size: calc(20px * var(--font-scale));
+  color: var(--theme-text-primary);
+}
+.insights-most-mood small {
+  font-size: calc(12px * var(--font-scale));
+  color: var(--theme-text-secondary);
+  font-weight: 700;
+}
+.insights-counts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.insights-count-row {
+  display: grid;
+  grid-template-columns: minmax(86px, auto) 1fr 24px;
+  align-items: center;
+  gap: 10px;
+}
+.insights-count-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: calc(12px * var(--font-scale));
+  font-weight: 700;
+  color: var(--theme-text-secondary);
+}
+.insights-count-label i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+.insights-count-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--theme-surface-soft);
+  overflow: hidden;
+}
+.insights-count-bar b {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+.insights-count-num {
+  font-size: calc(12px * var(--font-scale));
+  font-weight: 800;
+  color: var(--theme-text-primary);
+  text-align: right;
+}
+.insights-trend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.insights-trend-svg {
+  width: 100%;
+  height: 120px;
+}
+.insights-trend-axis {
+  display: flex;
+  justify-content: space-between;
+}
+.insights-trend-axis small {
+  font-size: calc(10px * var(--font-scale));
+  color: var(--theme-text-secondary);
+}
+.insights-caption {
+  margin: 4px 0 0;
+  font-size: calc(11.5px * var(--font-scale));
+  color: var(--theme-text-secondary);
+  line-height: 1.45;
+}
+.chat-tone-option-card.is-locked { opacity: 0.75; }
+.chat-tone-option-lock {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--theme-surface-soft);
+  color: var(--theme-text-secondary);
+  flex: none;
+}
+.tone-locked-sheet { max-height: none; }
+
+/* ==========================================================================
+   TASK 3: Plans screen v2 (4 cards, checklist, Most popular) — uses the
+   existing .subscription-plan base classes plus these refinements.
+   ========================================================================== */
+.subscription-plan.plans-v2 .plan-heading > span {
+  font-size: calc(9px * var(--font-scale));
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  color: var(--theme-text-secondary);
+}
+.subscription-plan.plans-v2 {
+  padding: 18px 16px;
+  background: var(--theme-surface);
+  border: 1px solid var(--theme-border);
+}
+.subscription-plan.plans-v2.current {
+  border-color: var(--theme-success);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--theme-success) 16%, transparent);
+}
+.subscription-plan.plans-v2.most-popular {
+  border-color: color-mix(in srgb, var(--theme-primary) 55%, var(--theme-border));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--theme-primary) 14%, transparent);
+}
+.plan-popular-badge {
+  color: var(--theme-on-primary);
+  background: var(--theme-primary);
+  border-radius: 100px;
+  padding: 4px 8px;
+  font-size: calc(8.5px * var(--font-scale));
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.subscription-plan.plans-v2 > h2 { margin: 8px 0 0; }
+.subscription-plan.plans-v2 > strong {
+  font: 800 calc(24px * var(--font-scale)) "Nunito";
+  color: var(--theme-text-primary);
+}
+.plan-tagline {
+  color: var(--theme-text-secondary);
+  font-size: calc(11.5px * var(--font-scale));
+}
+.plan-checklist {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px 10px;
+  padding: 0;
+  margin: 12px 0 0;
+  list-style: none;
+}
+.plan-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: calc(11px * var(--font-scale));
+  line-height: 1.4;
+  color: var(--theme-text-primary);
+}
+.plan-checklist li.no { color: var(--theme-text-secondary); opacity: 0.8; }
+.plan-checklist .plan-tick {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: calc(10px * var(--font-scale));
+  font-weight: 800;
+}
+.plan-checklist li.yes .plan-tick {
+  color: var(--theme-success);
+  background: color-mix(in srgb, var(--theme-success) 14%, transparent);
+}
+.plan-checklist li.no .plan-tick {
+  color: var(--theme-text-secondary);
+  background: var(--theme-surface-soft);
+}
+.days-remaining.ended {
+  color: var(--theme-text-secondary);
+  background: var(--theme-surface-soft);
+}
+.plans-v2-notes { text-align: left; }
+/* TASK 3: 44px+ plan card buttons (beat the global button.btn 36px rule). */
+.subscription-plan.plans-v2 button.btn,
+button.btn.subscription-plan-btn,
+.locked-feature-card button.btn.locked-feature-cta {
+  min-height: 48px;
+}
+.locked-feature-card button.btn.locked-feature-cta { min-height: 48px !important; }
+.subscription-plan.plans-v2 .full { margin-top: 13px; }

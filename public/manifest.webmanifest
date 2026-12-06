@@ -27,5 +27,15 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "_localized": {
+    "ms": {
+      "name": "ONY",
+      "description": "Aplikasi sokongan emosi untuk belia Malaysia: chatbot mesra, komuniti penyayang, dan sumber kesejahteraan setiap hari."
+    },
+    "zh": {
+      "name": "ONY",
+      "description": "为大马年轻人设计的情绪支持应用：温暖的聊天伙伴、互助社区与日常心理健康资源。"
+    }
+  }
 }

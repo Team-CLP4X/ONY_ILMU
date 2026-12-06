@@ -346,6 +346,15 @@ export interface TranslationDictionary {
   auth_email_label: string;
   auth_password_label: string;
   auth_confirm_password_label: string;
+  auth_email_placeholder: string;
+  auth_password_placeholder: string;
+  auth_phone_placeholder: string;
+  auth_confirm_password_placeholder: string;
+  auth_continue_google: string;
+  auth_name_placeholder: string;
+  auth_bio_placeholder: string;
+  auth_error_google_cancelled: string;
+  auth_error_network: string;
   auth_phone_label: string;
   auth_forgot_password_btn: string;
   auth_send_reset_btn: string;
@@ -1011,6 +1020,15 @@ export const translations: Record<AppLanguage, TranslationDictionary> = {
     auth_email_label: "Email address",
     auth_password_label: "Password",
     auth_confirm_password_label: "Confirm password",
+    auth_email_placeholder: "you@example.com",
+    auth_password_placeholder: "At least 6 characters",
+    auth_phone_placeholder: "e.g. +60 12-345 6789",
+    auth_confirm_password_placeholder: "Repeat your password",
+    auth_continue_google: "Continue with Google",
+    auth_name_placeholder: "e.g. Nadia",
+    auth_bio_placeholder: "A few gentle words about yourself, things that keep you grounded, or your current focus.",
+    auth_error_google_cancelled: "Google sign-in was cancelled. You can try again anytime.",
+    auth_error_network: "Network error. Please check your connection.",
     auth_phone_label: "Phone number (saved for emergency contact)",
     auth_forgot_password_btn: "Forgot password?",
     auth_send_reset_btn: "Send reset link",
@@ -1672,6 +1690,15 @@ export const translations: Record<AppLanguage, TranslationDictionary> = {
     auth_email_label: "Alamat emel",
     auth_password_label: "Kata laluan",
     auth_confirm_password_label: "Sahkan kata laluan",
+    auth_email_placeholder: "contoh@emel.com",
+    auth_password_placeholder: "Sekurang-kurangnya 6 aksara",
+    auth_phone_placeholder: "cth. +60 12-345 6789",
+    auth_confirm_password_placeholder: "Ulang kata laluan anda",
+    auth_continue_google: "Teruskan dengan Google",
+    auth_name_placeholder: "cth. Nadia",
+    auth_bio_placeholder: "Beberapa patah perkataan lembut tentang diri anda, perkara yang menenangkan anda, atau fokus semasa.",
+    auth_error_google_cancelled: "Log masuk Google dibatalkan. Anda boleh cuba lagi bila-bila masa.",
+    auth_error_network: "Ralat rangkaian. Sila semak sambungan anda.",
     auth_phone_label: "Nombor telefon (disimpan untuk hubungan kecemasan)",
     auth_forgot_password_btn: "Lupa kata laluan?",
     auth_send_reset_btn: "Hantar pautan set semula",
@@ -2333,6 +2360,15 @@ export const translations: Record<AppLanguage, TranslationDictionary> = {
     auth_email_label: "电子邮箱",
     auth_password_label: "密码",
     auth_confirm_password_label: "确认密码",
+    auth_email_placeholder: "例如：you@example.com",
+    auth_password_placeholder: "至少 6 个字符",
+    auth_phone_placeholder: "例如：+60 12-345 6789",
+    auth_confirm_password_placeholder: "再次输入密码",
+    auth_continue_google: "使用 Google 继续",
+    auth_name_placeholder: "例如：Nadia",
+    auth_bio_placeholder: "写几句关于自己的话、让您安心的事物，或当前的关注点。",
+    auth_error_google_cancelled: "Google 登录已取消。您可以随时重试。",
+    auth_error_network: "网络错误，请检查您的连接。",
     auth_phone_label: "手机号码（用于紧急联系人备份）",
     auth_forgot_password_btn: "忘记密码？",
     auth_send_reset_btn: "发送重置链接",
@@ -2649,6 +2685,62 @@ export const translations: Record<AppLanguage, TranslationDictionary> = {
   },
 };
 
+/**
+ * Locale for Intl APIs per app language: ms-MY, zh-CN, en-MY.
+ * Used for dates, times, relative time, numbers and currency (RM).
+ */
+export function localeFor(lang?: string): string {
+  if (lang === "Bahasa Melayu" || lang === "ms") return "ms-MY";
+  if (lang === "中文" || lang === "zh") return "zh-CN";
+  return "en-MY";
+}
+
+/** Locale-aware date formatting. */
+export function formatDateLocalized(date: Date, lang?: string, opts?: Intl.DateTimeFormatOptions): string {
+  try {
+    return new Intl.DateTimeFormat(localeFor(lang), opts ?? { day: "numeric", month: "short", year: "numeric" }).format(date);
+  } catch {
+    return date.toDateString();
+  }
+}
+
+/** Locale-aware date+time formatting. */
+export function formatDateTimeLocalized(date: Date, lang?: string, opts?: Intl.DateTimeFormatOptions): string {
+  try {
+    return new Intl.DateTimeFormat(localeFor(lang), opts ?? { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(date);
+  } catch {
+    return date.toLocaleString();
+  }
+}
+
+/** Locale-aware number formatting. */
+export function formatNumberLocalized(n: number, lang?: string, opts?: Intl.NumberFormatOptions): string {
+  try {
+    return new Intl.NumberFormat(localeFor(lang), opts).format(n);
+  } catch {
+    return String(n);
+  }
+}
+
+/** MYR currency formatting for the app locale. */
+export function formatMyrLocalized(amountSen: number, lang?: string): string {
+  try {
+    return new Intl.NumberFormat(localeFor(lang), { style: "currency", currency: "MYR" }).format(amountSen / 100);
+  } catch {
+    return `RM ${(amountSen / 100).toFixed(2)}`;
+  }
+}
+
+/**
+ * Correct plurals per language: Chinese has no plural forms; Malay and
+ * English use the standard Intl.PluralRules-aware phrase builders.
+ */
+export function pluralizedCount(count: number, lang: string, forms: { en: [string, string]; bm: [string, string]; zh: string }): string {
+  if (lang === "中文") return `${count} ${forms.zh}`;
+  if (lang === "Bahasa Melayu") return `${count} ${count === 1 ? forms.bm[0] : forms.bm[1]}`;
+  return `${count} ${count === 1 ? forms.en[0] : forms.en[1]}`;
+}
+
 export function getTranslation(lang: string): TranslationDictionary {
   if (lang === "Bahasa Melayu" || lang === "ms") {
     return translations["Bahasa Melayu"];
@@ -2686,7 +2778,7 @@ export function formatFriendlyTime(isoString: string, lang?: AppLanguage): strin
       if (lang === "中文") return `${h}小时前`;
       return `${h}h ago`;
     }
-    const locale = lang === "Bahasa Melayu" ? "ms-MY" : lang === "中文" ? "zh-CN" : "en-US";
+    const locale = localeFor(lang);
     return d.toLocaleDateString(locale, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
   } catch {
     if (lang === "Bahasa Melayu") return "Baru-baru ini";
