@@ -1440,7 +1440,7 @@ export const translations: Record<AppLanguage, TranslationDictionary> = {
     language_screen_desc: "Select your preferred language",
     language_sync_notice: "Your language preference is saved to your cloud profile and restored whenever you open the app.",
     language_en_note: "Full app interface and conversational companion in English",
-    language_bm_note: "Antara muka penuh dan perbualan dalam Bahasa Melayu",
+    language_bm_note: "Full app interface and conversational companion in Bahasa Melayu",
     language_zh_note: "完整的简体中文应用界面与中文陪伴对话",
 
     // Auth Flow
@@ -2549,7 +2549,7 @@ export const translations: Record<AppLanguage, TranslationDictionary> = {
     language_screen_subtitle: "Bahasa antara muka & teman perbualan",
     language_screen_desc: "Pilih bahasa pilihan anda",
     language_sync_notice: "Pilihan bahasa anda disimpan ke profil awan anda dan dipulihkan setiap kali anda membuka aplikasi.",
-    language_en_note: "Full app interface and conversational companion in English",
+    language_en_note: "Antara muka penuh dan perbualan teman dalam Bahasa Inggeris",
     language_bm_note: "Antara muka penuh dan perbualan dalam Bahasa Melayu",
     language_zh_note: "完整的简体中文应用界面与中文陪伴对话",
 
@@ -3659,8 +3659,8 @@ export const translations: Record<AppLanguage, TranslationDictionary> = {
     language_screen_subtitle: "应用界面与陪伴对话语言",
     language_screen_desc: "选择您的首选语言",
     language_sync_notice: "您的语言偏好将同步存储在云端个人资料中，下次打开应用时自动恢复。",
-    language_en_note: "Full app interface and conversational companion in English",
-    language_bm_note: "Antara muka penuh dan perbualan dalam Bahasa Melayu",
+    language_en_note: "完整英文界面与英文陪伴对话",
+    language_bm_note: "完整的马来文界面与马来文陪伴对话",
     language_zh_note: "完整的简体中文应用界面与中文陪伴对话",
 
     // Auth Flow

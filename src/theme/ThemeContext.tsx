@@ -112,6 +112,15 @@ export interface UserSettingsDoc {
   updatedAt: string;
 }
 
+function detectDefaultLanguage(): string {
+  try {
+    const nav = (navigator.language || "").toLowerCase();
+    if (nav.startsWith("ms")) return "Bahasa Melayu";
+    if (nav.startsWith("zh")) return "中文";
+  } catch {}
+  return "English";
+}
+
 export const DEFAULT_USER_SETTINGS: UserSettingsDoc = {
   schemaVersion: 2,
   userId: "",
@@ -129,7 +138,7 @@ export const DEFAULT_USER_SETTINGS: UserSettingsDoc = {
   readNotificationIds: [],
   savedVoucherIds: [],
   dismissedNodeKindnessHint: false,
-  language: "English",
+  language: detectDefaultLanguage(),
   companionPreferences: {
     companion: "Cat",
     persona: "gentle",
@@ -807,7 +816,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         localStorage.removeItem("ony_theme_preference");
         localStorage.removeItem("ony_appearance_theme_mode");
         localStorage.removeItem("ony_appearance_font_scale");
-        localStorage.removeItem("ony_language");
+        // ony_language intentionally kept: UI language survives logout/login.
       } catch {}
     }
   }, []);

@@ -472,7 +472,8 @@ function clearAppLocalCaches(uid?: string | null): void {
       "ony_daily_mood_checkins_v1",
       "ony_chat_folders_v1",
       "ony_chat_conversations_v1",
-      "ony_preferred_language",
+      // NOTE: ony_preferred_language is intentionally NOT cleared here — the
+      // chosen UI language must survive logout/login per the language spec.
       "ony_read_notifications_v1",
       "ony_notification_prefs_v1",
       "ony_quiet_hours_v1",
@@ -2474,6 +2475,7 @@ function AppInner() {
 
   const handleSelectLanguage = async (nextLang: AppLanguage) => {
     setLanguage(nextLang);
+    updateSettings({ language: nextLang });
     const toastMsg =
       nextLang === "Bahasa Melayu"
         ? "Bahasa aplikasi ditukar ke Bahasa Melayu"
