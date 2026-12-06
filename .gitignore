@@ -35,3 +35,5 @@ before-out.json
 probe-out*.json
 bugs-before.json
 sweep-out*.json
+
+docs/probe-results/
