@@ -194,6 +194,7 @@ import { AppErrorBoundary } from "./components/AppErrorBoundary";
 import { DebugPanel } from "./debug/DebugPanel";
 import { createPortal } from "react-dom";
 import { CommunityWorldScene } from "./components/community/CommunityWorldScene";
+import { RoomGrid } from "./components/community/RoomGrid";
 import { LandmarkArt } from "./components/community/Landmark";
 import { CategoryHeader } from "./components/community/CategoryHeader";
 import { PostDetailScreen } from "./components/community/PostDetailScreen";
@@ -8292,7 +8293,42 @@ function Community({
     <AppErrorBoundary title="Community posts hit a snag" backLabel="Back to the garden" onBack={() => { setSelectedCategory(null); setView("globe"); }} retryKey={"posts-" + posts.length}>
     {view === "posts" && (
       <div className="posts-stage-shell">
-        {selectedCategory === null ? (
+        {selectedCategory === null && (typeof window === "undefined" || window.localStorage.getItem("ony-enable-diorama") !== "1") ? (
+          <div className="posts-garden-fallback">
+            <RoomGrid
+              categories={worldCategories}
+              allVisiblePosts={allVisiblePosts}
+              onOpenRoom={(cat) => {
+                setQuery("");
+                setSearchOpen(false);
+                setHeroCollapsed(false);
+                setSubtopicFilter("all");
+                setSelectedCategory(cat);
+              }}
+              onSurprise={() => {
+                const pool = allVisiblePosts;
+                if (pool.length > 0) {
+                  const pick = pool[Math.floor(Math.random() * pool.length)];
+                  markPostViewed(pick.id);
+                  openPost(pick);
+                  return;
+                }
+                const rooms = worldCategories.filter((c) => c.category && c.category.toLowerCase() !== "all");
+                if (rooms.length > 0) {
+                  const pickRoom = rooms[Math.floor(Math.random() * rooms.length)];
+                  setSelectedCategory(pickRoom.category);
+                }
+              }}
+              onListPlaces={() => {
+                // Toggling list mode lives inside the scene; in grid mode show
+                // the accessible list by enabling the flag then switching view.
+                window.localStorage.setItem("ony-enable-diorama", "1");
+                window.location.reload();
+              }}
+              language={language}
+            />
+          </div>
+        ) : selectedCategory === null ? (
           <CommunityWorldScene
             categories={worldCategories}
             allVisiblePosts={allVisiblePosts}
