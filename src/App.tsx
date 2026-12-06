@@ -195,6 +195,8 @@ import { DebugPanel } from "./debug/DebugPanel";
 import { createPortal } from "react-dom";
 import { CommunityWorldScene } from "./components/community/CommunityWorldScene";
 import { RoomGrid } from "./components/community/RoomGrid";
+import { CLIENT_PLANS, useEntitlement, effectiveStatus, type PlanId, type ClientPlan } from "./billing/entitlement";
+import { fetchBillingMode, startCheckout as apiStartCheckout, openBillingPortal, cameFromCheckoutRedirect, type BillingMode } from "./billing/billingApi";
 import { LandmarkArt } from "./components/community/Landmark";
 import { CategoryHeader } from "./components/community/CategoryHeader";
 import { PostDetailScreen } from "./components/community/PostDetailScreen";
@@ -10669,33 +10671,228 @@ function Subscription({ back, openHelp }: {
   openHelp: () => void;
 }) {
   const { t, language } = useLanguage();
+  const isBm = language === "Bahasa Melayu";
+  const isZh = language === "中文";
+  const langKey: "en" | "bm" | "zh" = isBm ? "bm" : isZh ? "zh" : "en";
+  const redirect = cameFromCheckoutRedirect();
+  const [confirming, setConfirming] = useState(redirect === "success");
+  const { entitlement, confirming: entConfirming } = useEntitlement({ confirming: redirect === "success" });
+  const [billingMode, setBillingMode] = useState<BillingMode>("off");
+  const [startingPlan, setStartingPlan] = useState<PlanId | null>(null);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [studentEligible, setStudentEligible] = useState(true);
+  const [portalOpening, setPortalOpening] = useState(false);
+
+  useEffect(() => {
+    void fetchBillingMode().then(setBillingMode);
+    const email = auth.currentUser?.email || "";
+    setStudentEligible(email.toLowerCase().endsWith(".edu.my") || email.toLowerCase().endsWith(".edu"));
+  }, []);
+
+  const startCheckout = async (planId: PlanId) => {
+    setCheckoutError(null);
+    setStartingPlan(planId);
+    try {
+      const res = await apiStartCheckout(planId);
+      if (res.url) {
+        window.location.assign(res.url);
+        return;
+      }
+      if (res.error === "BILLING_NOT_CONFIGURED") {
+        setCheckoutError(isBm ? "Pembayaran belum dikonfigurasi lagi." : isZh ? "支付尚未配置。" : "Payments are not configured yet.");
+      } else if (res.error === "STUDENT_EMAIL_REQUIRED") {
+        setCheckoutError(isBm ? "Email pelajar diperlukan." : isZh ? "需要学生邮箱。" : "Student email required.");
+      } else if (res.error === "LIVE_BILLING_DISABLED") {
+        setCheckoutError(isBm ? "Pembayaran langsung dilumpuhkan untuk demo ini." : isZh ? "此演示已禁用正式付款。" : "Live billing is disabled for this demo.");
+      } else {
+        setCheckoutError(isBm ? "Checkout gagal. Sila cuba lagi." : isZh ? "结账失败，请重试。" : "Checkout failed. Please try again.");
+      }
+    } catch {
+      setCheckoutError(isBm ? "Checkout gagal. Sila cuba lagi." : isZh ? "结账失败，请重试。" : "Checkout failed. Please try again.");
+    } finally {
+      setStartingPlan(null);
+    }
+  };
+
+  const openPortal = async () => {
+    setPortalOpening(true);
+    const res = await openBillingPortal();
+    setPortalOpening(false);
+    if (res.url) {
+      window.location.assign(res.url);
+      return;
+    }
+    setCheckoutError(res.error === "BILLING_NOT_CONFIGURED"
+      ? (isBm ? "Pembayaran belum dikonfigurasi lagi." : isZh ? "支付尚未配置。" : "Payments are not configured yet.")
+      : (isBm ? "Urus langganan tidak tersedia." : isZh ? "订阅管理暂不可用。" : "Manage subscription is not available yet."));
+  };
+
+  const entStatus = effectiveStatus(entitlement);
+  const isCurrent = (plan: ClientPlan) => entitlement.planId === plan.id && entStatus === "active";
+  const showConfirming = (confirming || entConfirming) && entStatus !== "active";
+
   return (
     <>
       <PageHeader title={t.sub_title} subtitle={t.sub_subtitle} back={back} />
       <section className="page-pad">
         <div className="pricing-intro">
           <span className="eyebrow">
-            {language === "Bahasa Melayu"
-              ? "Ruang Tenang ONY Anda"
-              : language === "中文"
-                ? "您的 ONY 心灵庇护所"
-                : "Your ONY Sanctuary"}
+            {isBm ? "Ruang Tenang ONY Anda" : isZh ? "您的 ONY 心灵庇护所" : "Your ONY Sanctuary"}
           </span>
           <h1>
-            {language === "Bahasa Melayu"
-              ? "Semua keupayaan teras tersedia secara percuma."
-              : language === "中文"
-                ? "所有核心支持与功能均向您免费开放。"
-                : "Core emotional support is free for every member."}
+            {isBm ? "Krisis dan keupayaan teras sentiasa percuma." : isZh ? "危机支持与核心功能永远免费。" : "Crisis support and core features are always free."}
           </h1>
           <p>
-            {language === "Bahasa Melayu"
-              ? "Nikmati perbualan AI, Kubah Memori, daftar masuk mood, jurnal digital, sokongan komuniti tanpa nama, dan talian bantuan krisis tanpa had mesej atau caj langganan."
-              : language === "中文"
-                ? "畅享 AI 倾听对话、记忆宝库、心情打卡、数字日记、匿名社区陪伴以及 24/7 危机热线支持，无消息数量限制或付费门槛。"
-                : "Access AI companionship, Memory Vault, mood tracking, digital journals, anonymous peer community, and crisis hotlines without message caps or hidden subscriptions."}
+            {isBm
+              ? "Semua ciri sedia ada kekal percuma. Pelan pilihan menambah ciri tambahan sahaja — tanpa tekanan, tanpa kiraan turun."
+              : isZh
+                ? "现有功能保持免费。可选付费计划只增加附加功能——没有压力，没有倒计时。"
+                : "Everything you have today stays free. Optional paid plans only add extras — no pressure, no countdowns."}
           </p>
         </div>
+
+        {/* PART 4: crisis resources are free and never paywalled. */}
+        <div className="billing-free-note" role="note">
+          <Icon name="shield" />
+          <span>
+            {isBm
+              ? "Krisis resources dan semua ciri sejagat kekal percuma dan tidak pernah di belakang paywall."
+              : isZh
+                ? "危机资源和所有通用功能永远免费，绝不设付费墙。"
+                : "Crisis resources and all universal features stay free and are never behind a paywall."}
+          </span>
+        </div>
+
+        {/* PART 3: banners. */}
+        {billingMode === "test" && (
+          <div className="billing-banner test" role="note">
+            <Icon name="info" />
+            <span>
+              {isBm
+                ? "Mod ujian: tiada caj sebenar. Gunakan kad 4242 4242 4242 4242 dengan tarikh luput masa depan dan sebarang CVC."
+                : isZh
+                  ? "测试模式：不会产生真实扣款。使用卡号 4242 4242 4242 4242、任意未来有效期和任意 CVC。"
+                  : "Test mode: no real charges. Use card 4242 4242 4242 4242 with any future expiry and any CVC."}
+            </span>
+          </div>
+        )}
+        {billingMode === "off" && (
+          <div className="billing-banner off" role="note">
+            <Icon name="info" />
+            <span>
+              {isBm ? "Pembayaran belum dikonfigurasi lagi." : isZh ? "支付尚未配置。" : "Payments are not configured yet."}
+            </span>
+          </div>
+        )}
+
+        {/* PART 2: confirm after redirect — never grant on URL alone. */}
+        {showConfirming && (
+          <div className="billing-confirming" role="status" aria-live="polite">
+            <span className="pull-spin" aria-hidden="true">↻</span>
+            <span>
+              {isBm ? "Menyahkan pembayaran anda…" : isZh ? "正在确认您的付款…" : "Confirming your payment…"}
+            </span>
+          </div>
+        )}
+        {redirect === "cancel" && (
+          <div className="billing-calm" role="status">
+            {isBm ? "Tiada masalah — anda boleh mula bila-bila masa anda mahu." : isZh ? "没关系——您可以随时开始。" : "No problem — you can start whenever you like."}
+          </div>
+        )}
+        {!showConfirming && entStatus === "active" && entitlement.currentPeriodEnd && (
+          <div className="billing-active-card" role="status">
+            <strong>
+              {isBm ? "Pelan semasa: " : isZh ? "当前计划：" : "Current plan: "}
+              {CLIENT_PLANS.find((p) => p.id === entitlement.planId)?.name[langKey] || entitlement.planId}
+            </strong>
+            <span>
+              {isBm ? "Aktif sehingga " : isZh ? "有效期至 " : "Active until "}
+              {new Date(entitlement.currentPeriodEnd).toLocaleDateString()}
+            </span>
+            <Button variant="secondary" className="full" onClick={() => void openPortal()} disabled={portalOpening}>
+              {portalOpening ? t.common_syncing : (isBm ? "Urus langganan" : isZh ? "管理订阅" : "Manage subscription")}
+            </Button>
+          </div>
+        )}
+        {redirect === "success" && !showConfirming && entStatus !== "active" && (
+          <p className="billing-still-processing" role="status">
+            {isBm ? "Masih diproses — sila semak sebentar lagi." : isZh ? "仍在处理——请稍后再查看。" : "Still processing, check back soon."}
+          </p>
+        )}
+
+        {checkoutError && (
+          <div className="form-error" role="alert">
+            <Icon name="info" />
+            <span>{checkoutError}</span>
+          </div>
+        )}
+
+        {CLIENT_PLANS.map((plan) => {
+          const current = isCurrent(plan);
+          const ineligible = Boolean(plan.studentOnly) && !studentEligible;
+          const busy = startingPlan === plan.id;
+          const renewalLine = plan.duration[langKey];
+          const passEnds = plan.id === "pass3" && entitlement.planId === "pass3" && entitlement.currentPeriodEnd;
+          return (
+            <div key={plan.id} className={"subscription-plan" + (current ? " current" : "")}>
+              <div className="plan-heading">
+                <span>{plan.name[langKey]}</span>
+                {current && <b>{t.sub_current_plan}</b>}
+              </div>
+              <strong>{plan.priceLabel}</strong>
+              <p className="billing-duration-line">{renewalLine}</p>
+              <ul>
+                {plan.features[langKey].map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+              {current ? (
+                <Button variant="primary" className="full" disabled>
+                  {t.sub_current_plan}
+                </Button>
+              ) : ineligible ? (
+                <>
+                  <Button variant="secondary" className="full" disabled aria-disabled="true">
+                    {isBm ? "Email pelajar diperlukan" : isZh ? "需要学生邮箱" : "Student email required"}
+                  </Button>
+                  <small className="billing-ineligible-note">
+                    {isBm ? "Daftar dengan email .edu untuk harga pelajar." : isZh ? "使用 .edu 邮箱注册即可获得学生价。" : "Sign in with a .edu email for the student price."}
+                  </small>
+                </>
+              ) : (
+                <>
+                  <Button
+                    variant="primary"
+                    className="full"
+                    disabled={busy || billingMode === "off"}
+                    onClick={() => void startCheckout(plan.id)}
+                  >
+                    {busy ? t.common_syncing : (isBm ? "Pilih pelan" : isZh ? "选择计划" : "Choose plan")}
+                  </Button>
+                  {!plan.oneTime && (
+                    <Button
+                      variant="secondary"
+                      className="full"
+                      disabled={portalOpening || billingMode === "off"}
+                      onClick={() => void openPortal()}
+                    >
+                      {isBm ? "Urus langganan" : isZh ? "管理订阅" : "Manage subscription"}
+                    </Button>
+                  )}
+                  {passEnds && (
+                    <small className="billing-ineligible-note">
+                      {isBm ? "Tamat pada " : isZh ? "到期于 " : "Ends on "}
+                      {new Date(passEnds).toLocaleDateString()}
+                    </small>
+                  )}
+                  <p className="billing-stripe-note">
+                    {isBm ? "Pembayaran diproses oleh Stripe." : isZh ? "付款由 Stripe 处理。" : "Payments are processed by Stripe."}
+                  </p>
+                </>
+              )}
+            </div>
+          );
+        })}
 
         <div className="subscription-plan free-plan current">
           <div className="plan-heading">
@@ -10703,11 +10900,7 @@ function Subscription({ back, openHelp }: {
             <b>{t.sub_current_plan}</b>
           </div>
           <h2>
-            {language === "Bahasa Melayu"
-              ? "Akses Komuniti & Kesejahteraan Penuh"
-              : language === "中文"
-                ? "完整心灵庇护所访问权限"
-                : "Full Sanctuary Access"}
+            {isBm ? "Akses Komuniti & Kesejahteraan Penuh" : isZh ? "完整心灵庇护所访问权限" : "Full Sanctuary Access"}
           </h2>
           <strong>{t.sub_rm0}</strong>
           <ul>
@@ -10717,27 +10910,20 @@ function Subscription({ back, openHelp }: {
             <li>{t.sub_free_feat4}</li>
             <li>{t.sub_free_feat5}</li>
           </ul>
-          <Button variant="primary" className="full" onClick={back}>
-            {t.common_done}
-          </Button>
         </div>
 
         <Button className="full" variant="ghost" onClick={openHelp}>
           <Icon name="shield" />{" "}
-          {language === "Bahasa Melayu"
-            ? "Akses sokongan krisis penting"
-            : language === "中文"
-              ? "获取核心紧急支持"
-              : "Access essential crisis support"}
+          {isBm ? "Akses sokongan krisis penting" : isZh ? "获取核心紧急支持" : "Access essential crisis support"}
         </Button>
 
         <p className="disclaimer">
           <Icon name="info" />
-          {language === "Bahasa Melayu"
-            ? "Sumber keselamatan dan talian krisis penting sentiasa boleh diakses secara percuma untuk semua pengguna."
-            : language === "中文"
-              ? "安全指引与核心危机热线永远对所有用户免费开放。"
-              : "Essential safety tools and crisis hotlines remain free and accessible at all times."}
+          {isBm
+            ? "Sumber keselamatan dan talian krisis sentiasa percuma. Bayaran diproses oleh Stripe; ONY tidak menyimpan data kad."
+            : isZh
+              ? "安全工具与危机热线永远免费。付款由 Stripe 处理；ONY 不保存任何卡片数据。"
+              : "Essential safety tools and hotlines are always free. Payments are processed by Stripe; ONY never stores card data."}
         </p>
       </section>
     </>

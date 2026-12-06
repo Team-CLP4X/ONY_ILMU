@@ -24376,3 +24376,93 @@ input, textarea, select {
 .diorama-canvas-fill .diorama-layer-sky {
   flex: 1 1 0%;
 }
+
+/* ==========================================================================
+   Billing UI: banners, confirming, active card, notes
+   ========================================================================== */
+.billing-free-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--theme-primary) 10%, var(--theme-surface));
+  color: var(--theme-text-primary);
+  font-size: calc(11.5px * var(--font-scale, 1));
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+.billing-free-note .icon { flex: none; margin-top: 2px; }
+.billing-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: calc(11.5px * var(--font-scale, 1));
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+.billing-banner.test {
+  background: color-mix(in srgb, #d97706 10%, var(--theme-surface));
+  border: 1px solid color-mix(in srgb, #d97706 40%, transparent);
+  color: #92400e;
+}
+.billing-banner.off {
+  background: var(--theme-surface-soft);
+  border: 1px dashed var(--theme-border);
+  color: var(--theme-text-secondary);
+}
+.billing-confirming {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--theme-surface);
+  border: 1px solid var(--theme-border);
+  font-size: calc(12.5px * var(--font-scale, 1));
+  margin-bottom: 12px;
+}
+.billing-calm {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--theme-surface-soft);
+  color: var(--theme-text-secondary);
+  font-size: calc(12px * var(--font-scale, 1));
+  margin-bottom: 12px;
+  text-align: center;
+}
+.billing-active-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--theme-primary);
+  background: color-mix(in srgb, var(--theme-primary) 6%, var(--theme-surface));
+  margin-bottom: 12px;
+}
+.billing-active-card strong { font-size: calc(13px * var(--font-scale, 1)); }
+.billing-active-card span { font-size: calc(11.5px * var(--font-scale, 1)); color: var(--theme-text-secondary); }
+.billing-duration-line {
+  margin: 4px 0 0;
+  font-size: calc(11px * var(--font-scale, 1));
+  color: var(--theme-text-secondary);
+}
+.billing-stripe-note,
+.billing-ineligible-note {
+  margin: 6px 0 0;
+  font-size: calc(10px * var(--font-scale, 1));
+  color: var(--theme-text-secondary);
+  text-align: center;
+}
+.billing-still-processing {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--theme-surface-soft);
+  text-align: center;
+  font-size: calc(12px * var(--font-scale, 1));
+  color: var(--theme-text-secondary);
+}
