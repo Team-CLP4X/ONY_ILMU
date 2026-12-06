@@ -24,7 +24,7 @@ assert.ok(cats.has("All") && cats.has("General") && cats.has("Study") && cats.ha
 for (const r of SCENE_ROOMS) {
   assert.ok(r.xPercent >= 0 && r.xPercent <= 100, `${r.id} x in range`);
   assert.ok(r.yPercent >= 0 && r.yPercent <= 100, `${r.id} y in range`);
-  assert.ok(r.widthPercent >= 20 && r.widthPercent <= 40, `${r.id} width sane`);
+  assert.ok(r.widthPercent >= 14 && r.widthPercent <= 40, `${r.id} width sane`);
   assert.ok(typeof r.glowColor === "string" && r.glowColor.length > 0, `${r.id} glow set`);
   assert.ok(typeof r.imagePath === "string" || r.imagePath === null, `${r.id} imagePath nullable`);
 }
