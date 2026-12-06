@@ -143,17 +143,17 @@ export function CompanionPreviewSheet({
       className="ony-preview-sheet-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="Companion Characters Showcase"
+      aria-label={isBm ? "Tunjukkan Watak Teman" : isZh ? "伙伴角色展示" : "Companion Characters Showcase"}
       onClick={onClose}
       style={{
+        // TASK 4: frame-anchored (matches the centered .phone frame on all
+        // screen sizes) — full-frame backdrop including the bottom nav.
         position: "fixed",
         top: 0,
-        left: "50%",
-        transform: "translateX(-50%)",
-        width: "100%",
-        maxWidth: "430px",
-        bottom: "var(--active-nav-clearance, 0px)",
-        zIndex: 145,
+        left: "var(--frame-left)",
+        width: "var(--frame-width)",
+        bottom: 0,
+        zIndex: "var(--z-overlay)" as unknown as number,
         background: "var(--theme-backdrop)",
         backdropFilter: "blur(8px)",
         WebkitBackdropFilter: "blur(8px)",

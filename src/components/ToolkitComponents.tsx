@@ -6,6 +6,7 @@ import type {
   MalaysianHelpline,
 } from "../data/toolkitContent";
 import { useTheme } from "../theme/ThemeContext";
+import { useLanguage } from "../i18n/LanguageContext";
 
 // ==========================================
 // 1. DURATION CHIP
@@ -78,6 +79,7 @@ export function ToolCard({
   onClick,
 }: ToolCardProps) {
   const { isDark } = useTheme();
+  const { t } = useLanguage();
 
   return (
     <button
@@ -161,7 +163,7 @@ export function ToolCard({
                 background: "var(--theme-success)",
                 boxShadow: "0 0 6px var(--theme-success)",
               }}
-              title="Playing audio"
+              title={t.chat_voice_listening}
             />
           )}
         </div>
@@ -214,7 +216,7 @@ export function FeelingFilterChips({
     <div
       className="toolkit-feelings-scroll"
       role="radiogroup"
-      aria-label="Filter guides by how you are feeling"
+      aria-label={isBm ? "Tapis panduan mengikut perasaan anda" : isZh ? "按心情筛选指南" : "Filter guides by how you are feeling"}
       style={{
         display: "flex",
         alignItems: "center",
@@ -1026,7 +1028,7 @@ export function CrisisSupportSection({
         border: "1.5px solid var(--theme-danger-border)",
         margin: "24px 0 16px",
       }}
-      aria-label="Malaysian crisis helplines and immediate support"
+      aria-label={isBm ? "Talian krisis Malaysia dan sokongan segera" : isZh ? "马来西亚危机热线与即时支持" : "Malaysian crisis helplines and immediate support"}
     >
       <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px" }}>
         <div
@@ -1126,7 +1128,7 @@ export function CrisisSupportSection({
                     cursor: "pointer",
                     minHeight: "44px",
                   }}
-                  title="Copy number"
+                  title={isBm ? "Salin nombor" : isZh ? "复制号码" : "Copy number"}
                   aria-label={`Copy ${item.displayPhone}`}
                 >
                   {copiedId === item.id ? "✓ Copied" : isBm ? "Salin" : isZh ? "复制" : "Copy"}
@@ -1229,7 +1231,7 @@ export function GuideDetailScreen({
         <button
           type="button"
           onClick={onBack}
-          aria-label="Back to Toolkit"
+          aria-label={isBm ? "Kembali ke Toolkit" : isZh ? "返回工具箱" : "Back to Toolkit"}
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -1612,7 +1614,7 @@ export function GuideDetailScreen({
             <p style={{ fontSize: "calc(11px * var(--font-scale, 1))", color: "var(--theme-text-secondary)", margin: "0 0 10px" }}>
               {isBm ? "1 = lebih teruk · 5 = lebih baik. Boleh langkau." : isZh ? "1 = 更糟 · 5 = 更好。可以跳过。" : "1 = worse · 5 = better. Skipping is fine."}
             </p>
-            <div role="group" aria-label="Mood rating 1 to 5" style={{ display: "flex", gap: "8px" }}>
+            <div role="group" aria-label={isBm ? "Penilaian mood 1 hingga 5" : isZh ? "心情评分 1 至 5" : "Mood rating 1 to 5"} style={{ display: "flex", gap: "8px" }}>
               {[1, 2, 3, 4, 5].map((n) => (
                 <button
                   key={n}

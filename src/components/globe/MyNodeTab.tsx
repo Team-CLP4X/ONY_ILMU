@@ -760,7 +760,7 @@ export default function MyNodeTab({
 
       {/* 2. Filter / Search Toolbar OR Multi-Select Action Bar */}
       {selectionMode ? (
-        <div className="inbox-selection-bar" role="region" aria-label="Selected messages actions">
+        <div className="inbox-selection-bar" role="region" aria-label={language === "Bahasa Melayu" ? "Tindakan mesej dipilih" : language === "中文" ? "已选消息操作" : "Selected messages actions"}>
           <strong className="inbox-selection-count">
             {strings.selectedCount(selectedIds.size)}
           </strong>

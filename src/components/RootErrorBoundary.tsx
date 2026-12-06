@@ -2,6 +2,7 @@
 // Shows a friendly screen with Reload / Clear cache and reload / Details.
 // Chunk-load failures trigger one guarded automatic reload.
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { getTranslation } from "../i18n/translations";
 
 const CHUNK_LOAD_RE = /chunk load|Loading chunk|dynamically imported module|Importing a module script failed/i;
 const RELOAD_FLAG = "ony_chunk_reload";
@@ -67,6 +68,9 @@ export class RootErrorBoundary extends Component<
   }
 
   render() {
+    const saved = typeof localStorage !== "undefined" ? localStorage.getItem("ony_preferred_language") : "";
+    const lang = saved === "Bahasa Melayu" ? "Bahasa Melayu" : saved === "中文" ? "中文" : "English";
+    const t = getTranslation(lang);
     const { error } = this.state;
     if (!error) return this.props.children;
 
@@ -94,10 +98,10 @@ export class RootErrorBoundary extends Component<
       >
         <span aria-hidden="true" style={{ fontSize: 42, marginBottom: 12 }}>🌱</span>
         <h1 style={{ fontSize: 20, margin: "0 0 8px", fontWeight: 800 }}>
-          ONY hit an unexpected snag
+          {t.common_error_title}
         </h1>
         <p style={{ fontSize: 14, lineHeight: 1.5, textAlign: "center", maxWidth: 320, margin: "0 0 20px", opacity: 0.7 }}>
-          Something went wrong while loading the app. Your data is safe.
+          {t.common_error_desc}
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: 10, width: "100%", maxWidth: 280 }}>
           <button
@@ -105,18 +109,18 @@ export class RootErrorBoundary extends Component<
             className="root-error-btn"
             onClick={() => { guardedReload(); }}
           >
-            Reload
+            {t.common_retry}
           </button>
           <button
             type="button"
             className="root-error-btn ghost"
             onClick={() => { this.setState({ cleared: true }); clearCachesAndReload(); }}
           >
-            Clear cache and reload
+            {t.root_error_clear_cache}
           </button>
         </div>
         {this.state.cleared && (
-          <p style={{ fontSize: 12, marginTop: 10, opacity: 0.6 }}>Clearing…</p>
+          <p style={{ fontSize: 12, marginTop: 10, opacity: 0.6 }}>{t.root_error_clearing}</p>
         )}
         <details className="app-error-details" style={{ marginTop: 18, width: "100%", maxWidth: 340 }}>
           <summary style={{ cursor: "pointer", fontSize: 12, fontWeight: 700, minHeight: 44, display: "flex", alignItems: "center" }}>

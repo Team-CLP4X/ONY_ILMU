@@ -33,7 +33,7 @@ export function ContextualVoucherCard({
   const cleanValidity = formatVoucherValidity(voucher.validity);
 
   return (
-    <div className="chat-voucher-card" role="region" aria-label="Marketplace suggestion">
+    <div className="chat-voucher-card" role="region" aria-label={language === "Bahasa Melayu" ? "Cadangan pasaran" : language === "中文" ? "市集推荐" : "Marketplace suggestion"}>
       <div className="chat-voucher-header">
         <span className="chat-voucher-badge">
           <span className="leaf-dot" aria-hidden="true">🌱</span>

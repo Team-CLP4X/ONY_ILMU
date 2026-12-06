@@ -154,7 +154,7 @@ export function MinePostCard({
           )}
           {getCategoryLabel(post.category || "General", language as never)}
           {post.audioUrl && (
-            <span className="mine-audio-badge" aria-label={zh ? "包含语音" : bm ? "mengandungi audio" : "has audio"}>
+            <span className="mine-audio-badge" aria-label={zh ? "包含语音" : bm ? "Mengandungi audio" : "has audio"}>
               <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
               </svg>

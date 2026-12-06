@@ -401,7 +401,7 @@ export function CategoryHeader({
                   onSearchChange("");
                   searchInputRef.current?.focus();
                 }}
-                aria-label="Clear search"
+                aria-label={language === "Bahasa Melayu" ? "Kosongkan carian" : language === "中文" ? "清除搜索" : "Clear search"}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true" className="feed-header-svg">
                   <path d="m6 6 12 12M18 6 6 18" />
@@ -443,7 +443,7 @@ export function CategoryHeader({
 
       {/* 3. Slim Tab Row (For You / Latest / Popular) + Sub-topic Filter Icon */}
       <div className="category-tabs-bar">
-        <div className="category-sort-tabs" role="tablist" aria-label="Sort posts">
+        <div className="category-sort-tabs" role="tablist" aria-label={language === "Bahasa Melayu" ? "Susun siaran" : language === "中文" ? "排序帖子" : "Sort posts"}>
           {sortTabs.map((tab) => {
             const active = activeSortTab === tab.id;
             return (

@@ -47,7 +47,7 @@ export function CalmingMusicFloatingBar({
     <div
       className={`calming-music-bar ${isPlaying ? "is-playing" : "is-paused"}`}
       role="region"
-      aria-label="Calming audio player"
+      aria-label={currentLang === "Bahasa Melayu" ? "Pemain audio menenangkan" : currentLang === "中文" ? "舒缓音频播放器" : "Calming audio player"}
     >
       {/* Clickable track info opens the track selection modal */}
       <button
@@ -111,7 +111,7 @@ export function CalmingMusicFloatingBar({
           className="calming-bar-btn nav-btn"
           onClick={onPrev}
           title={currentLang === "Bahasa Melayu" ? "Trek sebelumnya" : currentLang === "中文" ? "上一首" : "Previous track"}
-          aria-label="Previous track"
+          aria-label={currentLang === "Bahasa Melayu" ? "Trek sebelumnya" : currentLang === "中文" ? "上一首" : "Previous track"}
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
             <polygon points="11 19 2 12 11 5 11 19" />
@@ -136,7 +136,7 @@ export function CalmingMusicFloatingBar({
               ? "播放"
               : "Play"
           }
-          aria-label={isPlaying ? "Pause music" : "Play music"}
+          aria-label={isPlaying ? currentLang === "Bahasa Melayu" ? "Jeda muzik" : currentLang === "中文" ? "暂停音乐" : "Pause music" : currentLang === "Bahasa Melayu" ? "Main muzik" : currentLang === "中文" ? "播放音乐" : "Play music"}
         >
           {isPlaying ? (
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -155,7 +155,7 @@ export function CalmingMusicFloatingBar({
           className="calming-bar-btn nav-btn"
           onClick={onNext}
           title={currentLang === "Bahasa Melayu" ? "Trek seterusnya" : currentLang === "中文" ? "下一首" : "Next track"}
-          aria-label="Next track"
+          aria-label={currentLang === "Bahasa Melayu" ? "Trek seterusnya" : currentLang === "中文" ? "下一首" : "Next track"}
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
             <polygon points="13 19 22 12 13 5 13 19" />
@@ -168,7 +168,7 @@ export function CalmingMusicFloatingBar({
           className="calming-bar-btn tracks-btn"
           onClick={onOpenModal}
           title={currentLang === "Bahasa Melayu" ? "Pilih senarai" : currentLang === "中文" ? "歌单" : "Soundscape list"}
-          aria-label="Soundscape list"
+          aria-label={currentLang === "Bahasa Melayu" ? "Senarai landskap bunyi" : currentLang === "中文" ? "音景列表" : "Soundscape list"}
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
             <line x1="8" y1="6" x2="21" y2="6" />
@@ -185,7 +185,7 @@ export function CalmingMusicFloatingBar({
           className="calming-bar-btn close-btn"
           onClick={onClose}
           title={currentLang === "Bahasa Melayu" ? "Tutup muzik" : currentLang === "中文" ? "静音关闭" : "Close player"}
-          aria-label="Close audio player"
+          aria-label={currentLang === "Bahasa Melayu" ? "Tutup pemain audio" : currentLang === "中文" ? "关闭音频播放器" : "Close audio player"}
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
             <line x1="18" y1="6" x2="6" y2="18" />
@@ -430,7 +430,7 @@ export function CalmingMusicModal({
                         <span className="calming-science-tag">432Hz Binaural Drone · Vagus Nerve</span>
                       )}
                       {track.id === "rain_leaves" && (
-                        <span className="calming-science-tag">Filtered Pink Noise · Thunder Pings</span>
+                        <span className="calming-science-tag">{currentLang === "Bahasa Melayu" ? "Pink Noise Tersaring · Titik Guntur" : currentLang === "中文" ? "过滤粉红噪声 · 雷雨点滴" : "Filtered Pink Noise · Thunder Pings"}</span>
                       )}
                       {track.id === "ocean_breath" && (
                         <span className="calming-science-tag">0.1Hz Wave Cycle · 5s In / 5s Out</span>
@@ -439,7 +439,7 @@ export function CalmingMusicModal({
                         <span className="calming-science-tag">216Hz/432Hz Partials · Bamboo Chimes</span>
                       )}
                       {track.id === "lofi_piano" && (
-                        <span className="calming-science-tag">Maj9 Rhodes Chords · Vinyl Warmth</span>
+                        <span className="calming-science-tag">{currentLang === "Bahasa Melayu" ? "Kord Rhodes Maj9 · Kehangatan Vinil" : currentLang === "中文" ? "Maj9 Rhodes 和弦 · 黑胶暖音" : "Maj9 Rhodes Chords · Vinyl Warmth"}</span>
                       )}
                     </div>
                   </div>
@@ -457,7 +457,7 @@ export function CalmingMusicModal({
                         onSelectTrack(track.id);
                       }
                     }}
-                    aria-label={isThisPlaying ? "Pause this track" : "Play this track"}
+                    aria-label={isThisPlaying ? currentLang === "Bahasa Melayu" ? "Jeda trek ini" : currentLang === "中文" ? "暂停此曲目" : "Pause this track" : currentLang === "Bahasa Melayu" ? "Main trek ini" : currentLang === "中文" ? "播放此曲目" : "Play this track"}
                   >
                     {isThisPlaying ? (
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">

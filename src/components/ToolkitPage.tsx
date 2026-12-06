@@ -214,7 +214,7 @@ export function ToolkitPage({
         <button
           type="button"
           onClick={back}
-          aria-label="Go back"
+          aria-label={isBm ? "Kembali" : isZh ? "返回" : "Go back"}
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -260,7 +260,7 @@ export function ToolkitPage({
             cursor: "pointer",
             minHeight: "36px",
           }}
-          aria-label="Jump to crisis helplines"
+          aria-label={isBm ? "Pergi ke talian krisis" : isZh ? "直达危机热线" : "Jump to crisis helplines"}
         >
           🚨 {isBm ? "Krisis" : isZh ? "热线" : "Crisis"}
         </button>

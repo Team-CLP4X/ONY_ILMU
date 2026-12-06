@@ -45,7 +45,7 @@ export default function ClusterLayer({
     language === "Bahasa Melayu" ? "Anda" : language === "中文" ? "您" : "You";
 
   return (
-    <div className="globe-markers-overlay" aria-label="Interactive globe markers">
+    <div className="globe-markers-overlay" aria-label={language === "Bahasa Melayu" ? "Penanda glob interaktif" : language === "中文" ? "交互式星球标记" : "Interactive globe markers"}>
       {markers.map(({ item, x, y, visible }) => {
         if (!visible) return null;
 
@@ -227,7 +227,7 @@ export function ListViewPanel({
   );
 
   return (
-    <div className="globe-list-view" role="region" aria-label="Regions list view">
+    <div className="globe-list-view" role="region" aria-label={language === "Bahasa Melayu" ? "Paparan senarai wilayah" : language === "中文" ? "地区列表视图" : "Regions list view"}>
       {/* Compact flat list container — no nested cards inside cards */}
       {viewDepth === "countries" && (
         <div className="globe-list-flat">

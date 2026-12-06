@@ -416,7 +416,7 @@ export function MessageRow({
                 e.stopPropagation();
                 onToggleSelect(message.id);
               }}
-              aria-label={selected ? "Deselect message" : "Select message"}
+              aria-label={selected ? language === "Bahasa Melayu" ? "Nyahpilih mesej" : language === "中文" ? "取消选择消息" : "Deselect message" : language === "Bahasa Melayu" ? "Pilih mesej" : language === "中文" ? "选择消息" : "Select message"}
               aria-pressed={selected}
             >
               {selected && (

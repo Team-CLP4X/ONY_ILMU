@@ -207,7 +207,7 @@ export default function NodeSheet({
         className={"globe-node-sheet" + (collapsed ? " is-collapsed" : "")}
         role="dialog"
         aria-modal="false"
-        aria-label={isMe ? "Your anonymous node" : copy.peerTag}
+        aria-label={isMe ? (language === "Bahasa Melayu" ? "Nod tanpa nama anda" : language === "中文" ? "你的匿名节点" : "Your anonymous node") : copy.peerTag}
       >
         <span className={collapsed ? "globe-node-collapsed-text" : "globe-node-collapsed-text is-hidden"}>
           {isHiddenSelf ? copy.statusHidden : copy.statusVisible} · {stateName || countryName} ·{" "}

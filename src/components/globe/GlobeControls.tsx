@@ -124,7 +124,7 @@ export default function GlobeControls({
   return (
     <>
       {/* Single Vertical Stack on Right: Find my node, Reset view, List/Globe, Info */}
-      <div className="globe-right-stack" role="toolbar" aria-label="Map controls">
+      <div className="globe-right-stack" role="toolbar" aria-label={language === "Bahasa Melayu" ? "Kawalan peta" : language === "中文" ? "地图控制" : "Map controls"}>
         <button
           type="button"
           className="globe-stack-btn"
@@ -256,7 +256,7 @@ export default function GlobeControls({
               setOpenPopover(null);
               onOpenVisibilitySheet();
             }}
-            aria-label="Manage node visibility"
+            aria-label={language === "Bahasa Melayu" ? "Urus keterlihatan nod" : language === "中文" ? "管理节点可见性" : "Manage node visibility"}
           >
             <span className="globe-chip-dot" aria-hidden="true" />
             <span>{discoverable ? labels.visibleChip : labels.hiddenChip}</span>

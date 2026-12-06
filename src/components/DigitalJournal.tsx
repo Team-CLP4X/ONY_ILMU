@@ -168,7 +168,7 @@ export function DigitalJournal({
   onOpenBookChange,
   onSheetOpenChange,
 }: DigitalJournalProps) {
-  const { language } = useLanguage();
+  const { t, language } = useLanguage();
 
   // Top Section Switcher: Personal Diary vs AI Recall Memories
   const [activeTab, setActiveTab] = useState<"diary" | "ai_memory">("diary");
@@ -2259,7 +2259,7 @@ export function DigitalJournal({
                       setSearchQuery(DEFAULT_FILTERS.searchQuery);
                       setDebouncedSearchQuery(DEFAULT_FILTERS.searchQuery);
                     }}
-                    aria-label="Clear search"
+                    aria-label={t.journal_a11y_clear_search}
                   >
                     <JournalIcon name="close" size={13} />
                   </button>
@@ -2283,7 +2283,7 @@ export function DigitalJournal({
                 >
                   <JournalIcon name="sliders" size={16} />
                   {activeFilterCount > 0 && (
-                    <span className="filter-badge-dot" aria-label="Filters active" />
+                    <span className="filter-badge-dot" aria-label={t.journal_a11y_filters_active} />
                   )}
                 </button>
               </div>
@@ -2299,7 +2299,7 @@ export function DigitalJournal({
                         type="button"
                         className="diary-active-chip-remove"
                         onClick={handleClearDateFilter}
-                        aria-label="Remove date filter"
+                        aria-label={t.journal_a11y_remove_date}
                       >
                         <JournalIcon name="close" size={10} decorative />
                       </button>
@@ -2491,8 +2491,8 @@ export function DigitalJournal({
                         type="button"
                         className="bookshelf-shelf-menu-btn"
                         onClick={() => handleOpenEditShelf(shelf)}
-                        aria-label={`Manage shelf ${shelf.name}`}
-                        title="Manage shelf"
+                        aria-label={`${t.journal_a11y_manage_shelf} ${shelf.name}`}
+                        title={t.journal_a11y_manage_shelf}
                       >
                         <JournalIcon name="more" size={16} />
                       </button>
@@ -2728,7 +2728,7 @@ export function DigitalJournal({
                     type="button"
                     className="diary-search-clear-btn"
                     onClick={() => setAiMemoryQuery("")}
-                    aria-label="Clear search"
+                    aria-label={t.journal_a11y_clear_search}
                   >
                     <JournalIcon name="close" size={14} />
                   </button>
@@ -3032,8 +3032,8 @@ export function DigitalJournal({
                 type="button"
                 className="open-book-more-btn"
                 onClick={() => setShowMoreMenu((prev) => !prev)}
-                aria-label="More options"
-                title="More options"
+                aria-label={t.journal_a11y_more_options}
+                title={t.journal_a11y_more_options}
               >
                 <JournalIcon name="more" size={18} />
               </button>
@@ -3165,7 +3165,7 @@ export function DigitalJournal({
                 </div>
                 <h1 className="book-opening-cover-title">{activeBook.title}</h1>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontSize: "calc(11px * var(--font-scale, 1))", opacity: 0.8 }}>ONY Reflection Vault</span>
+                  <span style={{ fontSize: "calc(11px * var(--font-scale, 1))", opacity: 0.8 }}>{t.journal_reflection_vault}</span>
                   <JournalIcon name="bookOpen" size={18} decorative />
                 </div>
               </div>
@@ -3318,7 +3318,7 @@ export function DigitalJournal({
                       <div className="polaroid-tape" />
                       <img
                         src={currentPage?.photos?.[0] || (currentPage as any)?.photoUrl || ""}
-                        alt="Journal photo"
+                        alt={t.journal_a11y_photo}
                         onClick={() =>
                           setPreviewPhotoUrl(currentPage?.photos?.[0] || (currentPage as any)?.photoUrl || null)
                         }
@@ -3327,8 +3327,8 @@ export function DigitalJournal({
                         type="button"
                         className="polaroid-remove-btn"
                         onClick={() => handleMutateCurrentPage({ photos: [], photoUrl: undefined } as any)}
-                        title="Remove photo"
-                        aria-label="Remove photo"
+                        title={t.journal_a11y_remove_photo}
+                        aria-label={t.journal_a11y_remove_photo}
                       >
                         <JournalIcon name="close" size={12} />
                       </button>
@@ -3359,8 +3359,8 @@ export function DigitalJournal({
                 <div
                   className="page-curl-corner"
                   onClick={handleNextPage}
-                  title="Turn to next page"
-                  aria-label="Turn page"
+                  title={t.journal_a11y_next_page}
+                  aria-label={t.journal_a11y_turn_page}
                 >
                   <div className="page-curl-triangle" />
                 </div>
@@ -3384,7 +3384,7 @@ export function DigitalJournal({
               className="toolbar-btn"
               onClick={() => handleApplyFormatting("bold")}
               title="Bold"
-              aria-label="Bold text"
+              aria-label={t.journal_a11y_bold}
             >
               <JournalIcon name="bold" size={14} />
             </button>
@@ -3393,7 +3393,7 @@ export function DigitalJournal({
               className="toolbar-btn"
               onClick={() => handleApplyFormatting("italic")}
               title="Italic"
-              aria-label="Italic text"
+              aria-label={t.journal_a11y_italic}
             >
               <JournalIcon name="italic" size={14} />
             </button>
@@ -3402,7 +3402,7 @@ export function DigitalJournal({
               className="toolbar-btn"
               onClick={() => handleApplyFormatting("heading")}
               title="Heading"
-              aria-label="Heading format"
+              aria-label={t.journal_a11y_heading}
             >
               <JournalIcon name="heading" size={14} />
             </button>
@@ -3410,8 +3410,8 @@ export function DigitalJournal({
               type="button"
               className="toolbar-btn"
               onClick={() => handleApplyFormatting("list")}
-              title="Bullet list"
-              aria-label="Bullet list"
+              title={t.journal_a11y_bullet}
+              aria-label={t.journal_a11y_bullet}
             >
               <JournalIcon name="list" size={14} />
             </button>
@@ -3419,8 +3419,8 @@ export function DigitalJournal({
               type="button"
               className="toolbar-btn"
               onClick={() => handleApplyFormatting("quote")}
-              title="Quote block"
-              aria-label="Quote block"
+              title={t.journal_a11y_quote}
+              aria-label={t.journal_a11y_quote}
             >
               <JournalIcon name="quote" size={14} />
             </button>
@@ -3432,8 +3432,8 @@ export function DigitalJournal({
               type="button"
               className="toolbar-btn"
               onClick={() => pageFileInputRef.current?.click()}
-              title="Attach photo"
-              aria-label="Attach photo"
+              title={t.journal_a11y_attach}
+              aria-label={t.journal_a11y_attach}
             >
               <JournalIcon name="camera" size={15} />
             </button>
@@ -3446,7 +3446,7 @@ export function DigitalJournal({
               className="book-turn-page-btn"
               onClick={handlePrevPage}
               disabled={currentPageIndex === 0}
-              aria-label="Previous page"
+              aria-label={t.journal_a11y_prev_page}
             >
               <JournalIcon name="chevronLeft" size={15} decorative />
               <span>{language === "中文" ? "上一页" : "Prev Page"}</span>
@@ -3456,7 +3456,7 @@ export function DigitalJournal({
               type="button"
               className="book-page-index-pill-btn"
               onClick={() => setShowPageIndexDrawer(true)}
-              aria-label="Open page index directory"
+              aria-label={t.journal_a11y_index}
             >
               <JournalIcon name="pageIndex" size={14} decorative />
               <span>
@@ -3470,7 +3470,7 @@ export function DigitalJournal({
               type="button"
               className="book-turn-page-btn"
               onClick={handleNextPage}
-              aria-label="Next page"
+              aria-label={t.journal_a11y_page_next}
             >
               <span>
                 {currentPageIndex < activeBookPages.length - 1
@@ -4147,7 +4147,7 @@ export function DigitalJournal({
                 type="button"
                 className="diary-sheet-close-btn"
                 onClick={() => setShowCalendarSheet(false)}
-                aria-label="Close calendar"
+                aria-label={t.journal_a11y_close_cal}
               >
                 <JournalIcon name="close" size={16} />
               </button>
@@ -4161,7 +4161,7 @@ export function DigitalJournal({
                   type="button"
                   className="calendar-nav-arrow"
                   onClick={handlePrevMonth}
-                  aria-label="Previous month"
+                  aria-label={t.journal_a11y_prev_month}
                 >
                   <JournalIcon name="chevronLeft" size={18} />
                 </button>
@@ -4170,7 +4170,7 @@ export function DigitalJournal({
                   type="button"
                   className="calendar-nav-arrow"
                   onClick={handleNextMonth}
-                  aria-label="Next month"
+                  aria-label={t.journal_a11y_next_month}
                 >
                   <JournalIcon name="chevronRight" size={18} />
                 </button>
@@ -4213,7 +4213,7 @@ export function DigitalJournal({
                       onClick={() => handleSelectCalendarDay(dKey)}
                     >
                       <span className="day-number">{cell.day}</span>
-                      {hasPages && <span className="day-entry-dot" aria-label="Has entry" />}
+                      {hasPages && <span className="day-entry-dot" aria-label={t.journal_a11y_has_entry} />}
                     </button>
                   );
                 })}
@@ -4320,7 +4320,7 @@ export function DigitalJournal({
                 type="button"
                 className="diary-sheet-close-btn"
                 onClick={() => setShowCreateBookSheet(false)}
-                aria-label="Close sheet"
+                aria-label={t.journal_a11y_close_sheet}
               >
                 <JournalIcon name="close" size={16} />
               </button>
@@ -4544,7 +4544,7 @@ export function DigitalJournal({
                 type="button"
                 className="diary-sheet-close-btn"
                 onClick={() => setShowPageIndexDrawer(false)}
-                aria-label="Close page index"
+                aria-label={t.journal_a11y_close_index}
               >
                 <JournalIcon name="close" size={16} />
               </button>
@@ -4681,7 +4681,7 @@ export function DigitalJournal({
                 type="button"
                 className="diary-sheet-close-btn"
                 onClick={() => setShowChooseBookModal(false)}
-                aria-label="Close modal"
+                aria-label={t.journal_a11y_close_modal}
               >
                 <JournalIcon name="close" size={16} />
               </button>
@@ -4985,12 +4985,12 @@ export function DigitalJournal({
       {previewPhotoUrl && (
         <div className="diary-modal-backdrop" onClick={() => setPreviewPhotoUrl(null)}>
           <div className="diary-photo-zoom-container" onClick={(e) => e.stopPropagation()}>
-            <img src={previewPhotoUrl} alt="Enlarged view" />
+            <img src={previewPhotoUrl} alt={t.journal_a11y_enlarged} />
             <button
               type="button"
               className="diary-photo-zoom-close"
               onClick={() => setPreviewPhotoUrl(null)}
-              aria-label="Close enlarged photo"
+              aria-label={t.journal_a11y_close_enlarged}
             >
               <JournalIcon name="close" size={16} />
             </button>

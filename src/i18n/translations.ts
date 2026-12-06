@@ -1023,6 +1023,60 @@ export interface TranslationDictionary {
   error_posts: string;
   error_node: string;
   error_back_garden: string;
+  journal_a11y_clear_search: string;
+  journal_a11y_filters_active: string;
+  journal_a11y_remove_date: string;
+  journal_a11y_manage_shelf: string;
+  journal_a11y_more_options: string;
+  journal_reflection_vault: string;
+  journal_a11y_photo: string;
+  journal_a11y_remove_photo: string;
+  journal_a11y_next_page: string;
+  journal_a11y_turn_page: string;
+  journal_a11y_bold: string;
+  journal_a11y_italic: string;
+  journal_a11y_heading: string;
+  journal_a11y_bullet: string;
+  journal_a11y_quote: string;
+  journal_a11y_attach: string;
+  journal_a11y_prev_page: string;
+  journal_a11y_index: string;
+  journal_a11y_page_next: string;
+  journal_a11y_close_cal: string;
+  journal_a11y_prev_month: string;
+  journal_a11y_next_month: string;
+  journal_a11y_has_entry: string;
+  journal_a11y_close_sheet: string;
+  journal_a11y_close_index: string;
+  journal_a11y_close_modal: string;
+  journal_a11y_enlarged: string;
+  journal_a11y_close_enlarged: string;
+  journal_a11y_close: string;
+  common_error_title: string;
+  common_error_desc: string;
+  root_error_clear_cache: string;
+  root_error_clearing: string;
+  music_a11y_player: string;
+  music_a11y_prev: string;
+  music_a11y_next: string;
+  music_a11y_pause: string;
+  music_a11y_play: string;
+  music_a11y_list: string;
+  music_a11y_close: string;
+  music_a11y_pause_track: string;
+  music_a11y_play_track: string;
+  music_tag_rain: string;
+  music_tag_piano: string;
+  chat_a11y_reply_pages: string;
+  chat_suggested_starters: string;
+  chat_ony_typing: string;
+  chat_a11y_dismiss: string;
+  chat_a11y_keyboard: string;
+  chat_a11y_speak: string;
+  chat_a11y_stop_speech: string;
+  chat_a11y_message_ony: string;
+  chat_a11y_view_mode: string;
+  chat_a11y_organize: string;
   voice_done_recording: string;
   phone_ph: string;
   logs_download_btn: string;
@@ -2079,6 +2133,60 @@ export const translations: Record<AppLanguage, TranslationDictionary> = {
     error_posts: "Community posts hit a snag",
     error_node: "Your node screen hit a snag",
     error_back_garden: "Back to the garden",
+    journal_a11y_clear_search: "Clear search",
+    journal_a11y_filters_active: "Filters active",
+    journal_a11y_remove_date: "Remove date filter",
+    journal_a11y_manage_shelf: "Manage shelf",
+    journal_a11y_more_options: "More options",
+    journal_reflection_vault: "ONY Reflection Vault",
+    journal_a11y_photo: "Journal photo",
+    journal_a11y_remove_photo: "Remove photo",
+    journal_a11y_next_page: "Turn to next page",
+    journal_a11y_turn_page: "Turn page",
+    journal_a11y_bold: "Bold text",
+    journal_a11y_italic: "Italic text",
+    journal_a11y_heading: "Heading format",
+    journal_a11y_bullet: "Bullet list",
+    journal_a11y_quote: "Quote block",
+    journal_a11y_attach: "Attach photo",
+    journal_a11y_prev_page: "Previous page",
+    journal_a11y_index: "Open page index directory",
+    journal_a11y_page_next: "Next page",
+    journal_a11y_close_cal: "Close calendar",
+    journal_a11y_prev_month: "Previous month",
+    journal_a11y_next_month: "Next month",
+    journal_a11y_has_entry: "Has entry",
+    journal_a11y_close_sheet: "Close sheet",
+    journal_a11y_close_index: "Close page index",
+    journal_a11y_close_modal: "Close modal",
+    journal_a11y_enlarged: "Enlarged view",
+    journal_a11y_close_enlarged: "Close enlarged photo",
+    journal_a11y_close: "Close",
+    common_error_title: "ONY hit an unexpected snag",
+    common_error_desc: "Something went wrong while loading the app. Your data is safe.",
+    root_error_clear_cache: "Clear cache and reload",
+    root_error_clearing: "Clearing…",
+    music_a11y_player: "Calming audio player",
+    music_a11y_prev: "Previous track",
+    music_a11y_next: "Next track",
+    music_a11y_pause: "Pause music",
+    music_a11y_play: "Play music",
+    music_a11y_list: "Soundscape list",
+    music_a11y_close: "Close audio player",
+    music_a11y_pause_track: "Pause this track",
+    music_a11y_play_track: "Play this track",
+    music_tag_rain: "Filtered Pink Noise · Thunder Pings",
+    music_tag_piano: "Maj9 Rhodes Chords · Vinyl Warmth",
+    chat_a11y_reply_pages: "Reply pages",
+    chat_suggested_starters: "Suggested starters",
+    chat_ony_typing: "ONY is typing",
+    chat_a11y_dismiss: "Dismiss notice",
+    chat_a11y_keyboard: "Switch to typing keyboard",
+    chat_a11y_speak: "Tap to speak",
+    chat_a11y_stop_speech: "Stop and send speech",
+    chat_a11y_message_ony: "Message ONY",
+    chat_a11y_view_mode: "Chat view mode",
+    chat_a11y_organize: "Auto-organize chats",
     voice_done_recording: "Done recording",
     phone_ph: "e.g. +60 1X-XXX XXXX",
     logs_download_btn: "Download standard .log file",
@@ -3134,6 +3242,60 @@ export const translations: Record<AppLanguage, TranslationDictionary> = {
     error_posts: "Siaran komuniti menghadapi masalah",
     error_node: "Skrin nod anda menghadapi masalah",
     error_back_garden: "Kembali ke taman",
+    journal_a11y_clear_search: "Kosongkan carian",
+    journal_a11y_filters_active: "Penapis aktif",
+    journal_a11y_remove_date: "Buang penapis tarikh",
+    journal_a11y_manage_shelf: "Urus rak",
+    journal_a11y_more_options: "Pilihan lain",
+    journal_reflection_vault: "Kubah Refleksi ONY",
+    journal_a11y_photo: "Foto jurnal",
+    journal_a11y_remove_photo: "Buang foto",
+    journal_a11y_next_page: "Buka halaman seterusnya",
+    journal_a11y_turn_page: "Tukar halaman",
+    journal_a11y_bold: "Teks tebal",
+    journal_a11y_italic: "Teks condong",
+    journal_a11y_heading: "Format tajuk",
+    journal_a11y_bullet: "Senarai bertitik",
+    journal_a11y_quote: "Blok petikan",
+    journal_a11y_attach: "Lampirkan foto",
+    journal_a11y_prev_page: "Halaman sebelumnya",
+    journal_a11y_index: "Buka indeks halaman",
+    journal_a11y_page_next: "Halaman seterusnya",
+    journal_a11y_close_cal: "Tutup kalendar",
+    journal_a11y_prev_month: "Bulan sebelumnya",
+    journal_a11y_next_month: "Bulan seterusnya",
+    journal_a11y_has_entry: "Ada entri",
+    journal_a11y_close_sheet: "Tutup helaian",
+    journal_a11y_close_index: "Tutup indeks halaman",
+    journal_a11y_close_modal: "Tutup modal",
+    journal_a11y_enlarged: "Paparan diperbesar",
+    journal_a11y_close_enlarged: "Tutup foto diperbesar",
+    journal_a11y_close: "Tutup",
+    common_error_title: "ONY menghadapi masalah tidak dijangka",
+    common_error_desc: "Sesuatu tidak kena semasa memuatkan aplikasi. Data anda selamat.",
+    root_error_clear_cache: "Kosongkan cache dan muat semula",
+    root_error_clearing: "Membersihkan…",
+    music_a11y_player: "Pemain audio menenangkan",
+    music_a11y_prev: "Trek sebelumnya",
+    music_a11y_next: "Trek seterusnya",
+    music_a11y_pause: "Jeda muzik",
+    music_a11y_play: "Main muzik",
+    music_a11y_list: "Senarai landskap bunyi",
+    music_a11y_close: "Tutup pemain audio",
+    music_a11y_pause_track: "Jeda trek ini",
+    music_a11y_play_track: "Main trek ini",
+    music_tag_rain: "Pink Noise Tersaring · Titik Guntur",
+    music_tag_piano: "Kord Rhodes Maj9 · Kehangatan Vinil",
+    chat_a11y_reply_pages: "Halaman balasan",
+    chat_suggested_starters: "Cadangan permulaan",
+    chat_ony_typing: "ONY sedang menaip",
+    chat_a11y_dismiss: "Tutup notis",
+    chat_a11y_keyboard: "Tukar ke papan kekunci taipan",
+    chat_a11y_speak: "Ketik untuk bercakap",
+    chat_a11y_stop_speech: "Hentikan dan hantar pertuturan",
+    chat_a11y_message_ony: "Mesej kepada ONY",
+    chat_a11y_view_mode: "Mod paparan sembang",
+    chat_a11y_organize: "Susun sembang automatik",
     voice_done_recording: "Rakaman selesai",
     phone_ph: "cth. +60 1X-XXX XXXX",
     logs_download_btn: "Muat turun fail .log standard",
@@ -4189,6 +4351,60 @@ export const translations: Record<AppLanguage, TranslationDictionary> = {
     error_posts: "社区帖子出现问题",
     error_node: "您的节点页面出现问题",
     error_back_garden: "返回心灵花园",
+    journal_a11y_clear_search: "清除搜索",
+    journal_a11y_filters_active: "筛选已启用",
+    journal_a11y_remove_date: "移除日期筛选",
+    journal_a11y_manage_shelf: "管理书架",
+    journal_a11y_more_options: "更多选项",
+    journal_reflection_vault: "ONY 回忆宝库",
+    journal_a11y_photo: "日记照片",
+    journal_a11y_remove_photo: "移除照片",
+    journal_a11y_next_page: "翻到下一页",
+    journal_a11y_turn_page: "翻页",
+    journal_a11y_bold: "加粗",
+    journal_a11y_italic: "斜体",
+    journal_a11y_heading: "标题格式",
+    journal_a11y_bullet: "项目符号列表",
+    journal_a11y_quote: "引用块",
+    journal_a11y_attach: "附加照片",
+    journal_a11y_prev_page: "上一页",
+    journal_a11y_index: "打开页面目录",
+    journal_a11y_page_next: "下一页",
+    journal_a11y_close_cal: "关闭日历",
+    journal_a11y_prev_month: "上个月",
+    journal_a11y_next_month: "下个月",
+    journal_a11y_has_entry: "有记录",
+    journal_a11y_close_sheet: "关闭面板",
+    journal_a11y_close_index: "关闭页面目录",
+    journal_a11y_close_modal: "关闭弹窗",
+    journal_a11y_enlarged: "放大查看",
+    journal_a11y_close_enlarged: "关闭放大照片",
+    journal_a11y_close: "关闭",
+    common_error_title: "ONY 遇到意外问题",
+    common_error_desc: "加载应用时出现问题。您的数据是安全的。",
+    root_error_clear_cache: "清除缓存并重载",
+    root_error_clearing: "正在清理…",
+    music_a11y_player: "舒缓音频播放器",
+    music_a11y_prev: "上一首",
+    music_a11y_next: "下一首",
+    music_a11y_pause: "暂停音乐",
+    music_a11y_play: "播放音乐",
+    music_a11y_list: "音景列表",
+    music_a11y_close: "关闭音频播放器",
+    music_a11y_pause_track: "暂停此曲目",
+    music_a11y_play_track: "播放此曲目",
+    music_tag_rain: "过滤粉红噪声 · 雷雨点滴",
+    music_tag_piano: "Maj9 Rhodes 和弦 · 黑胶暖音",
+    chat_a11y_reply_pages: "回复页面",
+    chat_suggested_starters: "推荐开场",
+    chat_ony_typing: "ONY 正在输入",
+    chat_a11y_dismiss: "关闭通知",
+    chat_a11y_keyboard: "切换到文字键盘",
+    chat_a11y_speak: "点按开始说话",
+    chat_a11y_stop_speech: "停止并发送语音",
+    chat_a11y_message_ony: "给 ONY 发消息",
+    chat_a11y_view_mode: "聊天视图模式",
+    chat_a11y_organize: "自动整理对话",
     voice_done_recording: "录音完成",
     phone_ph: "例如：+60 1X-XXX XXXX",
     logs_download_btn: "下载标准 .log 文件",

@@ -373,7 +373,7 @@ export function CommunityWorldScene({
                   onSearchChange("");
                   searchInputRef.current?.focus();
                 }}
-                aria-label="Clear search"
+                aria-label={language === "Bahasa Melayu" ? "Kosongkan carian" : language === "中文" ? "清除搜索" : "Clear search"}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true" className="world-bar-svg">
                   <path d="m6 6 12 12M18 6 6 18" />

@@ -332,7 +332,7 @@ export default function Fallback2DMap({
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
       role="region"
-      aria-label="Interactive 2D community world map"
+      aria-label={language === "Bahasa Melayu" ? "Peta dunia komuniti 2D interaktif" : language === "中文" ? "交互式 2D 社区世界地图" : "Interactive 2D community world map"}
     >
       {/* Lightweight SVG vector world map */}
       <svg

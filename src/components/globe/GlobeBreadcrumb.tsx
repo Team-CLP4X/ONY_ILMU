@@ -29,9 +29,9 @@ export default function GlobeBreadcrumb({
         : `${visibleCount} ${visibleCount === 1 ? "person" : "people"}`;
 
   return (
-    <div className="globe-hud-top" aria-label="Globe location path">
+    <div className="globe-hud-top" aria-label={language === "Bahasa Melayu" ? "Laluan lokasi glob" : language === "中文" ? "星球位置路径" : "Globe location path"}>
       <div className="globe-breadcrumb-row">
-        <nav className="globe-breadcrumb-scroll" aria-label="Region breadcrumb">
+        <nav className="globe-breadcrumb-scroll" aria-label={language === "Bahasa Melayu" ? "Laluan wilayah" : language === "中文" ? "地区导航" : "Region breadcrumb"}>
           <button
             type="button"
             className={`globe-crumb-btn ${level === "world" ? "active" : ""}`}

@@ -97,7 +97,7 @@ export function InboxFilterChips({
   return (
     <div className="inbox-toolbar-wrap">
       <div className="inbox-toolbar-row">
-        <div className="inbox-filter-scroll" role="tablist" aria-label="Filter support messages">
+        <div className="inbox-filter-scroll" role="tablist" aria-label={language === "Bahasa Melayu" ? "Tapis mesej sokongan" : language === "中文" ? "筛选支持消息" : "Filter support messages"}>
           {chips.map((c) => (
             <button
               key={c.id}

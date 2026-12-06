@@ -717,7 +717,7 @@ export function SpeechBubble({
             </div>
 
             {pages.length > 1 && (
-              <div className="speech-bubble-pagination" aria-label="Reply pages">
+              <div className="speech-bubble-pagination" aria-label={isBm ? "Halaman balasan" : isZh ? "回复页面" : "Reply pages"}>
                 <button
                   type="button"
                   className="speech-bubble-page-btn"
@@ -1062,7 +1062,7 @@ export function CompanionStage({
 
         {/* Welcome Conversation Starters when chat is empty */}
         {messages.length === 0 && !typing && !keyboardOpen && (
-          <div className="companion-starters-strip" role="group" aria-label="Suggested starters">
+          <div className="companion-starters-strip" role="group" aria-label={isBm ? "Cadangan permulaan" : isZh ? "推荐开场" : "Suggested starters"}>
             {starterCards.map((card) => (
               <button
                 key={card.prompt}
@@ -1365,7 +1365,7 @@ export function ClassicMessageList({
       {typing && (
         <div className="message-row ony">
           <CompanionAvatar companion={companion} size="sm" mood="speaking" />
-          <div className="message typing" aria-label="ONY is typing">
+          <div className="message typing" aria-label={language === "Bahasa Melayu" ? "ONY sedang menaip" : language === "中文" ? "ONY 正在输入" : "ONY is typing"}>
             <i />
             <i />
             <i />
@@ -1992,7 +1992,7 @@ export function ChatInputBar({
                   type="button"
                   className="notice-dismiss-btn"
                   onClick={onDismissMicNotice}
-                  aria-label="Dismiss notice"
+                  aria-label={language === "Bahasa Melayu" ? "Tutup notis" : language === "中文" ? "关闭通知" : "Dismiss notice"}
                 >
                   <ChatIcon name="close" />
                 </button>
@@ -2022,7 +2022,7 @@ export function ChatInputBar({
                 className="composer-icon-btn keyboard-toggle-btn"
                 onClick={onSwitchToTextMode}
                 title={labels.voiceModeText}
-                aria-label="Switch to typing keyboard"
+                aria-label={language === "Bahasa Melayu" ? "Tukar ke papan kekunci taipan" : language === "中文" ? "切换到文字键盘" : "Switch to typing keyboard"}
               >
                 <ChatIcon name="keyboard" />
               </button>
@@ -2047,7 +2047,7 @@ export function ChatInputBar({
                     onHandleVoiceTap();
                   }}
                   aria-label={
-                    voiceState === "listening" ? "Stop and send speech" : "Tap to speak"
+                    voiceState === "listening" ? language === "Bahasa Melayu" ? "Hentikan dan hantar pertuturan" : language === "中文" ? "停止并发送语音" : "Stop and send speech" : language === "Bahasa Melayu" ? "Ketik untuk bercakap" : language === "中文" ? "点按开始说话" : "Tap to speak"
                   }
                   title={
                     voiceState === "listening" ? labels.voiceStop : labels.voiceStart
@@ -2141,7 +2141,7 @@ export function ChatInputBar({
                 onFocus={onFocusInput}
                 onBlur={onBlurInput}
                 placeholder={labels.placeholder}
-                aria-label="Message ONY"
+                aria-label={language === "Bahasa Melayu" ? "Mesej kepada ONY" : language === "中文" ? "给 ONY 发消息" : "Message ONY"}
                 maxLength={2000}
               />
               <div className="composer-actions">
@@ -2275,7 +2275,7 @@ export function ChatOverflowSheet({
             <span className="chat-overflow-section-label">
               {isBm ? "MOD PAPARAN" : isZh ? "显示模式" : "CHAT VIEW MODE"}
             </span>
-            <div className="chat-mode-segmented" role="radiogroup" aria-label="Chat view mode">
+            <div className="chat-mode-segmented" role="radiogroup" aria-label={isBm ? "Mod paparan sembang" : isZh ? "聊天视图模式" : "Chat view mode"}>
               <button
                 type="button"
                 role="radio"
@@ -2314,7 +2314,7 @@ export function ChatOverflowSheet({
               <span className="chat-overflow-section-label">
                 {isBm ? "SUSUN SEMBANG AUTOMATIK" : isZh ? "自动归类对话" : "AUTO-ORGANIZE CHATS"}
               </span>
-              <div className="chat-lib-tri-segmented" role="radiogroup" aria-label="Auto-organize chats">
+              <div className="chat-lib-tri-segmented" role="radiogroup" aria-label={isBm ? "Susun sembang automatik" : isZh ? "自动整理对话" : "Auto-organize chats"}>
                 {(
                   [
                     { id: "suggest", label: isBm ? "Cadang" : isZh ? "建议" : "Suggest" },

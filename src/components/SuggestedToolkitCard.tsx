@@ -122,7 +122,7 @@ export function SuggestedToolkitCard({
         <button
           type="button"
           onClick={onDismiss}
-          aria-label="Dismiss recommendation"
+          aria-label={isBm ? "Tutup cadangan" : isZh ? "关闭推荐" : "Dismiss recommendation"}
           style={{
             width: "44px",
             height: "44px",

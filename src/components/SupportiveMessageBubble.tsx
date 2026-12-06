@@ -361,8 +361,8 @@ export function SupportiveMessageBubble({
                 type="button"
                 className="support-bubble-more-btn"
                 onClick={() => setMenuOpen((prev) => !prev)}
-                aria-label="Message options"
-                title="Message options"
+                aria-label={t.journal_a11y_more_options}
+                title={t.journal_a11y_more_options}
               >
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
                   <circle cx="5" cy="12" r="2" />
@@ -461,7 +461,7 @@ export function SupportiveMessageBubble({
                   type="button"
                   className="icon-btn"
                   onClick={togglePlay}
-                  aria-label={playing ? "Pause voice message" : "Play voice message"}
+                  aria-label={playing ? t.a11y_pause_voice : t.a11y_play_voice}
                 >
                   <span className="voice-play-icon">{playing ? "⏸" : "▶"}</span>
                 </button>
