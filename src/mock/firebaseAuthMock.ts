@@ -180,9 +180,10 @@ export function seedMockData(): void {
   col(`users/${MOCK_UID}/blockedUsers`);
 
   // Globe nodes: mine in Kuala Lumpur (Hidden), others visible.
-  col("globeNodes").set(MOCK_UID, {
+  col("globeUsers").set(MOCK_UID, {
     id: MOCK_UID,
     uid: MOCK_UID,
+    ownerUid: MOCK_UID,
     name: MOCK_NAME,
     mood: "okay",
     moodLabel: "Okay",
@@ -203,8 +204,8 @@ export function seedMockData(): void {
     ["mock-g6", "Ken", "Indonesia", "Bali", -8.4095, 115.1889, "good"],
   ];
   for (const [uid, name, country, state, lat, lon, mood] of others) {
-    col("globeNodes").set(uid, {
-      id: uid, uid, name, mood, moodLabel: mood,
+    col("globeUsers").set(uid, {
+      id: uid, uid, ownerUid: uid, name, mood, moodLabel: mood,
       country, state, lat, lon,
       discoverable: true, acceptsMessages: true, minLevel: 1,
     } as unknown as MockDoc);

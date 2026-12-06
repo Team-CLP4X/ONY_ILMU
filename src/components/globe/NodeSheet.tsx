@@ -46,8 +46,21 @@ export default function NodeSheet({
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState<"report" | "block" | null>(null);
-  // ITEM 4: start collapsed; the drag handle/chevron expands the full card.
-  const [collapsed, setCollapsed] = useState(true);
+  // ITEM 4: my own node shows collapsed (one-line bar); another person's
+  // node always shows EXPANDED with the "Send a kind note" action visible.
+  const [collapsed, setCollapsed] = useState(isMe);
+  // The component mounts once (App renders it even with node=null, when
+  // isMe=false) — re-sync the collapse state on every node selection.
+  const collapsedForRef = useRef<{ id: string | number; isMe: boolean } | null>(null);
+  useEffect(() => {
+    if (!node) return;
+    const key = { id: node.id, isMe };
+    const prev = collapsedForRef.current;
+    if (!prev || prev.id !== key.id || prev.isMe !== key.isMe) {
+      setCollapsed(isMe);
+      collapsedForRef.current = key;
+    }
+  }, [node?.id, isMe]);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
