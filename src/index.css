@@ -13410,10 +13410,12 @@ input, textarea, select {
 }
 
 .globe-node-you-tag {
+  /* ITEM 7b: offset up-left so the label never covers its own dot or a
+     nearby cluster bubble. */
   position: absolute;
-  bottom: calc(100% - 6px);
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: calc(100% + 6px);
+  right: 50%;
+  margin-right: -14px;
   white-space: nowrap;
   padding: 2px 7px;
   border-radius: 999px;
@@ -13891,15 +13893,13 @@ input, textarea, select {
 
 /* Compact Non-Blocking NodeSheet (<= 40% height, leaves right controls clear) */
 .globe-node-sheet-layer {
-  /* docked: flush with the bottom of the map area. The map container already
-     ends above the bottom nav (flex sibling), so bottom: 0 puts the card
-     flush against the nav edge with no blank gap under it. */
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 430px;
-  bottom: calc(var(--nav-height, 0px) + env(safe-area-inset-bottom, 0px));
+  /* ITEM 7a: docked INSIDE the map container as an absolutely positioned
+     child (bottom: 0, left: 0, right: 0) so it can never extend below the
+     map area, which itself ends above the bottom nav. */
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 15;
   pointer-events: none;
   display: flex;

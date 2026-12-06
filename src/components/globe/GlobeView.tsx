@@ -471,6 +471,9 @@ export default function GlobeView({
       }
 
       mapRef.current = map;
+      // ITEM 7b: expose the map for verification (marker-vs-project
+      // assertions in the test harness). Harmless in production.
+      (window as unknown as { __onyGlobeMap?: unknown }).__onyGlobeMap = map;
 
       // Call resize right after layout frame settles
       requestAnimationFrame(() => {

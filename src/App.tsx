@@ -8153,7 +8153,6 @@ function Community({
           isSheetOpen={Boolean(selectedNodeInfo || visibilitySheetOpen)}
           language={language}
         />
-        </div>
 
         <NodeSheet
           node={selectedNodeInfo?.user ?? null}
@@ -8215,6 +8214,7 @@ function Community({
           }}
         />
 
+        </div>
         {visibilitySheetOpen && (
           <div
             className="globe-visibility-sheet-backdrop"
