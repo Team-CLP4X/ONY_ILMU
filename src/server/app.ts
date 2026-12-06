@@ -37,6 +37,12 @@ import {
 import { riskClassifier, shouldRunSecondPass } from "./riskClassifier.ts";
 import { buildCrisisHelplineBlock } from "../data/helplines.ts";
 import { ilmuProvider } from "./ilmuProvider.ts";
+import {
+  handleCheckout,
+  handleWebhook,
+  handlePortal,
+  billingHealth,
+} from "./billingRoutes.ts";
 
 const origConsoleError = console.error;
 console.error = (...args: unknown[]) => {
@@ -201,7 +207,17 @@ export function createApiApp() {
   const app = express();
 
   app.disable("x-powered-by");
+  // ITEM: the Stripe webhook must receive the RAW body for signature
+  // verification, so it is registered before express.json (this route only).
+  app.post("/api/billing/webhook",
+    express.raw({ type: "application/json" }),
+    handleWebhook,
+  );
+
   app.use(express.json({ limit: "10mb" }));
+
+  app.post("/api/billing/checkout", requireAuth, handleCheckout);
+  app.post("/api/billing/portal", requireAuth, handlePortal);
 
   app.use((err: Error & { type?: string; status?: number }, _req: Request, res: Response, next: express.NextFunction) => {
     if (err && (err.type === "entity.too.large" || err.status === 413)) {
@@ -230,6 +246,8 @@ export function createApiApp() {
       workingModel,
       modelChain: getChatModelChain(geminiProvider.getModel()),
       modelEverWorked: Boolean(workingModel),
+      // ITEM: billingMode derived from the key prefix — the key is never exposed.
+      billingMode: billingHealth(),
     });
   });
 

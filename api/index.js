@@ -2366,6 +2366,374 @@ var IlmuChatProvider = class {
 };
 var ilmuProvider = new IlmuChatProvider();
 
+// src/server/billingConfig.ts
+var PLANS = {
+  pass3: {
+    id: "pass3",
+    name: "3-Day Pass",
+    amountSen: 900,
+    // RM 9.00
+    currency: "myr",
+    mode: "payment",
+    paymentMethodTypes: ["card", "fpx"],
+    durationDays: 3
+  },
+  student: {
+    id: "student",
+    name: "Student Monthly",
+    amountSen: 1500,
+    // RM 15.00
+    currency: "myr",
+    mode: "subscription",
+    paymentMethodTypes: ["card"],
+    studentOnly: true
+  },
+  plus: {
+    id: "plus",
+    name: "ONY Plus Monthly",
+    amountSen: 2500,
+    // RM 25.00
+    currency: "myr",
+    mode: "subscription",
+    paymentMethodTypes: ["card"]
+  }
+};
+var PLAN_IDS = ["pass3", "student", "plus"];
+function isKnownPlan(planId) {
+  return typeof planId === "string" && PLAN_IDS.includes(planId);
+}
+function priceIdFor(plan) {
+  if (plan === "student") return process.env.STRIPE_PRICE_STUDENT?.trim() || void 0;
+  if (plan === "plus") return process.env.STRIPE_PRICE_PLUS?.trim() || void 0;
+  return void 0;
+}
+var STUDENT_EMAIL_DOMAINS = [".edu.my", ".edu"];
+function isStudentEmail(email) {
+  if (!email) return false;
+  const lower = email.trim().toLowerCase();
+  return STUDENT_EMAIL_DOMAINS.some((d) => lower.endsWith(d));
+}
+function billingMode(secretKey) {
+  const key = (secretKey || "").trim();
+  if (!key) return "off";
+  if (key.startsWith("sk_live")) return "live";
+  if (key.startsWith("sk_test") || key.startsWith("rk_test")) return "test";
+  return "off";
+}
+var PASS_DURATION_DAYS = 3;
+
+// src/server/billingEntitlement.ts
+var adminApp2 = null;
+var adminInitWarned = false;
+async function getBillingAdminApp() {
+  if (adminApp2) return adminApp2;
+  const credJson = process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON?.trim();
+  const projectId = process.env.FIREBASE_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT;
+  if (!credJson || !projectId) {
+    if (!adminInitWarned) {
+      adminInitWarned = true;
+      console.warn("[ONY Billing] Admin Firestore unavailable \u2014 set GOOGLE_APPLICATION_CREDENTIALS_JSON and FIREBASE_PROJECT_ID.");
+    }
+    return null;
+  }
+  try {
+    const { initializeApp, getApps, cert } = await import("firebase-admin/app");
+    const existing = getApps().find((a) => a.name === "ony-billing");
+    if (existing) {
+      adminApp2 = existing;
+      return adminApp2;
+    }
+    adminApp2 = initializeApp({ credential: cert(JSON.parse(credJson)), projectId }, "ony-billing");
+    return adminApp2;
+  } catch {
+    if (!adminInitWarned) {
+      adminInitWarned = true;
+      console.warn("[ONY Billing] GOOGLE_APPLICATION_CREDENTIALS_JSON is set but invalid \u2014 entitlement writes disabled.");
+    }
+    return null;
+  }
+}
+async function writeEntitlement(uid, ent) {
+  const app = await getBillingAdminApp();
+  if (!app) {
+    const err = new Error("BILLING_ADMIN_UNAVAILABLE");
+    throw err;
+  }
+  const { getFirestore } = await import("firebase-admin/firestore");
+  const db = getFirestore(app);
+  await db.collection("users").doc(uid).collection("entitlement").doc("current").set({ ...ent, updatedAt: ent.updatedAt }, { merge: true });
+}
+async function readEntitlement(uid) {
+  const app = await getBillingAdminApp();
+  if (!app) return null;
+  const { getFirestore } = await import("firebase-admin/firestore");
+  const db = getFirestore(app);
+  const snap = await db.collection("users").doc(uid).collection("entitlement").doc("current").get();
+  if (!snap.exists) return null;
+  return snap.data();
+}
+
+// src/server/billingRoutes.ts
+var APP_BASE_URL = (process.env.APP_BASE_URL || "").replace(/\/$/, "");
+var STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET?.trim() || "";
+var stripeClient = null;
+var stripeKeyAtInit = null;
+var stripeInitPromise = null;
+async function ensureStripe() {
+  const key = process.env.STRIPE_SECRET_KEY?.trim();
+  if (!key) return null;
+  if (stripeClient && stripeKeyAtInit === key) return stripeClient;
+  if (!stripeInitPromise || stripeKeyAtInit !== key) {
+    stripeInitPromise = import("stripe").then((mod) => {
+      const Stripe = mod.default;
+      stripeClient = new Stripe(key);
+      stripeKeyAtInit = key;
+      return stripeClient;
+    }).catch(() => null);
+  }
+  await stripeInitPromise;
+  return stripeClient;
+}
+function billingHealth() {
+  return billingMode(process.env.STRIPE_SECRET_KEY);
+}
+function billingConfigured() {
+  return billingHealth() !== "off";
+}
+function liveBillingBlocked() {
+  return billingHealth() === "live" && process.env.ALLOW_LIVE_BILLING !== "true";
+}
+async function getAsyncStripe() {
+  return ensureStripe();
+}
+async function handleCheckout(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  const stripe = await getAsyncStripe();
+  if (!billingConfigured() || !stripe) {
+    res.status(503).json({ error: "BILLING_NOT_CONFIGURED" });
+    return;
+  }
+  if (liveBillingBlocked()) {
+    res.status(403).json({ error: "LIVE_BILLING_DISABLED" });
+    return;
+  }
+  if (!req.user?.uid) {
+    res.status(401).json({ error: "UNAUTHORIZED" });
+    return;
+  }
+  const body = req.body;
+  const planId = body?.planId;
+  if (!isKnownPlan(planId)) {
+    res.status(400).json({ error: "UNKNOWN_PLAN" });
+    return;
+  }
+  const plan = planId;
+  if (PLANS[plan].studentOnly && !isStudentEmail(req.user.email)) {
+    res.status(403).json({ error: "STUDENT_EMAIL_REQUIRED" });
+    return;
+  }
+  const cfg = PLANS[plan];
+  const priceId = priceIdFor(plan);
+  const lineItem = priceId ? { price: priceId, quantity: 1 } : {
+    quantity: 1,
+    price_data: {
+      currency: cfg.currency,
+      unit_amount: cfg.amountSen,
+      product_data: { name: `ONY ${cfg.name}` },
+      ...cfg.mode === "subscription" ? { recurring: { interval: "month" } } : {}
+    }
+  };
+  try {
+    const session = await stripe.checkout.sessions.create({
+      mode: cfg.mode,
+      line_items: [lineItem],
+      // FPX does not support recurring payments or subscription mode.
+      payment_method_types: cfg.paymentMethodTypes,
+      customer_email: req.user.email,
+      client_reference_id: req.user.uid,
+      metadata: { uid: req.user.uid, planId: plan },
+      ...cfg.mode === "subscription" ? { subscription_data: { metadata: { uid: req.user.uid, planId: plan } } } : {},
+      success_url: `${APP_BASE_URL}/?billing=success&plan=${plan}`,
+      cancel_url: `${APP_BASE_URL}/?billing=cancel`
+    });
+    res.json({ url: session.url });
+  } catch (err) {
+    console.warn(`[ONY Billing] checkout session create failed: ${err instanceof Error ? err.message.slice(0, 120) : "unknown"}`);
+    res.status(502).json({ error: "CHECKOUT_FAILED" });
+  }
+}
+var processedEvents = /* @__PURE__ */ new Map();
+var EVENT_TTL_MS = 24 * 60 * 60 * 1e3;
+function pruneEvents(now) {
+  for (const [id, rec] of processedEvents) {
+    if (now - rec.firstSeen > EVENT_TTL_MS) processedEvents.delete(id);
+  }
+}
+function alreadyProcessed(eventId) {
+  const now = Date.now();
+  pruneEvents(now);
+  if (processedEvents.has(eventId)) return true;
+  processedEvents.set(eventId, { id: eventId, firstSeen: now });
+  return false;
+}
+function periodEndFrom(subscription, fallbackMs) {
+  const end = subscription?.["current_period_end"];
+  if (typeof end === "number") {
+    return new Date(end * 1e3).toISOString();
+  }
+  return new Date(fallbackMs).toISOString();
+}
+async function handleWebhook(req, res) {
+  const stripe = await getAsyncStripe();
+  if (!stripe || !STRIPE_WEBHOOK_SECRET) {
+    res.status(503).json({ error: "BILLING_NOT_CONFIGURED" });
+    return;
+  }
+  let event;
+  try {
+    event = stripe.webhooks.constructEvent(req.body, req.headers["stripe-signature"], STRIPE_WEBHOOK_SECRET);
+  } catch {
+    console.warn("[ONY Billing] webhook signature verification failed");
+    res.status(400).json({ error: "INVALID_SIGNATURE" });
+    return;
+  }
+  if (alreadyProcessed(event.id)) {
+    res.json({ received: true, duplicate: true });
+    return;
+  }
+  const uidFrom = (md) => {
+    const uid = md?.uid;
+    return typeof uid === "string" && uid.trim() ? uid.trim() : null;
+  };
+  try {
+    switch (event.type) {
+      case "checkout.session.completed": {
+        const session = event.data.object;
+        const sessionMeta = session.metadata ?? {};
+        const uid = uidFrom(sessionMeta) || session.client_reference_id || null;
+        const planId = sessionMeta.planId;
+        if (!uid || !isKnownPlan(planId)) {
+          console.warn(`[ONY Billing] checkout.session.completed without usable uid/planId (event ${event.id})`);
+          break;
+        }
+        const cfg = PLANS[planId];
+        const paymentMs = Date.now();
+        const isOneTime = cfg.mode === "payment";
+        await writeEntitlement(uid, {
+          planId,
+          status: "active",
+          currentPeriodEnd: isOneTime ? new Date(paymentMs + PASS_DURATION_DAYS * 24 * 60 * 60 * 1e3).toISOString() : periodEndFrom(
+            typeof session.subscription === "string" ? await stripe.subscriptions.retrieve(session.subscription) : void 0,
+            paymentMs
+          ),
+          stripeCustomerId: typeof session.customer === "string" ? session.customer : session.customer?.id,
+          ...session.subscription ? { stripeSubscriptionId: typeof session.subscription === "string" ? session.subscription : session.subscription.id } : {},
+          updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+        });
+        break;
+      }
+      case "customer.subscription.updated": {
+        const sub = event.data.object;
+        const meta = sub.metadata ?? {};
+        const uid = uidFrom(meta) || null;
+        if (!uid) break;
+        const status = sub.status === "active" || sub.status === "trialing" ? "active" : sub.status === "past_due" || sub.status === "unpaid" ? "past_due" : "canceled";
+        await writeEntitlement(uid, {
+          planId: meta.planId || "plus",
+          status,
+          currentPeriodEnd: periodEndFrom(sub, Date.now()),
+          stripeCustomerId: typeof sub.customer === "string" ? sub.customer : sub.customer?.id,
+          stripeSubscriptionId: sub.id,
+          updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+        });
+        break;
+      }
+      case "customer.subscription.deleted": {
+        const sub = event.data.object;
+        const meta2 = sub.metadata || {};
+        const uid = uidFrom(meta2) || null;
+        if (!uid) break;
+        await writeEntitlement(uid, {
+          planId: meta2.planId || "plus",
+          status: "canceled",
+          currentPeriodEnd: periodEndFrom(sub, Date.now()),
+          stripeCustomerId: typeof sub.customer === "string" ? sub.customer : sub.customer?.id,
+          stripeSubscriptionId: sub.id,
+          updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+        });
+        break;
+      }
+      case "invoice.payment_failed": {
+        const invoice = event.data.object;
+        let uid = null;
+        let planId = null;
+        const subId = typeof invoice.subscription === "string" ? invoice.subscription : void 0;
+        if (subId) {
+          const sub = await stripe.subscriptions.retrieve(subId);
+          const subMeta = sub.metadata || {};
+          uid = uidFrom(subMeta) || null;
+          planId = subMeta.planId || null;
+          await writeEntitlement(uid || "", {
+            planId: planId || "plus",
+            status: "past_due",
+            currentPeriodEnd: new Date(Date.now()).toISOString(),
+            stripeCustomerId: typeof sub.customer === "string" ? sub.customer : sub.customer?.id,
+            stripeSubscriptionId: subId,
+            updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+          });
+        } else if (invoice.metadata && uidFrom(invoice.metadata)) {
+          uid = uidFrom(invoice.metadata);
+          await writeEntitlement(uid || "", {
+            planId: planId || "pass3",
+            status: "past_due",
+            currentPeriodEnd: new Date(Date.now()).toISOString(),
+            updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+          });
+        }
+        break;
+      }
+      default:
+        break;
+    }
+    res.json({ received: true });
+  } catch (err) {
+    console.warn(`[ONY Billing] webhook handler error: ${err instanceof Error ? err.message.slice(0, 120) : "unknown"}`);
+    res.status(500).json({ error: "WEBHOOK_HANDLER_ERROR" });
+  }
+}
+async function handlePortal(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  const stripe = await getAsyncStripe();
+  if (!billingConfigured() || !stripe) {
+    res.status(503).json({ error: "BILLING_NOT_CONFIGURED" });
+    return;
+  }
+  if (liveBillingBlocked()) {
+    res.status(403).json({ error: "LIVE_BILLING_DISABLED" });
+    return;
+  }
+  if (!req.user?.uid) {
+    res.status(401).json({ error: "UNAUTHORIZED" });
+    return;
+  }
+  const ent = await readEntitlement(req.user.uid);
+  const customerId = ent?.stripeCustomerId;
+  if (!customerId) {
+    res.status(404).json({ error: "NO_BILLING_CUSTOMER" });
+    return;
+  }
+  try {
+    const portal = await stripe.billingPortal.sessions.create({
+      customer: customerId,
+      return_url: `${APP_BASE_URL}/?billing=portal`
+    });
+    res.json({ url: portal.url });
+  } catch (err) {
+    console.warn(`[ONY Billing] portal session create failed: ${err instanceof Error ? err.message.slice(0, 120) : "unknown"}`);
+    res.status(502).json({ error: "PORTAL_FAILED" });
+  }
+}
+
 // src/server/app.ts
 var origConsoleError = console.error;
 console.error = (...args) => {
@@ -2477,7 +2845,14 @@ function sendStructuredError(res, status, code, message, safetyAction, isRetryab
 function createApiApp() {
   const app = express();
   app.disable("x-powered-by");
+  app.post(
+    "/api/billing/webhook",
+    express.raw({ type: "application/json" }),
+    handleWebhook
+  );
   app.use(express.json({ limit: "10mb" }));
+  app.post("/api/billing/checkout", requireAuth, handleCheckout);
+  app.post("/api/billing/portal", requireAuth, handlePortal);
   app.use((err, _req, res, next) => {
     if (err && (err.type === "entity.too.large" || err.status === 413)) {
       return sendStructuredError(
@@ -2503,7 +2878,9 @@ function createApiApp() {
       model: geminiProvider.getModel(),
       workingModel,
       modelChain: getChatModelChain(geminiProvider.getModel()),
-      modelEverWorked: Boolean(workingModel)
+      modelEverWorked: Boolean(workingModel),
+      // ITEM: billingMode derived from the key prefix — the key is never exposed.
+      billingMode: billingHealth()
     });
   });
   app.get("/api/auth/verify", verifyAuthToken, (req, res) => {
