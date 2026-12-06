@@ -4488,7 +4488,7 @@ export function useNotifications() {
   return useContext(NotificationsContext);
 }
 
-function PageHeader({
+export function PageHeader({
   title,
   subtitle,
   back,
@@ -4503,9 +4503,13 @@ function PageHeader({
   hideLanguage?: boolean;
 }) {
   const { unreadCount, openNotifications } = useNotifications();
+  // ITEM 1: one shared top bar for every screen — fixed 56px height, the ONY
+  // logo mark on all main screens (back arrow on sub-pages), identical
+  // padding/type, bell at the far right everywhere.
+  const isBack = Boolean(back);
   return (
-    <header className="page-header">
-      {back ? (
+    <header className={"page-header app-header" + (isBack ? " app-header-back" : "")}>
+      {isBack ? (
         <Button variant="ghost" className="icon-btn" onClick={back} aria-label="Go back">
           <Icon name="back" />
         </Button>
@@ -5553,16 +5557,23 @@ function ChatHome({ navigate, goTab, displayName, companion, persona, setPersona
 
   return (
     <div className={`chat-page mode-${chatViewMode} ${keyboardOpen ? "keyboard-open" : ""}`}>
-      {/* Clean uncluttered header with max 3 action icons on right */}
-      <ChatHeader
-        companion={companion}
-        companionMood={headerCompanionMood}
-        language={language}
-        todayMoodEntry={todayMoodEntry}
-        unreadCount={unreadCount}
-        onOpenHistory={() => setShowHistorySheet(true)}
-        onOpenMood={() => navigate(todayMoodEntry ? "trend" : "mood")}
-        onOpenOverflow={() => setShowOverflowMenu(true)}
+      {/* ITEM 1: shared AppHeader — same geometry as every other screen; the
+          chat's history/mood/overflow controls move into the header action
+          slot so no screen builds its own top bar. */}
+      <PageHeader
+        title={t.chat_title}
+        subtitle={undefined}
+        action={<>
+          <button type="button" className="icon-btn top-notification-btn" onClick={() => setShowHistorySheet(true)} aria-label={language === "Bahasa Melayu" ? "Sejarah perbualan" : language === "中文" ? "对话记录" : "Conversation history"} title={language === "Bahasa Melayu" ? "Sejarah perbualan" : language === "中文" ? "对话记录" : "Conversation history"}>
+            <Icon name="clock" />
+          </button>
+          <button type="button" className="icon-btn top-notification-btn" onClick={() => navigate(todayMoodEntry ? "trend" : "mood")} aria-label={todayMoodEntry ? `${todayMoodEntry.emoji} ${todayMoodEntry.label}` : (language === "Bahasa Melayu" ? "Daftar perasaan harian" : language === "中文" ? "每日心情打卡" : "Daily mood check-in")} title={language === "Bahasa Melayu" ? "Daftar perasaan harian" : language === "中文" ? "每日心情打卡" : "Daily mood check-in"}>
+            <Icon name="heart" />
+          </button>
+          <button type="button" className="icon-btn top-notification-btn" onClick={() => setShowOverflowMenu(true)} aria-label={language === "Bahasa Melayu" ? "Menu pilihan lain" : language === "中文" ? "更多功能选项" : "More chat options"} title={language === "Bahasa Melayu" ? "Menu pilihan lain" : language === "中文" ? "更多功能选项" : "More chat options"}>
+            <Icon name="more" />
+          </button>
+        </>}
       />
 
       {/* Mode A: COMPANION MODE (default) */}

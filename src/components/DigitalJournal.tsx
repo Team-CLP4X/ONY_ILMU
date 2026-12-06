@@ -1,3 +1,4 @@
+import { PageHeader } from "../App";
 import {
   useState,
   useMemo,
@@ -2096,31 +2097,21 @@ export function DigitalJournal({
 
   return (
     <div className="digital-journal-container">
-      {/* Top Header with Bookshelf and Pages Counter */}
-      <div className="page-header journal-header">
-        <div className="header-copy">
-          <h2>
-            {language === "Bahasa Melayu"
-              ? "Kubah Memori"
-              : language === "中文"
-              ? "记忆库"
-              : "Memory Vault"}
-          </h2>
-          <p>
-            {activeTab === "diary"
-              ? language === "Bahasa Melayu"
-                ? `${totalPagesCount} halaman dalam ${totalBooksCount} buku`
-                : language === "中文"
-                ? `${totalBooksCount} 本书共 ${totalPagesCount} 页心绪`
-                : `${totalPagesCount} pages across ${totalBooksCount} books`
-              : language === "Bahasa Melayu"
-              ? `${activeAiMemoriesCount} memori aktif untuk sembang ONY`
-              : language === "中文"
+      {/* ITEM 1: shared AppHeader — same geometry as every other screen. */}
+      <PageHeader
+        title={language === "Bahasa Melayu" ? "Kubah Memori" : language === "中文" ? "记忆库" : "Memory Vault"}
+        subtitle={activeTab === "diary"
+          ? language === "Bahasa Melayu"
+            ? `${totalPagesCount} halaman dalam ${totalBooksCount} buku`
+            : language === "中文"
+              ? `${totalBooksCount} 本书共 ${totalPagesCount} 页心绪`
+              : `${totalPagesCount} pages across ${totalBooksCount} books`
+          : language === "Bahasa Melayu"
+            ? `${activeAiMemoriesCount} memori aktif untuk sembang ONY`
+            : language === "中文"
               ? `${activeAiMemoriesCount} 条授权供 ONY 记忆的日常细节`
               : `${activeAiMemoriesCount} memories active for ONY's chats`}
-          </p>
-        </div>
-      </div>
+      />
 
       <div className="page-pad topless journal-body-pad">
         {/* Global Rule 4: Fixed 2-column Segmented Control (50% width each, no horizontal scroll) */}

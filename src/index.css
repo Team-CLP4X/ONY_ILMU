@@ -24306,3 +24306,59 @@ input, textarea, select {
   font-size: calc(12px * var(--font-scale, 1));
   cursor: pointer;
 }
+
+/* ==========================================================================
+   ITEM 1: shared AppHeader — identical geometry on all five main screens.
+   ========================================================================== */
+.page-header.app-header {
+  flex: none;
+  height: 56px;
+  min-height: 56px;
+  max-height: 56px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+.app-header .small-logo {
+  width: 36px !important;
+  height: 36px !important;
+  object-fit: cover;
+  border-radius: 10px;
+  margin: 0 !important;
+  flex: none;
+}
+.app-header .top-notification-btn { flex: none; }
+.app-header .header-copy { min-width: 0; }
+.page-header.app-header .header-copy h2 {
+  font-size: calc(15px * var(--font-scale, 1)) !important;
+  font-weight: 800 !important;
+  line-height: 1.2;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app-header .header-copy p {
+  margin: 1px 0 0;
+  font-size: calc(10.5px * var(--font-scale, 1));
+  color: var(--theme-text-secondary);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app-header .header-right-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.app-header .top-notification-btn {
+  flex: none;
+}
+.app-header-back {
+  /* back variant: arrow replaces the logo; same height/padding/type */
+}
