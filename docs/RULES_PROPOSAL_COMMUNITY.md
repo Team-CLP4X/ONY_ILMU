@@ -200,3 +200,38 @@ missing), file-name shape validation.
 4. Verify: reactions create/delete works; comments persist; kind notes are
    readable by recipient but `fromUserId` is not rendered; image/audio upload
    works under the size and content-type limits.
+
+---
+
+## Billing entitlement (Stripe Checkout)
+
+```
+// users/{uid}/entitlement/current  — owner-read only, NO client writes.
+// The Firestore document is written exclusively by firebase-admin in the
+// billing webhook (admin SDK bypasses rules). Clients read their own
+// entitlement to render the Plans screen state; they can never grant
+// themselves access by writing this path or by crafting a redirect URL.
+match /users/{userId}/entitlement/{docId} {
+  allow read: if isOwner(userId);
+  allow write: if false;
+}
+```
+
+Notes:
+
+- `users/{uid}/entitlement/current` fields: `planId`, `status`
+  (`active | past_due | canceled | expired`), `currentPeriodEnd`,
+  `stripeCustomerId`, `stripeSubscriptionId`, `updatedAt`.
+- Written by the webhook handlers in `src/server/billingRoutes.ts` with
+  firebase-admin credentials from `GOOGLE_APPLICATION_CREDENTIALS_JSON`.
+- The client's `useEntitlement()` hook treats an entitlement as expired
+  when `currentPeriodEnd` is in the past — the server remains the source
+  of truth.
+
+## Deployment checklist (billing addition)
+
+1. Merge the `users/{uid}/entitlement` block into `firestore.rules`.
+2. `firebase deploy --only firestore:rules`
+3. Verify: a signed-in user can read their own entitlement document; the
+   client cannot create, update or delete it (admin writes still succeed
+   via the webhook).
