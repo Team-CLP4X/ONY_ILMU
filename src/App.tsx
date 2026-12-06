@@ -184,7 +184,7 @@ import {
   MALAYSIAN_CARE_PROVIDERS,
   type HealthcareProvider,
 } from "./data/providers";
-import { formatVoucherValidity, isVoucherActiveAndValid } from "./data/merchants";
+import { formatVoucherValidity, isVoucherActiveAndValid, merchantLocalizedField } from "./data/merchants";
 import {
   ambientMusicEngine,
   CALMING_TRACKS,
@@ -9538,7 +9538,7 @@ function Marketplace({
               const voucherKey = (m.id || m.name).toLowerCase();
               const isSaved =
                 savedSet.has(voucherKey) || savedSet.has(m.name.toLowerCase());
-              const cleanValidity = formatVoucherValidity(m.validity);
+              const cleanValidity = formatVoucherValidity(merchantLocalizedField(m.validity, language === "Bahasa Melayu" ? m.validityBm : m.validityZh, language));
               const voucherTagText =
                 language === "Bahasa Melayu"
                   ? "BAUCAR"
@@ -9556,7 +9556,7 @@ function Marketplace({
                       type="button"
                       className="voucher-ticket-stub"
                       onClick={() => openMerchant(m.name)}
-                      aria-label={`${m.name} — ${m.value || m.offer}`}
+                      aria-label={`${merchantLocalizedField(m.name, language === "Bahasa Melayu" ? m.nameBm : m.nameZh, language)} — ${merchantLocalizedField(m.value || m.offer, language === "Bahasa Melayu" ? m.valueBm || m.offerBm : m.valueZh || m.offerZh, language)}`}
                     >
                       <VoucherCardMedia
                         image={m.image}
@@ -9587,11 +9587,11 @@ function Marketplace({
                         type="button"
                         className="voucher-ticket-tap"
                         onClick={() => openMerchant(m.name)}
-                        aria-label={`${m.name} — ${m.offer}`}
+                        aria-label={`${merchantLocalizedField(m.name, language === "Bahasa Melayu" ? m.nameBm : m.nameZh, language)} — ${merchantLocalizedField(m.offer, language === "Bahasa Melayu" ? m.offerBm : m.offerZh, language)}`}
                       >
-                        <h4 className="voucher-merchant-title">{m.name}</h4>
-                        <div className="voucher-offer-line">{m.offer}</div>
-                        <p className="voucher-desc-line">{m.description}</p>
+                        <h4 className="voucher-merchant-title">{merchantLocalizedField(m.name, language === "Bahasa Melayu" ? m.nameBm : m.nameZh, language)}</h4>
+                        <div className="voucher-offer-line">{merchantLocalizedField(m.offer, language === "Bahasa Melayu" ? m.offerBm : m.offerZh, language)}</div>
+                        <p className="voucher-desc-line">{merchantLocalizedField(m.description, language === "Bahasa Melayu" ? m.descriptionBm : m.descriptionZh, language)}</p>
                         <div className="voucher-validity-row">
                           <Icon name="clock" />
                           <span>
@@ -9678,7 +9678,7 @@ function MerchantDetail({
     );
   }
   const isOfferValid = isVoucherActiveAndValid(merchant);
-  const cleanValidity = formatVoucherValidity(merchant.validity);
+  const cleanValidity = formatVoucherValidity(merchantLocalizedField(merchant.validity, language === "Bahasa Melayu" ? merchant.validityBm : merchant.validityZh, language));
   const handleActivate = async () => {
     if (!isOfferValid) {
       notify(
@@ -9719,7 +9719,7 @@ function MerchantDetail({
             {merchant.image && !imgFailed ? (
               <img
                 src={merchant.image}
-                alt={`${merchant.category} example for ${merchant.name}`}
+                alt={`${merchantLocalizedField(merchant.category, language === "Bahasa Melayu" ? merchant.categoryBm : merchant.categoryZh, language)} example for ${merchantLocalizedField(merchant.name, language === "Bahasa Melayu" ? merchant.nameBm : merchant.nameZh, language)}`}
                 referrerPolicy="no-referrer"
                 onError={() => setImgFailed(true)}
               />
@@ -9736,11 +9736,11 @@ function MerchantDetail({
             </span>
           </div>
           <div className="physical-voucher-main">
-            <small>{merchant.category} · {language === "Bahasa Melayu" ? "Rakan" : language === "中文" ? "合作商户" : "Partner"}</small>
-            <h1>{merchant.name}</h1>
-            <strong>{merchant.value}</strong>
-            <h3>{merchant.offer}</h3>
-            <p>{merchant.description}</p>
+            <small>{merchantLocalizedField(merchant.category, language === "Bahasa Melayu" ? merchant.categoryBm : merchant.categoryZh, language)} · {language === "Bahasa Melayu" ? "Rakan" : language === "中文" ? "合作商户" : "Partner"}</small>
+            <h1>{merchantLocalizedField(merchant.name, language === "Bahasa Melayu" ? merchant.nameBm : merchant.nameZh, language)}</h1>
+            <strong>{merchantLocalizedField(merchant.value, language === "Bahasa Melayu" ? merchant.valueBm : merchant.valueZh, language)}</strong>
+            <h3>{merchantLocalizedField(merchant.offer, language === "Bahasa Melayu" ? merchant.offerBm : merchant.offerZh, language)}</h3>
+            <p>{merchantLocalizedField(merchant.description, language === "Bahasa Melayu" ? merchant.descriptionBm : merchant.descriptionZh, language)}</p>
             {cleanValidity && <em>{cleanValidity}</em>}
           </div>
           <div className="voucher-serial">

@@ -10,6 +10,35 @@ export interface FirestoreMerchant {
   active?: boolean;
   expired?: boolean;
   tags?: string[];
+  // Optional per-language overrides (fill in Firestore for BM/zh display).
+  // When absent the English field above is used as fallback.
+  nameBm?: string;
+  nameZh?: string;
+  categoryBm?: string;
+  categoryZh?: string;
+  offerBm?: string;
+  offerZh?: string;
+  valueBm?: string;
+  valueZh?: string;
+  descriptionBm?: string;
+  descriptionZh?: string;
+  validityBm?: string;
+  validityZh?: string;
+}
+
+/**
+ * Picks the language-specific merchant field when present, falling back to the
+ * English base field. Use for every user-visible merchant string.
+ */
+export function merchantLocalizedField<T extends string | undefined>(
+  base: T,
+  localized: string | undefined,
+  language: string,
+): T {
+  if (language === "Bahasa Melayu" || language === "中文") {
+    return (localized && localized.trim() ? localized : base) as T;
+  }
+  return base;
 }
 
 const MONTH_INDEX_MAP: Record<string, number> = {
