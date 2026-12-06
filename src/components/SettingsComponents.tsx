@@ -1967,7 +1967,7 @@ export function SoundHapticsScreen({ back, notify, onOpenAmbientModal }: SoundHa
             label={t.sound_haptic_label}
             description={t.sound_haptic_desc}
             onStatusText={t.sound_haptic_status_on}
-            offStatusText="Off · disabled"
+            offStatusText={t.notif_status_off}
             ariaLabel={t.sound_haptic_label}
           />
 

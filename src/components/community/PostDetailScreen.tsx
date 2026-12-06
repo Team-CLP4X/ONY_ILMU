@@ -92,7 +92,7 @@ function DetailVoicePlayer({
         };
         audio.onerror = () => {
           setPlaying(false);
-          notify("Unable to play voice note");
+          notify(language === "Bahasa Melayu" ? "Tidak dapat memainkan nota suara" : language === "中文" ? "无法播放语音消息" : "Unable to play voice note");
         };
         audioRef.current = audio;
       }
@@ -296,7 +296,7 @@ export function PostDetailScreen({
             : "Post copied",
       );
     } catch {
-      notify("Could not copy post");
+      notify(language === "Bahasa Melayu" ? "Gagal menyalin siaran" : language === "中文" ? "无法复制帖子" : "Could not copy post");
     }
   };
 
@@ -305,7 +305,7 @@ export function PostDetailScreen({
     reaction: SupportiveReactionType,
   ) => {
     if (!cleanUid) {
-      notify("Please sign in to react to posts");
+      notify(language === "Bahasa Melayu" ? "Sila log masuk untuk bertindak balas pada siaran" : language === "中文" ? "请先登录再回应帖子" : "Please sign in to react to posts");
       return;
     }
     const records = Array.isArray(post.likeRecords) ? post.likeRecords : [];
@@ -546,7 +546,7 @@ export function PostDetailScreen({
 
   const handleToggleCommentLike = async (commentId: string) => {
     if (!cleanUid) {
-      notify("Please sign in to like comments");
+      notify(language === "Bahasa Melayu" ? "Sila log masuk untuk menyukai komen" : language === "中文" ? "请先登录再点赞评论" : "Please sign in to like comments");
       return;
     }
     try {
@@ -556,7 +556,7 @@ export function PostDetailScreen({
       });
       onPostUpdated?.(updated);
     } catch {
-      notify("Could not update comment like");
+      notify(language === "Bahasa Melayu" ? "Gagal mengemas kini suka komen" : language === "中文" ? "无法更新评论点赞" : "Could not update comment like");
     }
   };
 
@@ -566,9 +566,9 @@ export function PostDetailScreen({
       onPostUpdated?.(updated);
       if (editTarget?.commentId === commentId) setEditTarget(null);
       if (replyTarget?.commentId === commentId) setReplyTarget(null);
-      notify("Comment deleted");
+      notify(language === "Bahasa Melayu" ? "Komen dipadam" : language === "中文" ? "评论已删除" : "Comment deleted");
     } catch {
-      notify("Could not delete comment");
+      notify(language === "Bahasa Melayu" ? "Gagal memadam komen" : language === "中文" ? "无法删除评论" : "Could not delete comment");
     }
   };
 
@@ -577,9 +577,9 @@ export function PostDetailScreen({
       const updated = await deleteCommunityCommentReply(post, commentId, replyId);
       onPostUpdated?.(updated);
       if (editTarget?.replyId === replyId) setEditTarget(null);
-      notify("Reply deleted");
+      notify(language === "Bahasa Melayu" ? "Balasan dipadam" : language === "中文" ? "回复已删除" : "Reply deleted");
     } catch {
-      notify("Could not delete reply");
+      notify(language === "Bahasa Melayu" ? "Gagal memadam balasan" : language === "中文" ? "无法删除回复" : "Could not delete reply");
     }
   };
 
@@ -702,7 +702,7 @@ export function PostDetailScreen({
               {post.imageUrl ? (
                 <img
                   src={post.imageUrl}
-                  alt={displayTitle || "Post attachment"}
+                  alt={displayTitle || (language === "Bahasa Melayu" ? "Lampiran siaran" : language === "中文" ? "帖子附件" : "Post attachment")}
                   className="post-detail-image"
                   loading="lazy"
                   style={{ width: "100%", maxHeight: "380px", objectFit: "cover", borderRadius: "16px" }}
@@ -810,7 +810,7 @@ export function PostDetailScreen({
                   : "Thank you. Post flagged for moderation review.",
             );
           } catch {
-            notify("Could not submit moderation report right now.");
+            notify(language === "Bahasa Melayu" ? "Tidak dapat menghantar laporan penyederhanaan sekarang." : language === "中文" ? "暂时无法提交举报。" : "Could not submit moderation report right now.");
           }
         }}
       />

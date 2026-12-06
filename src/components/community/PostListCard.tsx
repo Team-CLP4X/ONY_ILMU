@@ -253,7 +253,7 @@ export function PostListCard({
               {post.imageUrl ? (
                 <img
                   src={post.imageUrl}
-                  alt={displayTitle || "Post attachment"}
+                  alt={displayTitle || (language === "Bahasa Melayu" ? "Lampiran siaran" : language === "中文" ? "帖子附件" : "Post attachment")}
                   className="post-list-thumb-img"
                   loading="lazy"
                   style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "14px" }}

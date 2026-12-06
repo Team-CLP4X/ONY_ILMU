@@ -8,6 +8,7 @@
 // resets component state). docId: optional failing-document id — id only,
 // never document content.
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { getTranslation } from "../i18n/translations";
 
 export interface AppErrorBoundaryProps {
   children: ReactNode;
@@ -61,6 +62,8 @@ export class AppErrorBoundary extends Component<
   }
 
   render() {
+    const saved = typeof localStorage !== "undefined" ? localStorage.getItem("ony_preferred_language") : "";
+    const t = getTranslation(saved === "Bahasa Melayu" ? "Bahasa Melayu" : saved === "中文" ? "中文" : "English");
     const { error, retryCount } = this.state;
     if (!error) return this.props.children;
     const debugOn =
@@ -93,11 +96,10 @@ export class AppErrorBoundary extends Component<
       >
         <span aria-hidden="true" style={{ fontSize: 34 }}>🌱</span>
         <h1 style={{ fontSize: 17, margin: "10px 0 6px" }}>
-          {this.props.title || "Something went wrong"}
+          {this.props.title || t.common_error_title}
         </h1>
         <p style={{ fontSize: 13, lineHeight: 1.5, color: "var(--theme-text-secondary, #5b6b68)" }}>
-          This part of ONY hit an unexpected snag. Your data is safe — nothing
-          was lost.
+          {t.app_error_partial}
         </p>
         <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 14 }}>
           <button
@@ -108,7 +110,7 @@ export class AppErrorBoundary extends Component<
               this.setState((s) => ({ error: null, retryCount: s.retryCount + 1 }));
             }}
           >
-            Retry
+            {t.common_retry}
           </button>
           <button
             type="button"
@@ -118,7 +120,7 @@ export class AppErrorBoundary extends Component<
               else window.history.back();
             }}
           >
-            {this.props.backLabel || "Back to the garden"}
+            {this.props.backLabel || t.error_back_garden}
           </button>
         </div>
         <details

@@ -14,7 +14,8 @@
     "format": "oxfmt",
     "audit:theme": "node scripts/audit-theme-compliance.mjs",
     "build:api": "node scripts/build-api.mjs",
-    "check:api": "node scripts/check-api.mjs"
+    "check:api": "node scripts/check-api.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs"
   },
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",

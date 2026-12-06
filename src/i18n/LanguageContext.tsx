@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useMemo } from "react";
-import { AppLanguage, TranslationDictionary, getTranslation } from "./translations";
+import { AppLanguage, TranslationDictionary, getTranslation, getPseudoLocaleDictionary } from "./translations";
 
 interface LanguageContextType {
   language: AppLanguage;
@@ -69,7 +69,18 @@ export function LanguageProvider({
     document.documentElement.lang = language === "中文" ? "zh-CN" : language === "Bahasa Melayu" ? "ms" : "en";
   }, [language]);
 
-  const t = useMemo(() => getTranslation(language), [language]);
+  // Dev-only pseudo-locale: ?pseudo=1 renders the English dictionary with
+  // accented vowels and ~40% padding to expose untranslated keys and layout
+  // overflow. Never active in production builds.
+  const pseudoLocale =
+    import.meta.env.DEV &&
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("pseudo") === "1";
+
+  const t = useMemo(
+    () => (pseudoLocale ? getPseudoLocaleDictionary() : getTranslation(language)),
+    [language, pseudoLocale]
+  );
 
   const trans = useMemo(
     () => (key: keyof TranslationDictionary) => t[key] || String(key),

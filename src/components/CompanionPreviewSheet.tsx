@@ -149,10 +149,10 @@ export function CompanionPreviewSheet({
         // TASK 4: frame-anchored (matches the centered .phone frame on all
         // screen sizes) — full-frame backdrop including the bottom nav.
         position: "fixed",
-        top: 0,
+        top: "var(--frame-top)",
         left: "var(--frame-left)",
         width: "var(--frame-width)",
-        bottom: 0,
+        bottom: "var(--frame-bottom-offset)",
         zIndex: "var(--z-overlay)" as unknown as number,
         background: "var(--theme-backdrop)",
         backdropFilter: "blur(8px)",

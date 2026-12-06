@@ -401,7 +401,7 @@ export function PostCard({
             {post.imageUrl ? (
               <img
                 src={post.imageUrl}
-                alt={displayTitle || "Post attachment"}
+                alt={displayTitle || (language === "Bahasa Melayu" ? "Lampiran siaran" : language === "中文" ? "帖子附件" : "Post attachment")}
                 className="post-card-image"
                 loading="lazy"
                 style={{ width: "100%", maxHeight: "320px", objectFit: "cover", borderRadius: "14px" }}

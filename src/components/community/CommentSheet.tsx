@@ -343,13 +343,13 @@ export function CommentSheet({
             : "Comment deleted",
       );
     } catch {
-      notify("Could not delete comment");
+      notify(language === "Bahasa Melayu" ? "Gagal memadam komen" : language === "中文" ? "无法删除评论" : "Could not delete comment");
     }
   };
 
   const handleToggleCommentLike = async (commentId: string) => {
     if (!cleanUid) {
-      notify("Please sign in to like comments");
+      notify(language === "Bahasa Melayu" ? "Sila log masuk untuk menyukai komen" : language === "中文" ? "请先登录再点赞评论" : "Please sign in to like comments");
       return;
     }
     try {
@@ -359,7 +359,7 @@ export function CommentSheet({
       });
       onPostUpdated(updated);
     } catch {
-      notify("Could not update comment like");
+      notify(language === "Bahasa Melayu" ? "Gagal mengemas kini suka komen" : language === "中文" ? "无法更新评论点赞" : "Could not update comment like");
     }
   };
 
@@ -376,7 +376,7 @@ export function CommentSheet({
             : "Reply deleted",
       );
     } catch {
-      notify("Could not delete reply");
+      notify(language === "Bahasa Melayu" ? "Gagal memadam balasan" : language === "中文" ? "无法删除回复" : "Could not delete reply");
     }
   };
 

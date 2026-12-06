@@ -1052,6 +1052,7 @@ export interface TranslationDictionary {
   journal_a11y_enlarged: string;
   journal_a11y_close_enlarged: string;
   journal_a11y_close: string;
+  app_error_partial: string;
   common_error_title: string;
   common_error_desc: string;
   root_error_clear_cache: string;
@@ -2162,6 +2163,7 @@ export const translations: Record<AppLanguage, TranslationDictionary> = {
     journal_a11y_enlarged: "Enlarged view",
     journal_a11y_close_enlarged: "Close enlarged photo",
     journal_a11y_close: "Close",
+    app_error_partial: "This part of ONY hit an unexpected snag. Your data is safe — nothing was lost.",
     common_error_title: "ONY hit an unexpected snag",
     common_error_desc: "Something went wrong while loading the app. Your data is safe.",
     root_error_clear_cache: "Clear cache and reload",
@@ -2734,7 +2736,7 @@ export const translations: Record<AppLanguage, TranslationDictionary> = {
     community_search_posts: "Cari catatan atau topik",
     community_post_live: "Catatan anda kini aktif",
     community_post_live_desc: "Terima kasih kerana berkongsi dengan berhemah. Ia kini dipaparkan dalam suapan komuniti.",
-    community_return_feed: "Return to community",
+    community_return_feed: "Kembali ke komuniti",
     community_create_post_title: "Cipta catatan",
     community_create_post_sub: "Kongsi dengan baik hati, mengikut keselesaan anda",
     community_post_as: "Hantar sebagai",
@@ -3271,6 +3273,7 @@ export const translations: Record<AppLanguage, TranslationDictionary> = {
     journal_a11y_enlarged: "Paparan diperbesar",
     journal_a11y_close_enlarged: "Tutup foto diperbesar",
     journal_a11y_close: "Tutup",
+    app_error_partial: "Bahagian ONY ini menghadapi masalah tidak dijangka. Data anda selamat — tiada apa yang hilang.",
     common_error_title: "ONY menghadapi masalah tidak dijangka",
     common_error_desc: "Sesuatu tidak kena semasa memuatkan aplikasi. Data anda selamat.",
     root_error_clear_cache: "Kosongkan cache dan muat semula",
@@ -4380,6 +4383,7 @@ export const translations: Record<AppLanguage, TranslationDictionary> = {
     journal_a11y_enlarged: "放大查看",
     journal_a11y_close_enlarged: "关闭放大照片",
     journal_a11y_close: "关闭",
+    app_error_partial: "ONY 的这个部分遇到意外问题。您的数据是安全的——没有任何丢失。",
     common_error_title: "ONY 遇到意外问题",
     common_error_desc: "加载应用时出现问题。您的数据是安全的。",
     root_error_clear_cache: "清除缓存并重载",
@@ -4505,6 +4509,32 @@ export function getTranslation(lang: string): TranslationDictionary {
     return translations["中文"];
   }
   return translations.English;
+}
+
+/**
+ * en-XA pseudo-locale transform: vowels gain diacritics and every string is
+ * padded ~40% longer so untranslated English shows up as obviously accented
+ * text and tight layouts break visibly during dev testing.
+ */
+function pseudoLocalizeString(value: string): string {
+  if (!value || !/[A-Za-z]/.test(value)) return value;
+  const map: Record<string, string> = { a: "å", e: "ë", i: "ï", o: "ö", u: "ü", A: "Å", E: "Ë", I: "Ï", O: "Ö", U: "Ü" };
+  const accented = value.replace(/[aeiouAEIOU]/g, (c) => map[c] ?? c);
+  return accented + " " + accented.slice(0, Math.ceil(accented.length * 0.4));
+}
+
+/**
+ * Dev-only pseudo-locale dictionary. Enable with ?pseudo=1 in dev/mock —
+ * never active in production builds.
+ */
+export function getPseudoLocaleDictionary(): TranslationDictionary {
+  const out = {} as TranslationDictionary;
+  const en = translations.English;
+  for (const key of Object.keys(en) as (keyof TranslationDictionary)[]) {
+    const value = en[key];
+    out[key] = typeof value === "string" ? pseudoLocalizeString(value) : value;
+  }
+  return out;
 }
 
 export function formatFriendlyTime(isoString: string, lang?: AppLanguage): string {
