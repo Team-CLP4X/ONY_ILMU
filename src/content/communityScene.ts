@@ -68,7 +68,7 @@ export interface SceneRoomConfig {
 // ITEM 6: compact island. Scene is 360x560 units (aspect-ratio canvas); with
 // the 390px viewport that is ~610px tall, all 7 rooms reachable with a short
 // scroll and 6 visible without one.
-export const SCENE_HEIGHT_FACTOR = 0.85;
+export const SCENE_HEIGHT_FACTOR = 0.62;
 
 export const SCENE_ROOMS: SceneRoomConfig[] = [
   {
@@ -77,7 +77,7 @@ export const SCENE_ROOMS: SceneRoomConfig[] = [
     artKind: "notice-board",
     imagePath: null,
     xPercent: 26,
-    yPercent: 15,
+    yPercent: 20,
     widthPercent: 24,
     glowColor: "var(--theme-companion-glow)",
     zLayer: 2,
@@ -88,7 +88,7 @@ export const SCENE_ROOMS: SceneRoomConfig[] = [
     artKind: "campfire",
     imagePath: null,
     xPercent: 78,
-    yPercent: 15,
+    yPercent: 20,
     widthPercent: 24,
     glowColor: "var(--theme-accent)",
     zLayer: 2,
@@ -99,7 +99,7 @@ export const SCENE_ROOMS: SceneRoomConfig[] = [
     artKind: "library",
     imagePath: null,
     xPercent: 26,
-    yPercent: 36,
+    yPercent: 42,
     widthPercent: 23,
     glowColor: "var(--theme-primary)",
     zLayer: 2,
@@ -110,7 +110,7 @@ export const SCENE_ROOMS: SceneRoomConfig[] = [
     artKind: "garden-bench",
     imagePath: null,
     xPercent: 50,
-    yPercent: 36,
+    yPercent: 42,
     widthPercent: 24,
     glowColor: "var(--theme-primary)",
     zLayer: 2,
@@ -121,7 +121,7 @@ export const SCENE_ROOMS: SceneRoomConfig[] = [
     artKind: "desk-lamp",
     imagePath: null,
     xPercent: 74,
-    yPercent: 36,
+    yPercent: 42,
     widthPercent: 30,
     glowColor: "var(--theme-companion-glow-secondary)",
     zLayer: 2,
@@ -132,7 +132,7 @@ export const SCENE_ROOMS: SceneRoomConfig[] = [
     artKind: "moon-tower",
     imagePath: null,
     xPercent: 26,
-    yPercent: 57,
+    yPercent: 70,
     widthPercent: 25,
     glowColor: "var(--theme-companion-glow)",
     zLayer: 2,
@@ -143,7 +143,7 @@ export const SCENE_ROOMS: SceneRoomConfig[] = [
     artKind: "flower-pond",
     imagePath: null,
     xPercent: 74,
-    yPercent: 57,
+    yPercent: 70,
     widthPercent: 32,
     glowColor: "var(--theme-accent)",
     zLayer: 2,

@@ -481,8 +481,7 @@ export function CommunityWorldScene({
                   aspect-ratio of 360/(640*SCENE_HEIGHT_FACTOR) paints every
                   pixel of the canvas. */}
               <div
-                className="diorama-canvas"
-                style={{ aspectRatio: `360 / ${640 * SCENE_HEIGHT_FACTOR}` }}
+                className="diorama-canvas diorama-canvas-fill"
               >
                 {/* Sky layer (in-flow: canvas height follows width, never height) */}
                 <div className="diorama-layer-sky diorama-sky-flow" aria-hidden="true">
