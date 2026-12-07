@@ -1404,6 +1404,7 @@ function AppInner() {
   const [createPostInitialCategory, setCreatePostInitialCategory] = useState<string>("General");
   const [preloadedChatTopic, setPreloadedChatTopic] = useState<string | undefined>(undefined);
   const [isWritingJournalBook, setIsWritingJournalBook] = useState(false);
+  const [isVaultSheetOpen, setIsVaultSheetOpen] = useState(false);
   const [isVirtualKeyboardOpen, setIsVirtualKeyboardOpen] = useState(false);
   const [visualViewportHeight, setVisualViewportHeight] = useState<number | null>(null);
   const [history, setHistory] = useState<Screen[]>([]);
@@ -1441,6 +1442,7 @@ function AppInner() {
     setScreen("main");
     setHistory([]);
     setIsWritingJournalBook(false);
+    setIsVaultSheetOpen(false);
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("ony-tab-changed", { detail: { tab: next } }));
     }
@@ -1464,7 +1466,8 @@ function AppInner() {
     authenticated &&
     onboarding >= 9 &&
     !isVirtualKeyboardOpen &&
-    (!isWritingJournalBook || tab !== "memory");
+    (!isWritingJournalBook || tab !== "memory") &&
+    (!isVaultSheetOpen || tab !== "memory");
 
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -3267,6 +3270,7 @@ function AppInner() {
                     currentUser={currentUser}
                     onNavigateToPrivacy={() => navigate("privacy")}
                     onOpenBookChange={setIsWritingJournalBook}
+                    onSheetOpenChange={setIsVaultSheetOpen}
                   />
                 )}
                 {tab === "community" && (

@@ -173,6 +173,33 @@ type Unsub = () => void;
 
 const snapshotListeners: { path: string; emit: () => void }[] = [];
 
+// Probe/debug hook: let UI tests inspect the in-memory store and the
+// registered snapshot listeners (assigned AFTER the declarations so the
+// array reference is live).
+if (typeof window !== "undefined") {
+  (window as unknown as { __onyMockStore?: unknown }).__onyMockStore = store;
+  (window as unknown as { __onyMockListeners?: unknown }).__onyMockListeners = snapshotListeners;
+  // UI-test hook: pre-seed a Vault shelf + book + page before the app reads
+  // them (same pattern as __onyInjectPosts). Mock/probe builds only.
+  (window as unknown as { __onySeedVault?: (uid: string) => void }).__onySeedVault = (uid: string) => {
+    const now = new Date().toISOString();
+    const shelfId = "shelf_feelings";
+    col(`users/${uid}/vaultShelves`).set(shelfId, {
+      id: shelfId, name: "Feelings", order: 1, createdAt: now, updatedAt: now, deletedAt: null,
+    } as MockDoc);
+    const bookId = "book_probe_1";
+    col(`users/${uid}/vaultBooks`).set(bookId, {
+      id: bookId, shelfId, title: "Probe Book", description: "", coverColor: "#94d2bd",
+      pageTexture: "ruled", pageCount: 1, order: 1, createdAt: now, updatedAt: now,
+      deletedAt: null, spineHeight: 170, spineWidth: 40,
+    } as MockDoc);
+    col(`users/${uid}/vaultBooks/${bookId}/pages`).set("page_probe_1", {
+      id: "page_probe_1", ownerId: uid, bookId, title: "", content: "",
+      mood: "Calm", photos: [], tags: [], createdAt: now, updatedAt: now, order: 1,
+    } as MockDoc);
+  };
+}
+
 export function onSnapshot(
   target: MockRef | MockQuery,
   cb: (snap: MockSnapshot | MockDocSnapshot) => void,

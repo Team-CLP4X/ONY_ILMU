@@ -264,6 +264,10 @@ export function DigitalJournal({
   const [activeBookId, setActiveBookId] = useState<string | null>(null);
   const [isOpeningCover, setIsOpeningCover] = useState(false);
   const [pageStyle, setPageStyle] = useState<"lined" | "dotted" | "plain">("lined");
+  // B3: measured toolbar+footer chrome height (CSS var --editor-chrome-h on
+  // the open-book overlay) so the page content padding always clears them.
+  const toolbarRef = useRef<HTMLDivElement | null>(null);
+  const bottomNavRef = useRef<HTMLDivElement | null>(null);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [showPageTextureSheet, setShowPageTextureSheet] = useState(false);
   const [currentPageIndex, setCurrentPageIndex] = useState<number>(0);
@@ -732,7 +736,63 @@ export function DigitalJournal({
     }, 220);
   };
 
+  // B2: while the editor is open, pin the outer scroll container to the top
+  // every frame — the absolute editor is positioned against the container's
+  // padding box, so any inherited scroll offset would shift it out of frame.
+  useEffect(() => {
+    if (!activeBook) return;
+    const mc = document.querySelector('.main-content') as HTMLElement | null;
+    if (!mc) return;
+    mc.scrollTo(0, 0);
+    const lock = () => { if (mc.scrollTop !== 0) mc.scrollTo(0, 0); };
+    mc.addEventListener('scroll', lock);
+    let raf = 0;
+    const tick = () => { lock(); raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      mc.removeEventListener('scroll', lock);
+      cancelAnimationFrame(raf);
+    };
+  }, [activeBook]);
+
+  // B3: keep --editor-chrome-h in sync with the real toolbar + footer height
+  // (re-measure on resize and when the visual viewport changes with the
+  // keyboard). Measured, never hard-coded.
+  useEffect(() => {
+    if (!activeBook) return;
+    const overlayEl = document.querySelector<HTMLElement>(".open-book-overlay");
+    if (!overlayEl) return;
+    const measure = () => {
+      const tb = toolbarRef.current?.offsetHeight ?? 0;
+      const nav = bottomNavRef.current?.offsetHeight ?? 0;
+      if (tb + nav > 0) {
+        overlayEl.style.setProperty("--editor-chrome-h", `${tb + nav}px`);
+      }
+    };
+    measure();
+    let raf = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(measure);
+    });
+    if (toolbarRef.current) ro.observe(toolbarRef.current);
+    if (bottomNavRef.current) ro.observe(bottomNavRef.current);
+    window.addEventListener("resize", measure);
+    window.visualViewport?.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+      window.visualViewport?.removeEventListener("resize", measure);
+      cancelAnimationFrame(raf);
+    };
+  }, [activeBook]);
+
   const openBookToPage = async (bookId: string, pageIdx: number, triggerCoverAnim = false) => {
+    // B2: the editor is absolutely positioned inside .main-content; an
+    // inherited scroll offset would shift it out of the frame. Reset the
+    // scroll before mounting.
+        // scroll reset also happens in the layout effect below (runs after the
+    // browser's scroll anchoring restored the auto-scroll from the click)
     if (triggerCoverAnim) {
       setIsOpeningCover(true);
       setTimeout(() => {
@@ -3378,7 +3438,7 @@ export function DigitalJournal({
           />
 
           {/* Floating Formatting Toolbar above bottom bar */}
-          <div className="page-floating-toolbar">
+          <div className="page-floating-toolbar" ref={toolbarRef}>
             <button
               type="button"
               className="toolbar-btn"
@@ -3440,7 +3500,7 @@ export function DigitalJournal({
           </div>
 
           {/* Bottom Navigation for Book Pages */}
-          <div className="open-book-bottom-nav">
+          <div className="open-book-bottom-nav" ref={bottomNavRef}>
             <button
               type="button"
               className="book-turn-page-btn"

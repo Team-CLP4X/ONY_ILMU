@@ -51,7 +51,7 @@ export default defineConfig(({ mode }) => {
       // runs on seeded data with no network and no production writes. Never
       // active in a production build; the production bundle contains none of
       // this code.
-      mode === "mock" && {
+      (mode === "mock" || process.env.ONY_PROBE_MOCK === "1") && {
         name: "ony-mock-firebase-alias",
         enforce: "pre" as const,
         resolveId(source, importer) {

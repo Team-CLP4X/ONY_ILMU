@@ -842,7 +842,9 @@ p { line-height: 1.55; font-size: var(--font-body); color: var(--theme-text-prim
 .main-content.chat-tab-active,
 .overlay-page:has(.node-chat-page),
 .overlay-page:has(.post-detail-page),
-.overlay-page:has(.chat-library-screen) {
+.overlay-page:has(.chat-library-screen),
+/* B2: the journal book editor fills the frame and scrolls internally. */
+.main-content:has(.open-book-overlay) {
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -2949,13 +2951,14 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
 .my-node-stat-box strong { color: var(--ink); font-size: calc(11px * var(--font-scale, 1)); }
 .community-consent { align-items: flex-start; padding: 11px; border-radius: 15px; background: var(--sage-soft); cursor: pointer; user-select: none; }.community-consent.compact { margin: 8px 0 10px; padding: 9px 11px; font-size: calc(11px * var(--font-scale, 1)); }.mini-empty { padding: 14px; text-align: center; }.mini-empty p { margin: 0; }.support-preview { border: 1px solid var(--coral); border-radius: 18px; background: var(--peach-soft); padding: 14px; }.support-preview p { font-size: calc(12px * var(--font-scale, 1)); white-space: pre-wrap; }.support-preview > div, .moderation-actions { display: flex; gap: 7px; }.support-preview > div .btn { flex: 1; }.moderation-actions { justify-content: center; margin-top: 12px; }
 .msg-detail-modal {
+  /* B5 audit: frame-anchored (legacy left:50%/translateX escaped the frame
+     on wide screens). */
   position: fixed;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 430px;
-  bottom: var(--active-nav-clearance);
+  top: var(--frame-top);
+  bottom: var(--frame-bottom-offset);
+  left: var(--frame-left);
+  width: var(--frame-width);
+  max-width: none;
   z-index: 142;
   background: var(--theme-backdrop);
   backdrop-filter: blur(4px);
@@ -2976,12 +2979,19 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
 .community-log-body { font-size: calc(12px * var(--font-scale, 1)); line-height: 1.4; white-space: pre-wrap; color: var(--ink); }
 .about { text-align: center; }.about > img { width: 150px; height: 150px; border-radius: 42px; object-fit: cover; margin: 20px auto; box-shadow: var(--shadow); }.about > p { color: var(--muted); }.about .boundary-list { justify-content: center; }.about .card { text-align: left; }.about > small { color: var(--muted); }
 .toast {
-  /* TASK 4: frame-anchored, above the nav, below modal overlays. */
+  /* TASK 4: frame-anchored, below modal overlays. Success feedback
+     (posted / commented / created / liked) sits at the TOP-CENTER of the
+     phone frame so it never fights the bottom nav or keyboards.
+     Horizontal centering uses left:50% + translateX(-50%): the phone frame
+     is horizontally centered by .app-shell, so the viewport center IS the
+     frame center on every screen width. (Custom properties containing %
+     must NOT go inside transform/margin — they resolve to 0 there, which
+     was the original "toast stuck on the left" bug.) */
   position: fixed;
   z-index: var(--z-toast);
-  left: var(--frame-left);
-  bottom: calc(var(--active-nav-clearance) + 12px);
-  transform: translateX(calc(var(--frame-width) / 2 - 50%));
+  left: 50%;
+  top: calc(var(--frame-top) + 12px);
+  transform: translateX(-50%);
   background: var(--ink);
   color: var(--theme-on-primary);
   padding: 10px 16px;
@@ -2995,6 +3005,7 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
   box-shadow: var(--theme-shadow-md);
   animation: toast .25s ease;
   max-width: min(400px, calc(var(--frame-width) - 32px));
+  box-sizing: border-box;
 }
 .toast .icon { width: 16px; height: 16px; flex-shrink: 0; }
 .toast-text { font-size: inherit; font-weight: inherit; color: inherit; }
@@ -3028,7 +3039,14 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
   color: var(--theme-on-primary);
   border-color: transparent;
 }
-@keyframes toast { from { opacity: 0; transform: translate(-50%, 10px); } }
+@keyframes toast {
+  from {
+    opacity: 0;
+    /* match the resting translateX plus a small downward slide so the pill
+       enters from the top edge */
+    transform: translateX(-50%) translateY(-8px);
+  }
+}
 
 .chat-error-banner { display: flex; flex-direction: column; gap: 8px; border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--line)); background: color-mix(in srgb, var(--danger) 7%, var(--paper)); color: var(--ink); border-radius: 16px; padding: 11px 13px; margin: 4px 0; font-size: calc(12px * var(--font-scale, 1)); line-height: 1.45; }
 .chat-error-banner > div:first-child { display: flex; align-items: flex-start; gap: 8px; }
@@ -7368,19 +7386,20 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
 /* FULLSCREEN DEDICATED OPEN BOOK (REALISTIC PAGE UI)             */
 /* ============================================================== */
 .open-book-overlay {
-  /* TASK 4: FullScreenPage inside the frame — never wider than the frame,
-      never against the browser viewport. */
-  position: fixed;
-  top: var(--frame-top);
-  bottom: var(--frame-bottom-offset);
-  left: var(--frame-left);
-  width: var(--frame-width);
+  /* B2: FullScreenPage INSIDE the frame — absolute inset 0 against the
+     nearest positioned ancestor (.main-content), which is exactly the frame
+     box on every viewport and follows --vvh when the keyboard shrinks it.
+     The fixed variant read 100dvh frame vars and escaped the shrunken frame
+     (square bottom corners, side strips, footer past the rounded edge). */
+  position: absolute;
+  inset: 0;
   z-index: var(--z-overlay);
   background: var(--theme-journal-stage-bg);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   user-select: text;
+  isolation: isolate;
 }
 
 .open-book-header {
@@ -7554,7 +7573,7 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
 /* 0.6s Opening Moment 3D Cover Animation */
 .book-opening-stage {
   position: absolute;
-  inset: 56px 0 0;
+  inset: 0;
   z-index: 50;
   display: flex;
   align-items: center;
@@ -7629,7 +7648,10 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 14px 16px 20px;
+  /* B3: bottom padding = measured toolbar+footer heights (JS sets
+     --editor-chrome-h); the fallback 96px covers the pre-measure first paint.
+     The last line and the photo sticker can never hide behind the chrome. */
+  padding: 14px 16px calc(20px + var(--editor-chrome-h, 96px));
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -7958,18 +7980,28 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
 
 .polaroid-remove-btn {
   position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 20px;
-  height: 20px;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: var(--theme-backdrop-strong);
+  background: transparent;
   color: var(--theme-on-dark);
   border: none;
   display: grid;
   place-items: center;
   cursor: pointer;
 }
+.polaroid-remove-btn::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--theme-backdrop-strong);
+  position: absolute;
+  z-index: -1;
+}
+.polaroid-card { overflow: visible; }
 
 .page-photo-attach-btn {
   display: inline-flex;
@@ -8260,6 +8292,11 @@ summary { cursor: pointer; font-weight: 700; } details p { margin: 7px 0; }
   border: 2px solid transparent;
   cursor: pointer;
   position: relative;
+  /* center the selection tick inside the circle (same pattern as
+     .color-swatch-custom below) */
+  display: grid;
+  place-items: center;
+  padding: 0;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -13984,10 +14021,11 @@ input, textarea, select {
 .globe-node-sheet {
   pointer-events: auto;
   width: 100%;
-  /* A2: max 60% of the space above the bottom nav. Only .globe-node-body
-     scrolls — the handle, header and primary button are flex:none so they
-     can never be scrolled away, overlapped or clipped. */
-  max-height: 60dvh;
+  /* A2: the sheet height is content-driven (PEEK never scrolls in any
+     language/font) and capped at 80dvh so the map stays visible. Only
+     .globe-node-body scrolls when expanded — handle, header and the primary
+     button are flex:none, so nothing overlaps, scrolls away or clips. */
+  max-height: min(80dvh, calc(100% - 12px));
   overflow: hidden;
   overscroll-behavior: contain;
   border-radius: 24px 24px 0 0;
@@ -14342,7 +14380,7 @@ input, textarea, select {
   }
   .globe-node-sheet {
     width: 100%;
-    max-height: 60dvh;
+    max-height: min(80dvh, calc(100% - 12px));
   }
 }
 
@@ -22945,12 +22983,18 @@ input, textarea, select {
 
 /* BUG 2: privacy zoom-cap toast — anchored at top of map, outside controls */
 .globe-zoom-cap-toast {
+  /* B5 audit: frame-anchored (was viewport left:50% — drifted from the frame
+     on wide screens). */
   position: fixed;
   top: calc(60px + env(safe-area-inset-top, 0px));
-  left: 50%;
-  transform: translateX(-50%);
+  left: var(--frame-left);
+  width: var(--frame-width);
+  display: flex;
+  justify-content: center;
+  transform: none;
   z-index: 90;
-  max-width: min(90vw, 320px);
+  pointer-events: none;
+  max-width: none;
   padding: 8px 14px;
   border-radius: 12px;
   background: color-mix(in srgb, var(--theme-surface) 95%, transparent);
