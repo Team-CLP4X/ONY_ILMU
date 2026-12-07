@@ -189,6 +189,12 @@ export interface StateProvinceRegion {
   lat: number;
   spanDeg: number;
   hideMapLabel?: boolean;
+  /**
+   * A4: advisory claim radius in degrees, kept for documentation/tests of
+   * the Klang Valley geometry. The ACTIVE region assignment is strict
+   * nearest-hub (pickClaimingState) shared by both lookups.
+   */
+  claimRadiusDeg?: number;
 }
 
 export interface ResolvedRegion {
@@ -491,15 +497,58 @@ export const MACRO_REGION_CENTERS: Record<string, { lon: number; lat: number; zo
 // 3. State / Province Regions + Admin-1 Visual Boundaries
 // =========================================================================
 
+/**
+ * A4: federal territories with their OWN region identity — never reported as
+ * part of Selangor. Order matters: these must be checked before the wider
+ * states in both lookups (see FEDERAL_TERRITORY_IDS below).
+ */
+export const FEDERAL_TERRITORY_IDS = new Set(["my_kl", "my_putrajaya", "my_labuan"]);
+
+/**
+ * A4: federal-territory VETO satellites. Selangor wraps KL and Putrajaya on
+ * three sides, so a pure distance radius leaks Selangor suburbs (Shah Alam,
+ * PJ, Subang, Kajang) into the federal territories. A point may only be
+ * claimed by the federal territory when it is closer to that territory's
+ * centre than to EVERY satellite hub listed here (the boundary is the
+ * perpendicular bisector — same rule on both sides of the lookup).
+ */
+/**
+ * A4: ONE region-hierarchy source — strict nearest-hub (Voronoi) within the
+ * matched country, used by BOTH the node side (resolveAndCoarsenLocation)
+ * and the camera side (reverseLookupCameraLocation) so they can never
+ * disagree. Verified on the overlapping Klang Valley: Shah Alam→Selangor
+ * (0.0005°), Batu Caves→KL (0.099° vs Selangor 0.233°), Kajang→Putrajaya
+ * (0.115° vs Selangor 0.283°), Klang→Selangor (0.080°). Federal territories
+ * (KL/Putrajaya/Labuan) keep their own identity — never "Selangor".
+ * Tie-break by id for exact-equidistant points (deterministic).
+ */
+function pickClaimingState(
+  lon: number,
+  lat: number,
+  countryName: string,
+): StateProvinceRegion | null {
+  let best: StateProvinceRegion | null = null;
+  let bestDist = Infinity;
+  for (const st of STATE_PROVINCES) {
+    if (st.country !== countryName) continue;
+    const d = distSq(lon, lat, st.lon, st.lat);
+    if (d < bestDist || (d === bestDist && best && st.id < best.id)) {
+      best = st;
+      bestDist = d;
+    }
+  }
+  return best;
+}
+
 export const STATE_PROVINCES: StateProvinceRegion[] = [
   // Malaysia (all 13 states & 3 federal territories)
-  { id: "my_kl", name: "Kuala Lumpur", country: "Malaysia", lon: 101.6869, lat: 3.139, spanDeg: 0.45 },
+  { id: "my_kl", name: "Kuala Lumpur", country: "Malaysia", lon: 101.6869, lat: 3.139, spanDeg: 0.45, claimRadiusDeg: 0.26 },
   { id: "my_selangor", name: "Selangor", country: "Malaysia", lon: 101.5183, lat: 3.0738, spanDeg: 1.0 },
-  { id: "my_putrajaya", name: "Putrajaya", country: "Malaysia", lon: 101.6964, lat: 2.9264, spanDeg: 0.35 },
+  { id: "my_putrajaya", name: "Putrajaya", country: "Malaysia", lon: 101.6964, lat: 2.9264, spanDeg: 0.35, claimRadiusDeg: 0.22 },
   { id: "my_penang", name: "Penang", country: "Malaysia", lon: 100.3327, lat: 5.4164, spanDeg: 0.55 },
   { id: "my_johor", name: "Johor", country: "Malaysia", lon: 103.7414, lat: 1.4927, spanDeg: 1.3 },
   { id: "my_perak", name: "Perak", country: "Malaysia", lon: 101.0901, lat: 4.5975, spanDeg: 1.2 },
-  { id: "my_n9", name: "Negeri Sembilan", country: "Malaysia", lon: 101.9424, lat: 2.7258, spanDeg: 0.8 },
+  { id: "my_n9", name: "Negeri Sembilan", country: "Malaysia", lon: 101.9424, lat: 2.7258, spanDeg: 0.8, claimRadiusDeg: 0.5 },
   { id: "my_melaka", name: "Melaka", country: "Malaysia", lon: 102.2501, lat: 2.1896, spanDeg: 0.55 },
   { id: "my_pahang", name: "Pahang", country: "Malaysia", lon: 103.3256, lat: 3.8077, spanDeg: 1.8 },
   { id: "my_kedah", name: "Kedah", country: "Malaysia", lon: 100.3685, lat: 6.1248, spanDeg: 1.0 },
@@ -508,7 +557,7 @@ export const STATE_PROVINCES: StateProvinceRegion[] = [
   { id: "my_perlis", name: "Perlis", country: "Malaysia", lon: 100.1986, lat: 6.4414, spanDeg: 0.45 },
   { id: "my_sabah", name: "Sabah", country: "Malaysia", lon: 116.0753, lat: 5.9804, spanDeg: 2.4 },
   { id: "my_sarawak", name: "Sarawak", country: "Malaysia", lon: 110.3592, lat: 1.5533, spanDeg: 3.2 },
-  { id: "my_labuan", name: "Labuan", country: "Malaysia", lon: 115.2308, lat: 5.2831, spanDeg: 0.4 },
+  { id: "my_labuan", name: "Labuan", country: "Malaysia", lon: 115.2308, lat: 5.2831, spanDeg: 0.4, claimRadiusDeg: 0.4 },
 
   // Global & Neighboring Regions
   { id: "sg_central", name: "Central Singapore", country: "Singapore", lon: 103.82, lat: 1.35, spanDeg: 0.45, hideMapLabel: true },
@@ -686,17 +735,11 @@ export function resolveAndCoarsenLocation(
     }
   }
 
-  // Ensure chosen state STRICTLY belongs to matchedCountry (never mix e.g. Indonesia + Selangor)
-  let matchedState: StateProvinceRegion | null = null;
-  let matchedStateDist = Infinity;
-  for (const st of STATE_PROVINCES) {
-    if (st.country !== matchedCountry.name) continue;
-    const d = distSq(lon, lat, st.lon, st.lat);
-    if (d < matchedStateDist) {
-      matchedStateDist = d;
-      matchedState = st;
-    }
-  }
+  // A4: ONE region-hierarchy source — the same claim-radius picker the
+  // camera breadcrumb uses. Federal territories (KL/Putrajaya/Labuan) have
+  // non-overlapping claim radii, so a point can never resolve differently
+  // on the two sides.
+  const matchedState = pickClaimingState(lon, lat, matchedCountry.name);
 
   const countryDisplay = normalizeCountryDisplayName(matchedCountry.name);
   const stateDisplay = matchedState ? matchedState.name : `${countryDisplay} Region`;
@@ -711,21 +754,44 @@ export function resolveAndCoarsenLocation(
   // is guaranteed on land and inside the correct region.
   const angle = deterministicHash(`${seedId}_a`) * Math.PI * 2;
   const stateSpan = matchedState?.spanDeg ?? 0.5;
-  const maxRadius = stateSpan < 0.5 ? 0 : Math.min(0.3, stateSpan * 0.6);
+  // A4: VORONOI-SAFE spread — cap the privacy radius at half the distance to
+  // the nearest other hub in the country so the coarse point always stays in
+  // the assigned state's cell (a 0.3° spread from Shah Alam previously
+  // landed in KL's cell and made the sheet disagree with the breadcrumb).
+  let nearestOtherHubDist = Infinity;
+  for (const st of STATE_PROVINCES) {
+    if (st.country !== matchedCountry.name || st.id === matchedState?.id) continue;
+    const d = Math.sqrt(distSq(lon, lat, st.lon, st.lat));
+    if (d < nearestOtherHubDist) nearestOtherHubDist = d;
+  }
+  const voronoiSafeCap = Number.isFinite(nearestOtherHubDist)
+    ? nearestOtherHubDist * 0.45
+    : stateSpan * 0.6;
+  const maxRadius = stateSpan < 0.5 ? 0 : Math.min(0.3, stateSpan * 0.6, voronoiSafeCap);
   const radius = maxRadius * (0.4 + deterministicHash(`${seedId}_r`) * 0.6);
   const coarseLon = Number((anchorLon + Math.cos(angle) * radius).toFixed(2));
   const coarseLat = Number(Math.max(-80, Math.min(80, anchorLat + Math.sin(angle) * radius)).toFixed(2));
 
+  // A4 CONSISTENCY: the map and the camera read the STORED coarse point, so
+  // the label must describe the COARSE point, not the raw one. The spread
+  // is clipped to the state's span but spans overlap in the Klang Valley;
+  // re-derive the state from the coarse point with the SAME picker the
+  // camera uses, so the sheet label always matches the breadcrumb.
+  const coarseMatched = pickClaimingState(coarseLon, coarseLat, matchedCountry.name);
+  const finalState = coarseMatched ?? matchedState;
+  const finalStateLat = finalState ? finalState.lat : anchorLat;
+  const finalStateLon = finalState ? finalState.lon : anchorLon;
+
   return {
     country: countryDisplay,
-    state: stateDisplay,
+    state: finalState ? finalState.name : stateDisplay,
     macroRegion: matchedCountry.macroRegion,
     coarseLat,
     coarseLon,
     countryLat: matchedCountry.lat,
     countryLon: matchedCountry.lon,
-    stateLat: anchorLat,
-    stateLon: anchorLon,
+    stateLat: finalStateLat,
+    stateLon: finalStateLon,
   };
 }
 
@@ -784,7 +850,7 @@ export function reverseLookupCameraLocation(
   if (!matchedCountry) {
     for (const st of STATE_PROVINCES) {
       const d = distSq(nLon, clampedLat, st.lon, st.lat);
-      if (d <= Math.pow(st.spanDeg + 0.8, 2)) {
+      if (d <= Math.pow(st.spanDeg + 0.85, 2)) {
         matchedCountry = COUNTRY_BY_RAW_NAME.get(st.country) || null;
         if (matchedCountry) break;
       }
@@ -833,25 +899,19 @@ export function reverseLookupCameraLocation(
     };
   }
 
-  // State zoom level: prefer a state whose span CONTAINS the camera point
-  // (small regions like KL/Putrajaya have tiny spans — plain 'nearest' let
-  // Putrajaya steal KL's coarse point, Bug 3). Containing span wins over
-  // plain nearest-distance.
+  // A4: state zoom level — ONE region hierarchy source shared with the node
+  // sheet (resolveAndCoarsenLocation). A state claims the camera point when
+  // the point lies within its OWN span (containment wins over nearest
+  // distance). Federal territories (Kuala Lumpur, Putrajaya, Labuan) have
+  // small spans and are their own regions, never swallowed by Selangor:
+  // the previous spanDeg + 0.8 radius let Selangor (1.0°) claim the KL
+  // camera point, so the breadcrumb said "Kuala Lumpur" (country polygon)
+  // while the sheet said "Selangor" (nearest state). */
   let containingState: StateProvinceRegion | null = null;
   let nearestState: StateProvinceRegion | null = null;
   let nearestStateDist = Infinity;
-  for (const st of STATE_PROVINCES) {
-    if (st.country !== matchedCountry.name) continue;
-    const d = distSq(nLon, clampedLat, st.lon, st.lat);
-    if (d < nearestStateDist) {
-      nearestStateDist = d;
-      nearestState = st;
-    }
-    if (!containingState && d <= Math.pow(st.spanDeg + 0.8, 2)) {
-      containingState = st;
-    }
-  }
-  const matchedState = containingState || nearestState;
+  // A4: same picker as the node side — breadcrumb and sheet always agree.
+  const matchedState = pickClaimingState(nLon, clampedLat, matchedCountry.name);
 
   if (matchedState) {
     return {

@@ -2325,31 +2325,58 @@ function buildCrisisHelplineBlock(language) {
 
 // src/server/ilmuProvider.ts
 var ILMU_DEFAULT_MODEL = "ilmu-v3.1";
-var ILMU_TIMEOUT_MS = 8e3;
-function getIlmuApiKey() {
-  const key = process.env.ILMU_API_KEY?.trim();
-  return key && key.startsWith("sk-") ? key : void 0;
+var ILMU_DEFAULT_TIMEOUT_MS = 8e3;
+function getIlmuApiKey(slot = 1) {
+  const names = slot === 1 ? ["ILMU_API_KEY_1", "ILMU_API_KEY"] : ["ILMU_API_KEY_2"];
+  for (const name of names) {
+    const key = process.env[name]?.trim();
+    if (key && key.startsWith("sk-")) return key;
+  }
+  return void 0;
 }
 function getIlmuBaseUrl() {
-  const base = process.env.ILMU_BASE_URL?.trim();
+  const base = process.env.ILMU_API_BASE_URL?.trim() || process.env.ILMU_BASE_URL?.trim();
   return base || "https://api.ilmu.ai/v1";
 }
 function getIlmuModel() {
   const model = process.env.ILMU_MODEL?.trim();
   return model && !model.startsWith("sk-") ? model : ILMU_DEFAULT_MODEL;
 }
+function getIlmuAttemptTimeoutMs() {
+  const raw = parseInt(process.env.ILMU_ATTEMPT_TIMEOUT_MS || "", 10);
+  return Number.isFinite(raw) && raw >= 1e3 && raw <= 3e4 ? raw : ILMU_DEFAULT_TIMEOUT_MS;
+}
+var IlmuApiError = class extends Error {
+  status;
+  ilmuCode;
+  billingCode;
+  retryAfterSeconds;
+  constructor(status, message, fields) {
+    super(message);
+    this.name = "IlmuApiError";
+    this.status = status;
+    this.ilmuCode = fields?.ilmuCode;
+    this.billingCode = fields?.billingCode;
+    this.retryAfterSeconds = fields?.retryAfterSeconds;
+  }
+};
 var IlmuChatProvider = class {
-  providerName = "ILMU API";
+  constructor(slot, providerName = `ILMU API (key ${slot})`) {
+    this.slot = slot;
+    this.providerName = providerName;
+  }
+  slot;
+  providerName;
   isConfigured() {
-    return Boolean(getIlmuApiKey());
+    return Boolean(getIlmuApiKey(this.slot));
   }
   getModel() {
     return getIlmuModel();
   }
-  async generateReply(input) {
-    const apiKey = getIlmuApiKey();
+  async generateReply(input, opts) {
+    const apiKey = getIlmuApiKey(this.slot);
     if (!apiKey) {
-      throw new Error("ILMU_API_KEY is not configured on the server.");
+      throw new IlmuApiError(503, `ILMU_API_KEY_${this.slot} is not configured on the server.`);
     }
     const messages = [
       { role: "system", content: input.systemInstruction },
@@ -2359,8 +2386,12 @@ var IlmuChatProvider = class {
       })),
       { role: "user", content: input.message }
     ];
+    const attemptTimeoutMs = Math.max(
+      1e3,
+      Math.min(opts?.timeoutMs ?? getIlmuAttemptTimeoutMs(), getIlmuAttemptTimeoutMs())
+    );
     const controller = new AbortController();
-    const timeoutHandle = setTimeout(() => controller.abort(), ILMU_TIMEOUT_MS);
+    const timeoutHandle = setTimeout(() => controller.abort(), attemptTimeoutMs);
     try {
       const response = await fetch(`${getIlmuBaseUrl()}/chat/completions`, {
         method: "POST",
@@ -2378,38 +2409,266 @@ var IlmuChatProvider = class {
         signal: controller.signal
       });
       if (!response.ok) {
-        const billingCode = response.headers.get("x-ilmu-error-code");
-        let code = "ILMU_ERROR";
-        let message = "ILMU API request failed.";
+        const billingCode = response.headers.get("x-ilmu-error-code") || void 0;
+        const retryAfterRaw = response.headers.get("retry-after");
+        const retryAfterSeconds = retryAfterRaw && Number.isFinite(Number(retryAfterRaw)) ? Number(retryAfterRaw) : void 0;
+        let code;
         try {
           const body2 = await response.json();
-          message = body2.error?.message || message;
-          code = body2.error?.code || code;
+          code = body2.error?.code || void 0;
         } catch {
         }
-        throw new Error(
-          `ILMU_API_ERROR_${response.status}${code && code !== "ILMU_ERROR" ? ` code=${code}` : ""}${billingCode ? ` billing=${billingCode}` : ""}`
+        throw new IlmuApiError(
+          response.status,
+          `ILMU_API_ERROR_${response.status}${code ? ` code=${code}` : ""}${billingCode ? ` billing=${billingCode}` : ""}`,
+          { ilmuCode: code, billingCode, retryAfterSeconds }
         );
       }
       const body = await response.json();
       const reply = body.choices?.[0]?.message?.content?.trim();
       if (!reply) {
-        console.warn("[ONY /api/chat] ILMU returned an empty reply \u2014 falling back to Gemini");
-        throw new Error("ILMU_API_EMPTY_REPLY");
+        console.warn(
+          `[ONY /api/chat] ilmu-${this.slot} returned an empty reply \u2014 moving to next provider`
+        );
+        throw new IlmuApiError(502, "ILMU_API_EMPTY_REPLY");
       }
       return { reply, model: `${getIlmuModel()} (ILMU)` };
     } catch (err) {
-      if (err instanceof Error && err.name === "AbortError") {
-        console.warn(`[ONY /api/chat] ILMU timed out after ${ILMU_TIMEOUT_MS}ms \u2014 falling back to Gemini`);
-        throw new Error("ILMU_API_TIMEOUT");
+      if (err instanceof IlmuApiError) {
+        throw err;
       }
-      throw err;
+      if (err instanceof Error && err.name === "AbortError") {
+        console.warn(
+          `[ONY /api/chat] ilmu-${this.slot} timed out after ${attemptTimeoutMs}ms \u2014 moving to next provider`
+        );
+        throw new IlmuApiError(504, "ILMU_API_TIMEOUT");
+      }
+      console.warn(
+        `[ONY /api/chat] ilmu-${this.slot} network error \u2014 moving to next provider`
+      );
+      throw new IlmuApiError(0, "ILMU_API_NETWORK_ERROR");
     } finally {
       clearTimeout(timeoutHandle);
     }
   }
 };
-var ilmuProvider = new IlmuChatProvider();
+var ilmuProvider = new IlmuChatProvider(1);
+
+// src/server/providerChain.ts
+var DEFAULTS = {
+  overallTimeoutMs: 4e4,
+  attemptTimeoutMs: 9e3,
+  quotaCooldownMs: 10 * 6e4,
+  quotaCooldownMaxMs: 60 * 6e4,
+  authCooldownMs: 60 * 6e4,
+  transientCooldownMs: 3e4
+};
+function envInt(name, fallback, min, max) {
+  const raw = parseInt(process.env[name] || "", 10);
+  return Number.isFinite(raw) && raw >= min && raw <= max ? raw : fallback;
+}
+function getChainOptions() {
+  return {
+    overallTimeoutMs: envInt("AI_CHAIN_TOTAL_TIMEOUT_MS", DEFAULTS.overallTimeoutMs, 1e3, 58e3),
+    attemptTimeoutMs: envInt("AI_CHAIN_ATTEMPT_TIMEOUT_MS", DEFAULTS.attemptTimeoutMs, 1e3, 3e4),
+    quotaCooldownMs: envInt("AI_QUOTA_COOLDOWN_MS", DEFAULTS.quotaCooldownMs, 1e3, 24 * 60 * 6e4),
+    quotaCooldownMaxMs: envInt("AI_QUOTA_COOLDOWN_MAX_MS", DEFAULTS.quotaCooldownMaxMs, 1e3, 24 * 60 * 6e4),
+    authCooldownMs: envInt("AI_AUTH_COOLDOWN_MS", DEFAULTS.authCooldownMs, 1e3, 24 * 60 * 6e4),
+    transientCooldownMs: envInt("AI_TRANSIENT_COOLDOWN_MS", DEFAULTS.transientCooldownMs, 1e3, 60 * 6e4)
+  };
+}
+var cooldowns = /* @__PURE__ */ new Map();
+function getCooldownSecondsLeft(id, now = Date.now()) {
+  const record = cooldowns.get(id);
+  if (!record) return 0;
+  const left = Math.ceil((record.until - now) / 1e3);
+  return left > 0 ? left : 0;
+}
+function clearCooldown(id) {
+  cooldowns.delete(id);
+}
+function startCooldown(id, ms, reason) {
+  const duration = Math.max(1, Math.floor(ms - 1));
+  const existing = cooldowns.get(id);
+  if (existing && existing.until > Date.now()) {
+    cooldowns.set(id, { until: Math.max(existing.until, Date.now() + duration), reason: existing.reason === "auth_failed" ? "auth_failed" : reason });
+    return;
+  }
+  cooldowns.set(id, { until: Date.now() + duration, reason });
+}
+function isOnCooldown(id, now = Date.now()) {
+  const record = cooldowns.get(id);
+  return Boolean(record && record.until > now);
+}
+function getProviderChainHealth() {
+  const chain = buildProviderChain();
+  return chain.entries.map((entry) => {
+    if (!entry.configured) {
+      return { id: entry.id, configured: false, state: "not_configured", retryAfterSeconds: 0 };
+    }
+    const record = cooldowns.get(entry.id);
+    if (record && record.until > Date.now()) {
+      return { id: entry.id, configured: true, state: record.reason, retryAfterSeconds: getCooldownSecondsLeft(entry.id) };
+    }
+    return { id: entry.id, configured: true, state: "ready", retryAfterSeconds: 0 };
+  });
+}
+function getLastSuccessfulProvider() {
+  return lastSuccessfulProvider;
+}
+var lastSuccessfulProvider = null;
+function buildProviderChain() {
+  const ilmuEnabled = (process.env.AI_PROVIDER || "ilmu,gemini").toLowerCase().includes("ilmu");
+  const entries = [];
+  if (ilmuEnabled) {
+    for (const slot of [1, 2]) {
+      const provider = new IlmuChatProvider(slot);
+      if (!provider.isConfigured()) continue;
+      entries.push({
+        id: slot === 1 ? "ilmu-1" : "ilmu-2",
+        configured: true,
+        run: (input, remainingBudgetMs, attemptTimeoutMs) => provider.generateReply(input, { timeoutMs: Math.min(attemptTimeoutMs, remainingBudgetMs) })
+      });
+    }
+  }
+  if (geminiProvider.isConfigured()) {
+    entries.push({
+      id: "gemini",
+      configured: true,
+      // The Gemini chain has its own internal budget/timeout handling; the
+      // chain only skips it outright when the overall budget is exhausted.
+      run: (input) => geminiProvider.generateReply(input)
+    });
+  }
+  return { entries };
+}
+function classifyIlmuFailure(err, options) {
+  if (err instanceof IlmuApiError) {
+    if (err.status === 429) {
+      if (err.billingCode === "billing.token_quota_exhausted") {
+        return { kind: "quota", cooldownMs: Math.max(options.quotaCooldownMs, options.authCooldownMs) };
+      }
+      const retryAfterMs = err.retryAfterSeconds !== void 0 ? err.retryAfterSeconds * 1e3 : void 0;
+      const base = retryAfterMs ?? options.quotaCooldownMs;
+      return { kind: "quota", cooldownMs: Math.min(base, options.quotaCooldownMaxMs) };
+    }
+    if (err.status === 402) {
+      return { kind: "quota", cooldownMs: options.quotaCooldownMs };
+    }
+    if (err.status === 401) {
+      return { kind: "auth", cooldownMs: options.authCooldownMs };
+    }
+    if (err.status === 403) {
+      return { kind: "auth", cooldownMs: options.authCooldownMs };
+    }
+    if (err.status === 404) {
+      return { kind: "auth", cooldownMs: options.authCooldownMs };
+    }
+    if (err.status === 400 || err.status === 413 || err.status === 422) {
+      return { kind: "request_bad" };
+    }
+    if (err.status === 502 && err.message === "ILMU_API_EMPTY_REPLY") {
+      return { kind: "empty" };
+    }
+    return { kind: "transient", cooldownMs: options.transientCooldownMs };
+  }
+  const message = err instanceof Error ? err.message : String(err);
+  if (message === "ILMU_API_EMPTY_REPLY") {
+    return { kind: "empty" };
+  }
+  return { kind: "transient", cooldownMs: options.transientCooldownMs };
+}
+function classifyGeminiFailure(err, options) {
+  if (err instanceof ProviderGenerationError) {
+    if (err.code === "QUOTA_EXCEEDED") return { kind: "quota", cooldownMs: options.quotaCooldownMs };
+    if (err.code === "INVALID_CREDENTIALS" || err.code === "MISSING_API_KEY") {
+      return { kind: "auth", cooldownMs: options.authCooldownMs };
+    }
+    return { kind: "transient", cooldownMs: options.transientCooldownMs };
+  }
+  const status = typeof err?.status === "number" ? err.status : 500;
+  if (status === 429) return { kind: "quota", cooldownMs: options.quotaCooldownMs };
+  if (status === 401 || status === 403) return { kind: "auth", cooldownMs: options.authCooldownMs };
+  if (status === 400 || status === 413 || status === 422) return { kind: "request_bad" };
+  return { kind: "transient", cooldownMs: options.transientCooldownMs };
+}
+function classifyFailure(id, err, options) {
+  if (id === "gemini") return classifyGeminiFailure(err, options);
+  return classifyIlmuFailure(err, options);
+}
+function sanitizeReason(kind, err) {
+  if (err instanceof IlmuApiError) {
+    return `ILMU_${err.status}${err.billingCode ? `_${err.billingCode}` : err.ilmuCode ? `_${err.ilmuCode}` : ""}`;
+  }
+  if (err instanceof ProviderGenerationError) {
+    return String(err.code);
+  }
+  return kind.toUpperCase();
+}
+async function generateReplyWithChain(input) {
+  const options = getChainOptions();
+  const chain = buildProviderChain();
+  const startedAt = Date.now();
+  for (const entry of chain.entries) {
+    if (!entry.configured) continue;
+    if (isOnCooldown(entry.id)) {
+      console.info(
+        `[ONY /api/chat] provider=${entry.id} skipped (cooldown: ${getCooldownSecondsLeft(entry.id)}s left)`
+      );
+      continue;
+    }
+    const elapsed = Date.now() - startedAt;
+    if (elapsed + LEAVE_ROOM_MS > options.overallTimeoutMs) {
+      console.info(
+        `[ONY /api/chat] provider=${entry.id} skipped (time budget nearly spent: ${elapsed}ms/${options.overallTimeoutMs}ms)`
+      );
+      continue;
+    }
+    try {
+      const remainingBudget = Math.max(1e3, options.overallTimeoutMs - elapsed);
+      const result = await entry.run(input, remainingBudget, options.attemptTimeoutMs);
+      if (!result.reply || result.reply.trim().length === 0) {
+        console.warn(`[ONY /api/chat] provider=${entry.id} returned an empty reply \u2014 moving on`);
+        continue;
+      }
+      lastSuccessfulProvider = entry.id;
+      clearCooldown(entry.id);
+      return { ...result, providerId: entry.id };
+    } catch (err) {
+      const failure = classifyFailure(entry.id, err, options);
+      const reason = sanitizeReason(kindLabel(failure.kind), err);
+      if (failure.kind === "auth") {
+        console.warn(
+          `[ONY /api/chat] provider=${entry.id} AUTH failure (${reason}) \u2014 key is invalid or not permitted; cooling down for ${Math.round((failure.cooldownMs || 0) / 1e3)}s. Check the server env config (never log the key itself).`
+        );
+        startCooldown(entry.id, failure.cooldownMs || options.authCooldownMs, "auth_failed");
+      } else if (failure.kind === "quota") {
+        console.warn(
+          `[ONY /api/chat] provider=${entry.id} QUOTA/RATE-LIMIT failure (${reason}) \u2014 cooling down for ${Math.round((failure.cooldownMs || 0) / 1e3)}s`
+        );
+        startCooldown(entry.id, failure.cooldownMs || options.quotaCooldownMs, "cooling_down");
+      } else if (failure.kind === "transient") {
+        console.info(
+          `[ONY /api/chat] provider=${entry.id} transient failure (${reason}) \u2014 short cooldown, moving on`
+        );
+        startCooldown(entry.id, failure.cooldownMs || options.transientCooldownMs, "cooling_down");
+      } else {
+        console.info(`[ONY /api/chat] provider=${entry.id} non-penalizing failure (${reason}) \u2014 moving on`);
+      }
+    }
+  }
+  const ids = chain.entries.map((e) => e.id).join(",");
+  throw new ProviderGenerationError(
+    503,
+    "MODEL_UNAVAILABLE",
+    `All providers failed or were skipped (chain: ${ids}).`,
+    true
+  );
+}
+function kindLabel(kind) {
+  return kind;
+}
+var LEAVE_ROOM_MS = 2e3;
 
 // src/server/billingConfig.ts
 var PLANS = {
@@ -2925,7 +3184,10 @@ function createApiApp() {
       modelChain: getChatModelChain(geminiProvider.getModel()),
       modelEverWorked: Boolean(workingModel),
       // ITEM: billingMode derived from the key prefix — the key is never exposed.
-      billingMode: billingHealth()
+      billingMode: billingHealth(),
+      // Provider fallback chain health (ids only — never key values or parts).
+      providers: getProviderChainHealth(),
+      lastSuccessfulProvider: getLastSuccessfulProvider()
     });
   });
   app.get("/api/auth/verify", verifyAuthToken, (req, res) => {
@@ -3093,7 +3355,8 @@ function createApiApp() {
       const language = typeof body.language === "string" && validLanguages.includes(body.language) ? body.language : "English";
       const ilmuEnabled = (process.env.AI_PROVIDER || "ilmu,gemini").toLowerCase().includes("ilmu");
       const geminiUsable = geminiProvider.isConfigured();
-      if (!ilmuProvider.isConfigured() && !geminiUsable) {
+      const chainConfigured = ilmuEnabled && ilmuProvider.isConfigured() || geminiUsable;
+      if (!chainConfigured) {
         if (safetyAction === "urgent_safety_flow") {
           return res.json(buildProtectiveCrisisResponse(language, citedResourceIds));
         }
@@ -3124,64 +3387,20 @@ function createApiApp() {
       });
       const recentSuggestionIds = Array.isArray(body.recentSuggestionIds) ? body.recentSuggestionIds.filter((id) => typeof id === "string").slice(0, 10) : [];
       try {
-        const generate = async () => {
-          const started = Date.now();
-          if (ilmuEnabled && ilmuProvider.isConfigured()) {
-            try {
-              const r = await ilmuProvider.generateReply({
-                message: rawMessage,
-                history: sanitizedHistory,
-                systemInstruction
-              });
-              return {
-                reply: r.reply,
-                model: r.model,
-                provider: "ilmu",
-                fallback: false,
-                durationMs: Date.now() - started
-              };
-            } catch (ilmuErr) {
-              const reason = ilmuErr instanceof Error ? ilmuErr.message : String(ilmuErr);
-              console.warn(
-                `[ONY /api/chat] ILMU failed (${reason}) \u2014 falling back to Gemini`
-              );
-              const r = await geminiProvider.generateReply({
-                message: rawMessage,
-                history: sanitizedHistory,
-                systemInstruction,
-                language,
-                persona,
-                memories: approvedMemories
-              });
-              return {
-                reply: r.reply,
-                model: r.model,
-                provider: "gemini",
-                fallback: true,
-                durationMs: Date.now() - started
-              };
-            }
-          }
-          const result2 = await geminiProvider.generateReply({
-            message: rawMessage,
-            history: sanitizedHistory,
-            systemInstruction,
-            language,
-            persona,
-            memories: approvedMemories
-          });
-          return {
-            reply: result2.reply,
-            model: result2.model,
-            provider: "gemini",
-            fallback: false,
-            durationMs: Date.now() - started
-          };
-        };
-        const result = await generate();
+        const started = Date.now();
+        const result = await generateReplyWithChain({
+          message: rawMessage,
+          history: sanitizedHistory,
+          systemInstruction,
+          language,
+          persona,
+          memories: approvedMemories
+        });
+        const durationMs = Date.now() - started;
         console.info(
-          `[ONY /api/chat] provider=${result.provider} model=${result.model} fallback=${result.fallback} duration=${result.durationMs}ms`
+          `[ONY /api/chat] provider=${result.providerId} model=${result.model} duration=${durationMs}ms`
         );
+        res.setHeader("X-ONY-Provider", result.providerId);
         const { cleanReply, aiSuggestions } = parseAiSuggestionsFromReply(result.reply);
         let finalReply = cleanReply || result.reply;
         if (finalRisk.riskLevel === "low") {
@@ -3211,7 +3430,7 @@ function createApiApp() {
           safetyAction,
           citedResourceIds,
           model: result.model,
-          meta: { provider: result.provider },
+          meta: { provider: result.providerId === "gemini" ? "gemini" : "ilmu" },
           recommendedVoucher: recommendedVouchers[0] || null,
           recommendedVouchers,
           copingActivity: copingActivity || null,

@@ -23,15 +23,23 @@ export interface NodeSheetProps {
 }
 
 /**
- * TASK 2: redesigned member card docked at the bottom of the map container.
- * Calm teal ONY style, 20px padding / 14px gaps. Row 1: mood orb (40px),
- * title "Member #N" (or "You") with the coarse area in muted text below,
- * info / "..." / close as 44px targets (4px gaps) on the right. Row 2: mood
- * chip. Row 3: full-width "Send a kind note" (52px, radius 14px) with a
- * one-line anonymity caption. Info toggles an animated info row ABOVE the
- * button row. Report / Block open the shared centered ConfirmDialog in the
- * OverlayLayer (alertdialog, focus trapped, 48px buttons) — never inline.
+ * A2/A3 redesign: non-modal panel docked at the bottom of the map container.
+ * Flex column [handle][header][body][action area]:
+ *   - PEEK: handle + header + mood chip + primary button (body details hidden).
+ *   - EXPANDED: adds the details body (privacy long-form + support link).
+ * Only the BODY scrolls when content exceeds max-height; the handle, header
+ * and primary button are `flex: none` so they can never be scrolled away,
+ * overlapped or clipped (root-cause fix for the squeezed sheet).
+ * Report / Block open the shared centered ConfirmDialog — never inline.
  */
+
+/** Short anonymous display id: last 4 chars of the numeric node id. */
+export function shortNodeId(id: number | string): string {
+  const raw = String(id ?? "").replace(/\D/g, "");
+  if (!raw) return "····";
+  return raw.length <= 4 ? raw : raw.slice(-4);
+}
+
 export default function NodeSheet({
   node,
   countryName,
@@ -51,23 +59,25 @@ export default function NodeSheet({
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState<"report" | "block" | null>(null);
-  // ITEM 4: my own node shows collapsed (one-line bar); another person's
-  // node always shows EXPANDED with the "Send a kind note" action visible.
-  const [collapsed, setCollapsed] = useState(isMe);
-  // The component mounts once (App renders it even with node=null, when
-  // isMe=false) — re-sync the collapse state on every node selection.
-  const collapsedForRef = useRef<{ id: string | number; isMe: boolean } | null>(null);
+  // A2: PEEK for other people's nodes too — the details body expands via the
+  // handle, a swipe up on the sheet, or the info icon.
+  const [expanded, setExpanded] = useState(false);
+  // Re-sync the expansion state on every node selection.
+  const expandedForRef = useRef<{ id: string | number; isMe: boolean } | null>(null);
   useEffect(() => {
     if (!node) return;
     const key = { id: node.id, isMe };
-    const prev = collapsedForRef.current;
+    const prev = expandedForRef.current;
     if (!prev || prev.id !== key.id || prev.isMe !== key.isMe) {
-      setCollapsed(isMe);
-      collapsedForRef.current = key;
+      setExpanded(false);
+      expandedForRef.current = key;
     }
   }, [node?.id, isMe]);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  const sheetRef = useRef<HTMLDivElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const moreBtnRef = useRef<HTMLButtonElement | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -116,12 +126,8 @@ export default function NodeSheet({
           ? "已隐藏"
           : "Hidden",
     ownTitle: language === "Bahasa Melayu" ? "Anda" : language === "中文" ? "你" : "You",
-    peerTag:
-      language === "Bahasa Melayu"
-        ? `Ahli #${node.id}`
-        : language === "中文"
-          ? `成员 #${node.id}`
-          : `Member #${node.id}`,
+    // A3: short anonymous id — "Member #063" style instead of the full number.
+    peerTag: `${isBm ? "Ahli" : isZh ? "成员" : "Member"} #${shortNodeId(node.id)}`,
     privacyInfoAria:
       language === "Bahasa Melayu"
         ? "Maklumat privasi"
@@ -134,31 +140,50 @@ export default function NodeSheet({
         : language === "中文"
           ? "更多操作"
           : "More options",
-    privacyNote:
+    // A3: ONE short line under the button (expanded section holds the long form).
+    privacyShortLine:
+      language === "Bahasa Melayu"
+        ? "Tanpa nama. Hanya wilayah luas dan mood dikongsi."
+        : language === "中文"
+          ? "匿名分享——仅公开大致地区与心情。"
+          : "Anonymous. Only the broad region and mood are shared.",
+    privacyLongNote:
       language === "Bahasa Melayu"
         ? "Hanya wilayah luas (~25 km) dan status emosi pilihan dikongsi — tiada nama atau lokasi tepat."
         : language === "中文"
           ? "仅展示模糊大区与心情状态，不保存任何个人昵称或精确位置。"
           : "Only broad regional area (~25 km) and optional mood check-in are shared.",
-    anonymityCaption:
+    expandDetailsAria:
       language === "Bahasa Melayu"
-        ? "Nota anda kekal tanpa nama — hanya kawasan luas dan mood dikongsi."
+        ? "Buka butiran"
         : language === "中文"
-          ? "留言保持匿名——仅分享大区与心情。"
-          : "Your note stays anonymous — only the broad region and mood are shared.",
+          ? "展开详情"
+          : "Expand details",
+    collapseDetailsAria:
+      language === "Bahasa Melayu"
+        ? "Tutup butiran"
+        : language === "中文"
+          ? "收起详情"
+          : "Collapse details",
+    detailsHeading:
+      language === "Bahasa Melayu"
+        ? "Perihal"
+        : language === "中文"
+          ? "详情"
+          : "Details",
     moodLabel: isBm ? "Mood" : isZh ? "心情" : "Mood",
+    nodeSettings:
+      language === "Bahasa Melayu"
+        ? "Tetapan nod"
+        : language === "中文"
+          ? "节点设置"
+          : "Node settings",
     viewSupport:
       language === "Bahasa Melayu"
         ? `Lihat Sokongan (${mySupportCount})`
         : language === "中文"
           ? `查看收到的支持 (${mySupportCount})`
           : `View Support Sent to Me (${mySupportCount})`,
-    openSetting:
-      language === "Bahasa Melayu"
-        ? "Buka tetapan"
-        : language === "中文"
-          ? "打开设置"
-          : "Open settings",
     messagesOff:
       language === "Bahasa Melayu"
         ? "Ahli ini tidak menerima mesej buat masa ini."
@@ -179,70 +204,78 @@ export default function NodeSheet({
       language === "Bahasa Melayu" ? "Batal" : language === "中文" ? "取消" : "Cancel",
     confirmReportTitle:
       language === "Bahasa Melayu"
-        ? `Laporkan Ahli #${node.id}?`
+        ? `Laporkan Ahli #${shortNodeId(node.id)}?`
         : language === "中文"
-          ? `举报成员 #${node.id}？`
-          : `Report Member #${node.id}?`,
+          ? `举报成员 #${shortNodeId(node.id)}？`
+          : `Report Member #${shortNodeId(node.id)}?`,
     confirmReportPrompt:
       language === "Bahasa Melayu"
-        ? `Laporkan Ahli #${node.id} untuk semakan?`
+        ? `Laporkan Ahli #${shortNodeId(node.id)} untuk semakan?`
         : language === "中文"
-          ? `确认举报匿名成员 #${node.id}？`
-          : `Report Member #${node.id} for moderation review?`,
+          ? `确认举报匿名成员 #${shortNodeId(node.id)}？`
+          : `Report Member #${shortNodeId(node.id)} for moderation review?`,
     confirmBlockPrompt:
       language === "Bahasa Melayu"
-        ? `Sekat Ahli #${node.id}? Mereka akan disembunyikan daripada peta dan peti masuk anda.`
+        ? `Sekat Ahli #${shortNodeId(node.id)}? Mereka akan disembunyikan daripada peta dan peti masuk anda.`
         : language === "中文"
-          ? `确认屏蔽成员 #${node.id}？屏蔽后将从地图和收件箱隐藏。`
-          : `Block Member #${node.id}? They will be hidden from your globe and inbox.`,
+          ? `确认屏蔽成员 #${shortNodeId(node.id)}？屏蔽后将从地图和收件箱隐藏。`
+          : `Block Member #${shortNodeId(node.id)}? They will be hidden from your globe and inbox.`,
     reportingBusy:
       language === "Bahasa Melayu" ? "Melaporkan…" : language === "中文" ? "举报中…" : "Reporting…",
     blockingBusy:
       language === "Bahasa Melayu" ? "Menyekat…" : language === "中文" ? "屏蔽中…" : "Blocking…",
   };
 
+  const expandToggle = () => setExpanded((v) => !v);
+
+  // A2: swipe up on the sheet expands, swipe down collapses or closes.
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touchStartRef.current = { x: t.clientX, y: t.clientY };
+  };
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || !e.changedTouches[0]) return;
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) > 48 || Math.abs(dy) < 28) return;
+    // If the body scrolled, don't hijack the gesture.
+    const body = bodyRef.current;
+    if (body && body.scrollHeight > body.clientHeight) return;
+    if (dy < 0 && !expanded) setExpanded(true);
+    else if (dy > 0 && expanded) setExpanded(false);
+    else if (dy > 0 && !expanded) onClose();
+  };
+
   return (
     <div className="globe-node-sheet-layer" role="presentation">
       <div
-        className={"globe-node-sheet" + (collapsed ? " is-collapsed" : "")}
+        ref={sheetRef}
+        className={"globe-node-sheet" + (expanded ? " is-expanded" : "")}
         role="dialog"
         aria-modal="false"
         aria-label={isMe ? (language === "Bahasa Melayu" ? "Nod tanpa nama anda" : language === "中文" ? "你的匿名节点" : "Your anonymous node") : copy.peerTag}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
       >
-        <span className={collapsed ? "globe-node-collapsed-text" : "globe-node-collapsed-text is-hidden"}>
-          {isHiddenSelf ? copy.statusHidden : copy.statusVisible} · {stateName || countryName} ·{" "}
-          {language.includes("Melayu") ? "ketik untuk butiran" : language.includes("中文") ? "点按查看详情" : "tap for details"}
-        </span>
-        {collapsed && (
-          <button
-            type="button"
-            className="globe-sheet-mini-icon"
-            onClick={onClose}
-            aria-label={copy.closeAria}
-          >
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
-          </button>
-        )}
+        {/* Drag handle: tap toggles peek/expanded; swipe gestures handled above */}
         <button
           type="button"
           className="globe-sheet-handle as-button"
-          onClick={() => setCollapsed((v) => !v)}
-          aria-expanded={!collapsed}
-          aria-label={collapsed
-            ? (language.includes("Melayu") ? "Buka butiran" : language.includes("中文") ? "展开详情" : "Expand details")
-            : (language.includes("Melayu") ? "Tutup butiran" : language.includes("中文") ? "收起详情" : "Collapse details")}
+          onClick={expandToggle}
+          aria-expanded={expanded}
+          aria-label={expanded ? copy.collapseDetailsAria : copy.expandDetailsAria}
         />
-        {/* ITEM 4: collapsed shows one summary line; expanded shows the card. */}
-        <div className={collapsed ? "globe-node-body is-hidden" : "globe-node-body"}>
-        {/* Row 1: mood orb + title with muted area below — 44px targets right */}
+
+        {/* Header: flex none — never scrolls, never overlapped */}
         <div className="globe-sheet-top-row">
           <span className={`globe-sheet-mood-orb mood-${node.moodGlow}`} aria-hidden="true" />
           <div className="globe-sheet-title-group">
             <span className="globe-sheet-title">
-              {isMe ? copy.ownTitle : copy.peerTag}
-              {isMe && (isHiddenSelf ? ` · ${copy.statusHidden}` : ` · ${copy.statusVisible}`)}
+              {isMe
+                ? copy.ownTitle + (isHiddenSelf ? ` · ${copy.statusHidden}` : ` · ${copy.statusVisible}`)
+                : copy.peerTag}
             </span>
             <span className="globe-sheet-area">{regionLine}</span>
           </div>
@@ -250,8 +283,11 @@ export default function NodeSheet({
           <div className="globe-sheet-top-icons">
             <button
               type="button"
-              className={`globe-sheet-mini-icon ${privacyOpen ? "active" : ""}`}
-              onClick={() => setPrivacyOpen((prev) => !prev)}
+              className={`globe-sheet-mini-icon ${privacyOpen || expanded ? "active" : ""}`}
+              onClick={() => {
+                if (!expanded) setExpanded(true);
+                setPrivacyOpen((prev) => !prev);
+              }}
               aria-expanded={privacyOpen}
               aria-label={copy.privacyInfoAria}
               title={copy.privacyInfoAria}
@@ -323,7 +359,7 @@ export default function NodeSheet({
           </div>
         </div>
 
-        {/* Row 2: mood chip ("Mood: Okay") on the left */}
+        {/* A3: ONE mood chip; region stays in the header (no duplicate chip) */}
         <div className="globe-sheet-mood-row">
           <span className={`globe-mood-chip mood-${node.moodGlow}`}>
             <i className="globe-mood-chip-dot" aria-hidden="true" />
@@ -331,15 +367,27 @@ export default function NodeSheet({
           </span>
         </div>
 
-        {/* Info row (animated height) above the button row */}
+        {/* Scrollable BODY (details only) — the only element that may scroll */}
         <div
-          className={"globe-sheet-info-row" + (privacyOpen ? " is-open" : "")}
-          aria-hidden={!privacyOpen}
+          ref={bodyRef}
+          className={"globe-node-body" + (expanded ? " is-open" : "")}
+          aria-hidden={!expanded}
         >
-          <p className="globe-sheet-info-text">{copy.privacyNote}</p>
+          {/* Privacy long-form lives HERE, not in the tinted box under the button */}
+          <p className="globe-node-body-heading">{copy.detailsHeading}</p>
+          <p className="globe-sheet-info-text">{copy.privacyLongNote}</p>
+          {!isMe && node.acceptsMessages && (
+            <p className="globe-node-body-note">
+              {language === "Bahasa Melayu"
+                ? "Nota anda dihantar tanpa nama dan tiada siapa dapat melihat lokasi tepat anda."
+                : language === "中文"
+                  ? "您的留言将匿名发送，任何人都无法看到您的精确位置。"
+                  : "Your note is sent anonymously and nobody can see your exact location."}
+            </p>
+          )}
         </div>
 
-        {/* Row 3: full-width primary action */}
+        {/* Action area: flex none — the primary button is ALWAYS fully visible */}
         <div className="globe-sheet-compact-actions">
           {isMe ? (
             <>
@@ -355,8 +403,11 @@ export default function NodeSheet({
                 className="btn btn-secondary globe-sheet-compact-btn"
                 onClick={onOpenVisibilitySetting}
               >
-                {copy.openSetting}
+                {copy.nodeSettings}
               </button>
+              <p className="globe-sheet-privacy-line">
+                {isHiddenSelf ? copy.statusHidden : copy.statusVisible} · {copy.privacyShortLine}
+              </p>
             </>
           ) : (
             <>
@@ -374,19 +425,16 @@ export default function NodeSheet({
                   {node.acceptsMessages ? copy.sendKindNote : copy.messagesOff}
                 </span>
               </button>
-              <p className="globe-sheet-anonymity-caption">{copy.anonymityCaption}</p>
-              {!node.acceptsMessages && (
-                <p className="globe-sheet-messages-off-note">{copy.messagesOff}</p>
-              )}
+              {/* A3: ONE short privacy line under the button, no tinted box,
+                  no duplicate sentences. */}
+              <p className="globe-sheet-privacy-line">{copy.privacyShortLine}</p>
             </>
           )}
         </div>
-        </div>
       </div>
 
-      {/* TASK 2: Report / Block confirmation — shared centered dialog in the
-          OverlayLayer (alertdialog, focus trapped, two equal 48px buttons),
-          never squeezed inside the card. */}
+      {/* Report / Block confirmation — shared centered dialog in the
+          OverlayLayer (alertdialog, focus trapped, 48px buttons). */}
       {confirmAction && !isMe && node && (
         <ConfirmDialog
           open

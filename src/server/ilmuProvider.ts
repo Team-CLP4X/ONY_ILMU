@@ -1,29 +1,38 @@
 // ILMU API chat provider (OpenAI-compatible).
 // https://docs.ilmu.ai — base URL https://api.ilmu.ai/v1
 //
-// The API key is read ONLY from the ILMU_API_KEY environment variable on the
-// server. It must never appear in client code, the repo, logs, or api/index.js.
+// The API keys are read ONLY from the ILMU_API_KEY_1 / ILMU_API_KEY_2 (or the
+// legacy single ILMU_API_KEY, treated as key 1) environment variables on the
+// server. They must never appear in client code, the repo, logs, or api/index.js.
 //
 // Error handling follows the documented rules:
 // - All errors use the OpenAI envelope {error: {message, type, param, code}}.
 // - 429 with x-ilmu-error-code: billing.token_quota_exhausted must NOT be
-//   retried (monthly quota exhausted) — treated as provider-down so the
-//   caller falls through to the fallback provider.
-// - 429 rate_limit.exceeded → honor Retry-After briefly; otherwise fall back.
+//   retried (monthly quota exhausted) — the provider chain puts that key on a
+//   cooldown and moves on.
+// - 429 rate_limit.exceeded carries Retry-After (seconds); the chain honors it
+//   when computing the cooldown, capped.
+// - 402 (billing.no_allocation / insufficient_quota) is a billing error.
 // - Non-streaming requests are cut off at ~110s server-side; we cap well below.
 
 import type { ServerChatProvider, GenerateReplyResult, GenerateReplyInput } from "./geminiProvider.ts";
 
 const ILMU_DEFAULT_MODEL = "ilmu-v3.1";
-const ILMU_TIMEOUT_MS = 8_000;
+const ILMU_DEFAULT_TIMEOUT_MS = 8_000;
 
-export function getIlmuApiKey(): string | undefined {
-  const key = process.env.ILMU_API_KEY?.trim();
-  return key && key.startsWith("sk-") ? key : undefined;
+export type IlmuKeySlot = 1 | 2;
+
+export function getIlmuApiKey(slot: IlmuKeySlot = 1): string | undefined {
+  const names = slot === 1 ? ["ILMU_API_KEY_1", "ILMU_API_KEY"] : ["ILMU_API_KEY_2"];
+  for (const name of names) {
+    const key = process.env[name]?.trim();
+    if (key && key.startsWith("sk-")) return key;
+  }
+  return undefined;
 }
 
 export function getIlmuBaseUrl(): string {
-  const base = process.env.ILMU_BASE_URL?.trim();
+  const base = process.env.ILMU_API_BASE_URL?.trim() || process.env.ILMU_BASE_URL?.trim();
   return base || "https://api.ilmu.ai/v1";
 }
 
@@ -33,8 +42,38 @@ export function getIlmuModel(): string {
   return model && !model.startsWith("sk-") ? model : ILMU_DEFAULT_MODEL;
 }
 
+export function getIlmuAttemptTimeoutMs(): number {
+  const raw = parseInt(process.env.ILMU_ATTEMPT_TIMEOUT_MS || "", 10);
+  return Number.isFinite(raw) && raw >= 1_000 && raw <= 30_000 ? raw : ILMU_DEFAULT_TIMEOUT_MS;
+}
+
+/**
+ * Structured ILMU failure. Carries only sanitized fields — never the API key,
+ * never the request body or message text. The message keeps the historical
+ * `ILMU_API_ERROR_<status>` shape so existing logs/tests keep matching.
+ */
+export class IlmuApiError extends Error {
+  readonly status: number;
+  readonly ilmuCode?: string;
+  readonly billingCode?: string;
+  readonly retryAfterSeconds?: number;
+
+  constructor(
+    status: number,
+    message: string,
+    fields?: { ilmuCode?: string; billingCode?: string; retryAfterSeconds?: number },
+  ) {
+    super(message);
+    this.name = "IlmuApiError";
+    this.status = status;
+    this.ilmuCode = fields?.ilmuCode;
+    this.billingCode = fields?.billingCode;
+    this.retryAfterSeconds = fields?.retryAfterSeconds;
+  }
+}
+
 interface IlmuErrorResponse {
-  error?: { message?: string; type?: string; code?: string | null };
+  error?: { message?: string; type?: string; param?: string | null; code?: string | null };
 }
 
 interface IlmuChatResponse {
@@ -42,20 +81,26 @@ interface IlmuChatResponse {
 }
 
 export class IlmuChatProvider implements ServerChatProvider {
-  readonly providerName = "ILMU API";
+  constructor(
+    private readonly slot: IlmuKeySlot,
+    readonly providerName = `ILMU API (key ${slot})`,
+  ) {}
 
   isConfigured(): boolean {
-    return Boolean(getIlmuApiKey());
+    return Boolean(getIlmuApiKey(this.slot));
   }
 
   getModel(): string {
     return getIlmuModel();
   }
 
-  async generateReply(input: GenerateReplyInput): Promise<GenerateReplyResult> {
-    const apiKey = getIlmuApiKey();
+  async generateReply(
+    input: GenerateReplyInput,
+    opts?: { timeoutMs?: number },
+  ): Promise<GenerateReplyResult> {
+    const apiKey = getIlmuApiKey(this.slot);
     if (!apiKey) {
-      throw new Error("ILMU_API_KEY is not configured on the server.");
+      throw new IlmuApiError(503, `ILMU_API_KEY_${this.slot} is not configured on the server.`);
     }
 
     const messages = [
@@ -67,8 +112,14 @@ export class IlmuChatProvider implements ServerChatProvider {
       { role: "user", content: input.message },
     ];
 
+    // Attempt cap: env-configurable default, never more than the caller's
+    // remaining chain budget.
+    const attemptTimeoutMs = Math.max(
+      1_000,
+      Math.min(opts?.timeoutMs ?? getIlmuAttemptTimeoutMs(), getIlmuAttemptTimeoutMs()),
+    );
     const controller = new AbortController();
-    const timeoutHandle = setTimeout(() => controller.abort(), ILMU_TIMEOUT_MS);
+    const timeoutHandle = setTimeout(() => controller.abort(), attemptTimeoutMs);
 
     try {
       const response = await fetch(`${getIlmuBaseUrl()}/chat/completions`, {
@@ -88,42 +139,54 @@ export class IlmuChatProvider implements ServerChatProvider {
       });
 
       if (!response.ok) {
-        const billingCode = response.headers.get("x-ilmu-error-code");
-        let code = "ILMU_ERROR";
-        let message = "ILMU API request failed.";
+        const billingCode = response.headers.get("x-ilmu-error-code") || undefined;
+        const retryAfterRaw = response.headers.get("retry-after");
+        const retryAfterSeconds =
+          retryAfterRaw && Number.isFinite(Number(retryAfterRaw)) ? Number(retryAfterRaw) : undefined;
+        let code: string | undefined;
         try {
           const body = (await response.json()) as IlmuErrorResponse;
-          message = body.error?.message || message;
-          code = body.error?.code || code;
+          code = body.error?.code || undefined;
         } catch {
           // non-JSON error body — keep defaults
         }
-        // Any ILMU failure (429 incl. billing, 5xx, 401/402/403/404) falls
-        // through to the Gemini fallback chain. Retry-After is deliberately
-        // not honored: the /api/chat budget is too small to wait.
-        throw new Error(
-          `ILMU_API_ERROR_${response.status}${code && code !== "ILMU_ERROR" ? ` code=${code}` : ""}${billingCode ? ` billing=${billingCode}` : ""}`,
+        throw new IlmuApiError(
+          response.status,
+          `ILMU_API_ERROR_${response.status}${code ? ` code=${code}` : ""}${billingCode ? ` billing=${billingCode}` : ""}`,
+          { ilmuCode: code, billingCode, retryAfterSeconds },
         );
       }
 
       const body = (await response.json()) as IlmuChatResponse;
       const reply = body.choices?.[0]?.message?.content?.trim();
       if (!reply) {
-        console.warn("[ONY /api/chat] ILMU returned an empty reply — falling back to Gemini");
-        throw new Error("ILMU_API_EMPTY_REPLY");
+        console.warn(
+          `[ONY /api/chat] ilmu-${this.slot} returned an empty reply — moving to next provider`,
+        );
+        throw new IlmuApiError(502, "ILMU_API_EMPTY_REPLY");
       }
 
       return { reply, model: `${getIlmuModel()} (ILMU)` };
     } catch (err: unknown) {
-      if (err instanceof Error && err.name === "AbortError") {
-        console.warn(`[ONY /api/chat] ILMU timed out after ${ILMU_TIMEOUT_MS}ms — falling back to Gemini`);
-        throw new Error("ILMU_API_TIMEOUT");
+      if (err instanceof IlmuApiError) {
+        throw err;
       }
-      throw err;
+      if (err instanceof Error && err.name === "AbortError") {
+        console.warn(
+          `[ONY /api/chat] ilmu-${this.slot} timed out after ${attemptTimeoutMs}ms — moving to next provider`,
+        );
+        throw new IlmuApiError(504, "ILMU_API_TIMEOUT");
+      }
+      // Network-level failure (fetch rejected before a response arrived).
+      console.warn(
+        `[ONY /api/chat] ilmu-${this.slot} network error — moving to next provider`,
+      );
+      throw new IlmuApiError(0, "ILMU_API_NETWORK_ERROR");
     } finally {
       clearTimeout(timeoutHandle);
     }
   }
 }
 
-export const ilmuProvider: IlmuChatProvider = new IlmuChatProvider();
+/** Legacy single-key export: slot 1 (ILMU_API_KEY_1 or legacy ILMU_API_KEY). */
+export const ilmuProvider: IlmuChatProvider = new IlmuChatProvider(1);
