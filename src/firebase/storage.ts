@@ -184,7 +184,69 @@ function validateUploadPayload(blob: Blob): string {
 }
 
 /**
+ * Firestore has a 1 MiB per-document limit. Base64 encoding adds ~33%, so an
+ * embedded image must stay under this raw size to fit a page document.
+ */
+export const MAX_EMBEDDED_IMAGE_BYTES = 640 * 1024;
+
+/**
+ * Compresses an image and returns it as a data: URL suitable for embedding
+ * directly in a Firestore document (the journal `photos[]` array). Falls back
+ * to progressively smaller dimensions/quality until the payload fits.
+ * Throws if even the smallest fallback exceeds the embed budget.
+ */
+export async function compressImageToDataUrl(
+  input: Blob | File,
+  maxDimension = 1000,
+): Promise<string> {
+  if (typeof document === "undefined") {
+    throw new Error("Image embedding requires a browser environment.");
+  }
+
+  // Progressive fallback: try the requested size, then shrink until it fits
+  // the 1 MiB Firestore document budget (base64 adds ~33%).
+  const attempts: { dim: number; quality: number; type: string }[] = [
+    { dim: maxDimension, quality: 0.8, type: "image/webp" },
+    { dim: 720, quality: 0.72, type: "image/webp" },
+    { dim: 560, quality: 0.66, type: "image/webp" },
+    { dim: 480, quality: 0.6, type: "image/jpeg" },
+    { dim: 400, quality: 0.55, type: "image/jpeg" },
+  ];
+
+  let lastError = "";
+  for (const attempt of attempts) {
+    const { blob } = await compressImageBlob(input, attempt.dim, attempt.quality);
+    // compressImageBlob keeps PNG input as PNG; for embedding always accept
+    // whatever it produced, but respect the budget.
+    if (blob.size <= MAX_EMBEDDED_IMAGE_BYTES) {
+      return await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("Unable to read the compressed image."));
+        reader.readAsDataURL(blob);
+      });
+    }
+    lastError = `${Math.round(blob.size / 1024)} KB`;
+  }
+  throw new Error(
+    `This image is too detailed to embed (${lastError} at the smallest setting). Try a simpler image or enable Firebase Storage.`,
+  );
+}
+
+// Uploads to Firebase Storage fail on projects without a provisioned bucket
+// (404 Not Found) — and the SDK often hides the server body entirely (CORS),
+// surfacing only storage/unknown. Rather than guess the cause, journal-photo
+// uploads treat ANY Storage failure as "embed instead" (see uploadUserMedia).
+
+/**
  * Uploads private user media to `users/{uid}/{folder}/{id}.{ext}` and returns the HTTPS download URL.
+ *
+ * Journal photos (`folder === "journals"`) FALL BACK to a base64 data URL
+ * (embeddable in the Firestore page document) whenever the Storage upload
+ * fails for any reason — the project may have no bucket provisioned, or the
+ * bucket/API may be unreachable. The returned `url` is then a
+ * `data:image/...` string that the journal page stores in `photos[]`
+ * — rendering and saving work unchanged, with no Storage dependency.
  */
 export async function uploadUserMedia(
   uid: string,
@@ -211,12 +273,26 @@ export async function uploadUserMedia(
   const storagePath = `users/${cleanUid}/${folder}/${generateMediaId()}.${ext}`;
   const storageRef = ref(storage, storagePath);
 
-  await uploadBytes(storageRef, uploadBlob, {
+  const uploadResult = await uploadBytes(storageRef, uploadBlob, {
     contentType,
     cacheControl: "public, max-age=31536000",
   }).catch((err: unknown) => {
+    // Journal photos: if Storage is not usable on this project (missing
+    // bucket, blocked API, CORS-hidden errors), fall back to embedding the
+    // compressed image as a data URL in the page document. Journal photos
+    // are owner-private single-doc data, so embedding is safe — unlike
+    // avatars/feedback which need a real URL and must fail loudly.
+    if (folder === "journals") {
+      return null;
+    }
     throw new Error(describeStorageError(err));
   });
+
+  if (uploadResult === null) {
+    const dataUrl = await compressImageToDataUrl(input, options?.maxDimension ?? 1000);
+    const mime = dataUrl.slice(5, dataUrl.indexOf(";")) || "image/webp";
+    return { url: dataUrl, path: `users/${cleanUid}/journals/embedded`, contentType: mime };
+  }
 
   const url = await getDownloadURL(storageRef).catch((err: unknown) => {
     throw new Error(describeStorageError(err));
