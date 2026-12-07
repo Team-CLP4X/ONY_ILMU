@@ -31,3 +31,106 @@ Node 22+. package.json declares `"engines": { "node": "22.x" }`; the Vercel
 function must run on Node 22.x (set in the Vercel project settings, or
 honored from engines on new projects). The esbuild API bundle targets
 `node22` to match.
+
+## AI provider fallback chain (`/api/chat`)
+
+Chat replies run through an ordered fallback chain:
+
+```
+ilmu-1 (ILMU_API_KEY_1) -> ilmu-2 (ILMU_API_KEY_2) -> gemini (GEMINI_API_KEY)
+```
+
+- `AI_PROVIDER=gemini` disables the ILMU keys entirely (Gemini only).
+  Default is `ilmu,gemini`. Keys that are not set are simply skipped — the
+  chain runs with whatever is configured.
+- The legacy single-key name `ILMU_API_KEY` still works and is treated as
+  key 1 (ilmu-1) for backward compatibility.
+- Each attempt has its own timeout and one overall budget keeps the whole
+  chain inside Vercel's 60s function limit with room to spare; remaining
+  providers are skipped when the budget is nearly spent.
+- Failure classification per ILMU's documented error format
+  (https://docs.ilmu.ai/docs/reference/errors):
+  - **429 rate limit** (`x-ilmu-error-code: rate_limit.exceeded`, honor
+    `Retry-After`) → key cooldown, default 10 min (Retry-After when given,
+    capped).
+  - **429 quota exhausted** (`billing.token_quota_exhausted`, monthly) →
+    long cooldown (retrying within the hour cannot succeed).
+  - **402 / 401 / 403** (billing or auth) → 1h cooldown and a warning log.
+  - **timeout / 5xx / network** → 30s cooldown.
+  - **empty reply** → move on, no cooldown.
+  - **400/413/422 caused by the request** → next provider is tried once; the
+    key is never penalized.
+- Cooldown state is **in-memory per server instance** (see below).
+- Keys are never logged. Log lines and the health endpoint use the ids
+  `ilmu-1`, `ilmu-2`, `gemini` only.
+- `/api/health` reports, per provider: `configured`, `state`
+  (`ready`/`cooling_down`/`auth_failed`/`not_configured`), `retryAfterSeconds`,
+  plus `lastSuccessfulProvider`. No key values (or parts of them) anywhere.
+- The provider that answered is returned in the `X-ONY-Provider` response
+  header, never in user-visible text.
+- Crisis safety is unchanged and never waits on the chain: the regex layer,
+  helpline responses and the "no vouchers during elevated/urgent risk" rule
+  behave exactly as before; if every provider fails, the localized
+  (English/Malay/Chinese) safe fallback with helplines is returned.
+
+### Environment variables
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `ILMU_API_KEY_1` | ILMU key A | — |
+| `ILMU_API_KEY_2` | ILMU key B | — |
+| `ILMU_API_KEY` | Legacy single key (treated as key A) | — |
+| `ILMU_API_BASE_URL` | ILMU API base (also honors legacy `ILMU_BASE_URL`) | `https://api.ilmu.ai/v1` |
+| `ILMU_MODEL` | ILMU model name | `ilmu-v3.1` |
+| `GEMINI_API_KEY` | Gemini fallback key | — |
+| `AI_PROVIDER` | `ilmu,gemini` (default) or `gemini` (ILMU off) | `ilmu,gemini` |
+| `AI_CHAIN_TOTAL_TIMEOUT_MS` | Total chain budget | 40000 |
+| `AI_CHAIN_ATTEMPT_TIMEOUT_MS` | Per-attempt timeout | 9000 |
+| `AI_QUOTA_COOLDOWN_MS` | 429-rate-limit cooldown | 600000 (10 min) |
+| `AI_QUOTA_COOLDOWN_MAX_MS` | Cap for Retry-After-driven cooldowns | 3600000 |
+| `AI_AUTH_COOLDOWN_MS` | 401/403 cooldown | 3600000 (1 h) |
+| `AI_TRANSIENT_COOLDOWN_MS` | timeout/5xx cooldown | 30000 (30 s) |
+
+### Rotating a key
+
+1. Create the new key in the ILMU dashboard (`docs.ilmu.ai/docs/admin/api-keys`).
+2. In Vercel, set the new value on the env var it replaces (`ILMU_API_KEY_1`
+   or `ILMU_API_KEY_2`) and redeploy. Nothing else changes — the chain picks
+   up keys per request.
+3. If a key was revoked (401s), no action is needed to keep chat working:
+   the chain puts it on a 1h cooldown and answers with the other providers.
+4. To test locally with real keys:
+   `node scripts/test-provider-chain.mjs` (reads keys from your environment;
+   never prints them).
+
+### Why cooldown state is per-instance (not shared)
+
+Cooldown state lives in an in-memory map. On Vercel, each warm serverless
+instance has its own map, so instance X may still send traffic to a key that
+instance Y has already placed on cooldown. This is deliberate:
+
+- Sharing via Firestore (a tiny `providerCooldowns` doc) is *possible* but was
+  **not implemented**: every chat request would gain a Firestore read + write
+  (latency and cost inside a latency-sensitive, quota-funded budget), and a
+  Firestore outage or slow write could then degrade or break chat itself.
+  Cooldowns are an optimization, not a correctness requirement — the chain
+  already tolerates a failed key per request.
+- A stale/shared cache also risks the opposite failure: an instance reading a
+  cooldown that was set by an old, since-replaced key would skip a healthy
+  provider.
+- The impact of per-instance state is bounded: at worst, a failing key
+  receives one extra request per warm instance per cooldown window (a few
+  extra 429s), then every instance cools it down independently.
+
+Given that trade-off, the in-memory design keeps chat simple and safe; the
+docs section records the decision so it can be revisited if instance count
+and 429 volume ever make sharing worthwhile (Firestore doc or edge cache
+would both fit behind the same `getProviderChainHealth` interface).
+
+## Tests
+
+- `pnpm exec tsx tests/providerChain.test.ts` — the fallback chain itself
+  (17 cases, mocked HTTP, includes crisis + secret-leak audits).
+- `pnpm exec tsx tests/crisisDetection.test.ts` — the regex crisis layer.
+- `pnpm exec tsx tests/ilmuProvider.test.ts` / `tests/providerLogging.test.ts`
+  — provider-level behavior and log hygiene.

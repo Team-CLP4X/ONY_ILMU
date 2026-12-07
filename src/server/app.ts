@@ -38,6 +38,11 @@ import { riskClassifier, shouldRunSecondPass } from "./riskClassifier.ts";
 import { buildCrisisHelplineBlock } from "../data/helplines.ts";
 import { ilmuProvider } from "./ilmuProvider.ts";
 import {
+  generateReplyWithChain,
+  getProviderChainHealth,
+  getLastSuccessfulProvider,
+} from "./providerChain.ts";
+import {
   handleCheckout,
   handleWebhook,
   handlePortal,
@@ -248,6 +253,9 @@ export function createApiApp() {
       modelEverWorked: Boolean(workingModel),
       // ITEM: billingMode derived from the key prefix — the key is never exposed.
       billingMode: billingHealth(),
+      // Provider fallback chain health (ids only — never key values or parts).
+      providers: getProviderChainHealth(),
+      lastSuccessfulProvider: getLastSuccessfulProvider(),
     });
   });
 
@@ -448,12 +456,13 @@ export function createApiApp() {
           ? body.language
           : "English";
 
-      // Provider selection: ILMU first when configured and AI_PROVIDER allows
-      // it, Gemini chain as the fallback. Crisis detection has already run and
-      // does NOT depend on which provider replies.
+      // Provider selection: ordered fallback chain ilmu-1 -> ilmu-2 -> gemini
+      // (AI_PROVIDER can disable the ILMU keys entirely). Crisis detection has
+      // already run and does NOT depend on which provider replies.
       const ilmuEnabled = (process.env.AI_PROVIDER || "ilmu,gemini").toLowerCase().includes("ilmu");
       const geminiUsable = geminiProvider.isConfigured();
-      if (!ilmuProvider.isConfigured() && !geminiUsable) {
+      const chainConfigured = (ilmuEnabled && ilmuProvider.isConfigured()) || geminiUsable;
+      if (!chainConfigured) {
         if (safetyAction === "urgent_safety_flow") {
           return res.json(buildProtectiveCrisisResponse(language, citedResourceIds));
         }
@@ -508,74 +517,26 @@ export function createApiApp() {
         : [];
 
       try {
-        // ILMU first (fast 8s cap), Gemini chain second — both inside the same
-        // overall /api/chat budget. generateReplyToResult normalizes the shape.
-        const generate = async (): Promise<{
-          reply: string;
-          model: string;
-          provider: "ilmu" | "gemini";
-          fallback: boolean;
-          durationMs: number;
-        }> => {
-          const started = Date.now();
-          if (ilmuEnabled && ilmuProvider.isConfigured()) {
-            try {
-              const r = await ilmuProvider.generateReply({
-                message: rawMessage,
-                history: sanitizedHistory,
-                systemInstruction,
-              });
-              return {
-                reply: r.reply,
-                model: r.model,
-                provider: "ilmu",
-                fallback: false,
-                durationMs: Date.now() - started,
-              };
-            } catch (ilmuErr) {
-              // Log the failure reason without secrets: HTTP status or error code only.
-              const reason = ilmuErr instanceof Error ? ilmuErr.message : String(ilmuErr);
-              console.warn(
-                `[ONY /api/chat] ILMU failed (${reason}) — falling back to Gemini`,
-              );
-              const r = await geminiProvider.generateReply({
-                message: rawMessage,
-                history: sanitizedHistory,
-                systemInstruction,
-                language,
-                persona,
-                memories: approvedMemories,
-              });
-              return {
-                reply: r.reply,
-                model: r.model,
-                provider: "gemini",
-                fallback: true,
-                durationMs: Date.now() - started,
-              };
-            }
-          }
-          const result = await geminiProvider.generateReply({
-            message: rawMessage,
-            history: sanitizedHistory,
-            systemInstruction,
-            language,
-            persona,
-            memories: approvedMemories,
-          });
-          return {
-            reply: result.reply,
-            model: result.model,
-            provider: "gemini",
-            fallback: false,
-            durationMs: Date.now() - started,
-          };
-        };
-
-        const result = await generate();
+        // Ordered chain: ilmu-1 -> ilmu-2 -> gemini, per-key timeouts and
+        // cooldowns inside one overall budget (see providerChain.ts). The
+        // chain returns the first success and the provider id that answered.
+        const started = Date.now();
+        const result = await generateReplyWithChain({
+          message: rawMessage,
+          history: sanitizedHistory,
+          systemInstruction,
+          language,
+          persona,
+          memories: approvedMemories,
+        });
+        const durationMs = Date.now() - started;
         console.info(
-          `[ONY /api/chat] provider=${result.provider} model=${result.model} fallback=${result.fallback} duration=${result.durationMs}ms`,
+          `[ONY /api/chat] provider=${result.providerId} model=${result.model} duration=${durationMs}ms`,
         );
+
+        // Which provider answered — response header only, never user-visible
+        // text, never key material.
+        res.setHeader("X-ONY-Provider", result.providerId);
 
         const { cleanReply, aiSuggestions } = parseAiSuggestionsFromReply(result.reply);
         let finalReply = cleanReply || result.reply;
@@ -617,7 +578,7 @@ export function createApiApp() {
           safetyAction,
           citedResourceIds,
           model: result.model,
-          meta: { provider: result.provider },
+          meta: { provider: result.providerId === "gemini" ? "gemini" : "ilmu" },
           recommendedVoucher: recommendedVouchers[0] || null,
           recommendedVouchers,
           copingActivity: copingActivity || null,

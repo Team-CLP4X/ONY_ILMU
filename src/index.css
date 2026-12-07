@@ -13984,9 +13984,11 @@ input, textarea, select {
 .globe-node-sheet {
   pointer-events: auto;
   width: 100%;
-  /* max ~45% of the screen; content scrolls inside if longer */
-  max-height: min(45dvh, 420px);
-  overflow-y: auto;
+  /* A2: max 60% of the space above the bottom nav. Only .globe-node-body
+     scrolls — the handle, header and primary button are flex:none so they
+     can never be scrolled away, overlapped or clipped. */
+  max-height: 60dvh;
+  overflow: hidden;
   overscroll-behavior: contain;
   border-radius: 24px 24px 0 0;
   background: var(--theme-surface-elevated);
@@ -14029,6 +14031,7 @@ input, textarea, select {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex: 0 0 auto;
 }
 
 .globe-sheet-status-group {
@@ -14339,7 +14342,7 @@ input, textarea, select {
   }
   .globe-node-sheet {
     width: 100%;
-    max-height: min(44%, 250px);
+    max-height: 60dvh;
   }
 }
 
@@ -22673,12 +22676,13 @@ input, textarea, select {
 }
 
 
-/* Node sheet content rows: cleaner hierarchy */
+/* A2: mood chip row — visible in PEEK and EXPANDED */
 .globe-sheet-mood-row {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+  flex: 0 0 auto;
 }
 .globe-mood-chip {
   display: inline-flex;
@@ -22732,14 +22736,6 @@ input, textarea, select {
   outline: 2px solid var(--theme-primary);
   outline-offset: 2px;
 }
-.globe-sheet-messages-off-note {
-  width: 100%;
-  margin: 0;
-  font-size: calc(11.5px * var(--font-scale));
-  color: var(--theme-text-secondary);
-  text-align: center;
-}
-
 /* Landscape: keep the sheet short so the map stays visible */
 @media (orientation: landscape) and (max-height: 500px) {
   .globe-node-sheet {
@@ -24228,6 +24224,35 @@ input, textarea, select {
 }
 
 /* ITEM 4: collapsible docked card */
+/* A2: the BODY is the only scrollable region (peek hides it entirely). */
+.globe-node-body {
+  display: none;
+}
+.globe-node-body.is-open {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 2px;
+  border-top: 1px solid var(--theme-border);
+}
+.globe-node-body-heading {
+  margin: 0;
+  font-size: calc(12px * var(--font-scale));
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--theme-text-secondary);
+}
+.globe-node-body-note {
+  margin: 0;
+  font-size: calc(12px * var(--font-scale));
+  line-height: 1.45;
+  color: var(--theme-text-secondary);
+}
 .globe-node-body.is-hidden {
   display: none;
 }
@@ -24273,11 +24298,12 @@ input, textarea, select {
   border-radius: 999px;
   background: var(--theme-border);
 }
-/* ITEM 5: X visible in the collapsed one-line bar */
-.globe-node-sheet.is-collapsed .globe-sheet-mini-icon {
-  display: grid;
-  place-items: center;
-  flex: none;
+/* A2: expansion arrow on the handle */
+.globe-sheet-handle.as-button::after {
+  background: var(--theme-text-secondary);
+}
+.globe-node-sheet.is-expanded .globe-sheet-handle.as-button::after {
+  transform: translate(-50%, -50%) rotate(180deg);
 }
 
 /* ITEM 6: canvas fills the scroll container so the scene adapts to the
@@ -24675,12 +24701,15 @@ input, textarea, select {
   .globe-sheet-info-row { transition: none; }
 }
 
-/* Row 3: full-width primary button, 52px, radius 14px + caption */
+/* A2: action area is flex:none — the primary button is always fully visible
+   above the bottom nav, never overlapped by the scrolling body. */
 .globe-sheet-compact-actions {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   align-items: stretch;
+  flex: 0 0 auto;
+  padding-top: 4px;
 }
 button.globe-send-note-btn,
 .globe-node-sheet .globe-send-note-btn {
@@ -24689,16 +24718,15 @@ button.globe-send-note-btn,
   /* beat the global `button.btn { min-height: calc(36px * ...) }` */
   flex: 0 0 auto;
 }
-.globe-sheet-anonymity-caption {
+.globe-sheet-privacy-line {
+  /* A3: one short line under the button. Wraps naturally (2 lines max at
+     360px + largest font) instead of ellipsizing mid-sentence. */
   margin: 0;
   text-align: center;
-  font-size: calc(11.5px * var(--font-scale));
-  line-height: 1.4;
+  font-size: calc(11px * var(--font-scale));
+  line-height: 1.35;
   color: var(--theme-text-secondary);
-  /* one line: ellipsize on the narrowest screens */
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex: 0 0 auto;
 }
 /* Own-node secondary buttons keep 44px+ targets and stack full-width */
 .globe-node-sheet .globe-sheet-compact-btn {

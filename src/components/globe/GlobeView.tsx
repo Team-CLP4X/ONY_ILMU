@@ -172,6 +172,22 @@ export default function GlobeView({
     return () => mq.removeEventListener("change", update);
   }, []);
 
+  // A5: when a node is selected, hide that node's own map label — the sheet
+  // header shows the region already, and the label would collide with the
+  // selected marker's pulsing ring.
+  const labelHiddenById = useMemo(() => {
+    const set = new Set<string>();
+    if (selectedNodeId == null) return set;
+    for (const it of itemsRef.current) {
+      if (it.kind === "node" && it.user.id === selectedNodeId) {
+        set.add(`lbl_s_${it.key}`);
+        set.add(`lbl_c_${it.key}`);
+        set.add(`lbl_n_${it.user.id}`);
+      }
+    }
+    return set;
+  }, [selectedNodeId, items]);
+
   const paletteColors = useMemo(
     () => ({
       oceanColor: tokens.globeOcean,
@@ -224,9 +240,21 @@ export default function GlobeView({
 
     const nextLabels: LabelProjection[] = [];
     // Simple collision avoidance: reserved zone for the status card at the
-    // bottom; country labels outrank state labels; no two labels overlap.
+    // bottom; MARKER positions (incl. the "You" node) are reserved so labels
+    // never run through them (A5); country labels outrank state labels.
     const occupied: { x0: number; y0: number; x1: number; y1: number }[] = [];
     const cardZone = { x0: 0, y0: height - 190, x1: width, y1: height };
+    for (const m of nextMarkers) {
+      if (!m.visible) continue;
+      if (selectedNodeId != null && m.item.kind === "node" && m.item.user.id === selectedNodeId) continue;
+      occupied.push({ x0: m.x - 26, y0: m.y - 26, x1: m.x + 26, y1: m.y + 26 });
+    }
+    if (hiddenSelfMarker && hiddenSelfMarker.visible) {
+      occupied.push({
+        x0: hiddenSelfMarker.x - 26, y0: hiddenSelfMarker.y - 26,
+        x1: hiddenSelfMarker.x + 26, y1: hiddenSelfMarker.y + 26,
+      });
+    }
     const overlaps = (x: number, y: number) => {
       const box = { x0: x - 70, y0: y - 14, x1: x + 70, y1: y + 14 };
       for (const r of [cardZone, ...occupied]) {
@@ -626,12 +654,18 @@ export default function GlobeView({
     syncProjections.current();
   }, [items, hiddenSelf, level]);
 
+  // A5: sheet peek/expanded change the space the map must keep clear at the
+  // bottom; re-pad and re-center the SELECTED node whenever it changes.
+  const sheetPaddingPx = selectedNodeId
+    ? Math.min(280, Math.round((containerRef.current?.clientHeight || 400) * (0.42)))
+    : 0;
+
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !cameraTarget) return;
     interactionTimestampRef.current = Date.now();
-    // P2A: when a node sheet is open, pad the bottom so the selected node
-    // lands in the visible area ABOVE the sheet instead of behind it.
+    // P2A + A5: when a node sheet is open, pad the bottom so the selected
+    // node lands in the visible area ABOVE the sheet instead of behind it.
     const sheetOpen = Boolean(selectedNodeId);
     map.flyTo({
       center: [cameraTarget.lon, cameraTarget.lat],
@@ -643,6 +677,31 @@ export default function GlobeView({
         : { bottom: 0, top: 0, left: 0, right: 0 },
     });
   }, [cameraTarget, reducedMotion, selectedNodeId]);
+
+  // A5: selecting a node pans (not zooms) so the node sits above the sheet;
+  // deselecting restores the un-padded view.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    if (selectedNodeId == null) {
+      if ((map.getPadding().bottom ?? 0) > 0) {
+        map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: reducedMotion ? 0 : 400 });
+      }
+      return;
+    }
+    const sel = itemsRef.current.find(
+      (it): it is Extract<typeof it, { kind: "node" }> =>
+        it.kind === "node" && it.user.id === selectedNodeId,
+    );
+    if (!sel) return;
+    map.easeTo({
+      center: [sel.lon, sel.lat],
+      padding: { top: 0, bottom: sheetPaddingPx, left: 0, right: 0 },
+      duration: reducedMotion ? 0 : 600,
+      essential: true,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedNodeId, mapReady, sheetPaddingPx]);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -723,6 +782,8 @@ export default function GlobeView({
             className={`globe-geo-label ${lbl.kind}`}
             style={{
               transform: `translate3d(${lbl.x}px, ${lbl.y}px, 0) translate(-50%, -130%)`,
+              opacity: labelHiddenById.has(lbl.key) ? 0 : undefined,
+              transition: "opacity 150ms ease",
             }}
           >
             {lbl.text}
