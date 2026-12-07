@@ -36,6 +36,52 @@ function generateMediaId(): string {
 }
 
 /**
+ * Translates Firebase Storage failures into user-actionable messages.
+ * storage/unknown famously hides the real server error (it can be a missing
+ * bucket, a blocked API, CORS, or a rules denial), so we read the server
+ * payload when present and fall back to a clear message.
+ */
+export function describeStorageError(err: unknown): string {
+  const code = typeof (err as { code?: unknown })?.code === "string" ? (err as { code: string }).code : "";
+  const serverBody =
+    typeof (err as { serverResponse?: unknown })?.serverResponse === "string"
+      ? String((err as { serverResponse?: string }).serverResponse)
+      : "";
+  const message = err instanceof Error ? err.message : String(err);
+
+  if (code === "storage/unauthorized" || serverBody.includes("Permission denied")) {
+    return "You don't have permission to upload this file. Please sign in again and retry.";
+  }
+  if (code === "storage/canceled") return "Upload canceled.";
+  if (code === "storage/retry-limit-exceeded") {
+    return "The upload took too long. Please check your connection and try again.";
+  }
+  if (code === "storage/invalid-checksum" || code === "storage/server-not-writable") {
+    return "The upload failed on the server. Please try again.";
+  }
+  // storage/unknown: try to recover the real cause from the payload.
+  if (code === "storage/unknown" || code === "") {
+    if (serverBody.includes("Not Found") || serverBody.includes("bucket does not exist")) {
+      return "Storage is not set up for this app yet (the file bucket was not found). Ask the maintainer to enable Firebase Storage.";
+    }
+    if (serverBody.includes("Unauthorized") || serverBody.includes("401")) {
+      return "You need to sign in before uploading. Please log in and retry.";
+    }
+    if (serverBody.includes("Permission denied") || serverBody.includes("403")) {
+      return "You don't have permission to upload this file. Please sign in again and retry.";
+    }
+    if (serverBody.includes("Quota") || serverBody.includes("billing")) {
+      return "Storage quota or billing issue on the server. Please try again later.";
+    }
+    if (message.includes("network") || message.includes("fetch")) {
+      return "Network error while uploading. Please check your connection and try again.";
+    }
+    return "Upload failed. Please try again in a moment.";
+  }
+  return message || "Upload failed. Please try again.";
+}
+
+/**
  * Compresses an image file or data/blob URL client-side to WebP/JPEG before Storage upload.
  */
 export async function compressImageBlob(
@@ -168,9 +214,13 @@ export async function uploadUserMedia(
   await uploadBytes(storageRef, uploadBlob, {
     contentType,
     cacheControl: "public, max-age=31536000",
+  }).catch((err: unknown) => {
+    throw new Error(describeStorageError(err));
   });
 
-  const url = await getDownloadURL(storageRef);
+  const url = await getDownloadURL(storageRef).catch((err: unknown) => {
+    throw new Error(describeStorageError(err));
+  });
   return { url, path: storagePath, contentType };
 }
 
@@ -205,9 +255,13 @@ export async function uploadCommunityMedia(
   await uploadBytes(storageRef, uploadBlob, {
     contentType,
     cacheControl: "public, max-age=31536000",
+  }).catch((err: unknown) => {
+    throw new Error(describeStorageError(err));
   });
 
-  const url = await getDownloadURL(storageRef);
+  const url = await getDownloadURL(storageRef).catch((err: unknown) => {
+    throw new Error(describeStorageError(err));
+  });
   return { url, path: storagePath, contentType };
 }
 
