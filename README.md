@@ -4,7 +4,7 @@
 
 Our goal is to provide a private, non-judgmental space where users can express their feelings, reflect on their experiences and explore their next steps towards wellbeing.
 
-<escape>## 🚀 Live Demo</escape>
+## 🚀 Live Demo</escape>
 
 **Try ONY here:** https://ony-ilmu.vercel.app/
 
