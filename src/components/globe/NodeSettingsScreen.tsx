@@ -107,7 +107,7 @@ export function NodeSettingsScreen({
               height="22"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.3"
+              strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
