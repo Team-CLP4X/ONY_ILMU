@@ -450,6 +450,11 @@ export interface ThemeContextValue {
   syncError: string | null;
 
   // Actions
+  /** Temporarily override the applied visual theme (e.g. light peach on the
+   *  login/onboarding screens) without changing the user's saved settings.
+   *  Pass null to clear the override and re-apply the saved theme. */
+  applyVisualOverride: (themeId: ThemeId, mode: ThemeMode) => void;
+  clearVisualOverride: () => void;
   setColorTheme: (theme: ThemeId) => void;
   setThemeMode: (mode: ThemeMode) => void;
   setFontSizeScale: (scale: FontSizeScale) => void;
@@ -473,29 +478,72 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [syncError, setSyncError] = useState<string | null>(null);
   const isMountedRef = useRef<boolean>(true);
 
-  // Apply to DOM on initial render and whenever theme / mode / text size changes
+  // Visual override state: when set, the DOM receives these tokens instead of
+  // the user's saved theme (used for the light-peach login/onboarding screens).
+  // Saving/caching of settings is unaffected — only the applied visuals change.
+  const [visualOverride, setVisualOverride] = useState<{ themeId: ThemeId; mode: ThemeMode } | null>(null);
+
+  // Pre-auth override: the login and onboarding screens always present in the
+  // light peach theme (the app's brand defaults), regardless of the device's
+  // dark-mode preference or a previously saved dark theme. Tracked directly
+  // from Firebase auth so it works even on screens that mount outside the
+  // main app tree (the auth flow renders before any authenticated surface).
+  // Saved settings are untouched — once signed in, the user's own theme
+  // applies again.
+  const [authUserUid, setAuthUserUid] = useState<string | null>(auth.currentUser?.uid ?? null);
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged((user) => {
+      setAuthUserUid(user?.uid ?? null);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const preAuthVisualOverride = authUserUid === null;
+
+  // Apply to DOM on initial render and whenever theme / mode / text size /
+  // auth state / visual override changes.
+  // Priority: App-driven visualOverride (onboarding-incomplete, covers the
+  // signed-in-but-still-onboarding case) > pre-auth override (logged out) >
+  // the user's saved theme.
   useEffect(() => {
     isMountedRef.current = true;
-    applyTokensToDocument(settings.colorTheme, settings.themeMode, settings.fontSizePercent);
-    saveCachedSettings(settings);
+    if (visualOverride) {
+      applyTokensToDocument(visualOverride.themeId, visualOverride.mode, settings.fontSizePercent);
+    } else if (preAuthVisualOverride) {
+      applyTokensToDocument("peach", "light", settings.fontSizePercent);
+    } else {
+      applyTokensToDocument(settings.colorTheme, settings.themeMode, settings.fontSizePercent);
+      saveCachedSettings(settings);
+    }
 
     return () => {
       isMountedRef.current = false;
     };
-  }, [settings]);
+  }, [settings, visualOverride, preAuthVisualOverride]);
 
   // Listen for system color-scheme changes if themeMode === 'system'
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const handler = () => {
-      if (settings.themeMode === "system") {
+      if (settings.themeMode === "system" && !visualOverride && !preAuthVisualOverride) {
         applyTokensToDocument(settings.colorTheme, "system", settings.fontSizePercent);
       }
     };
     media.addEventListener("change", handler);
     return () => media.removeEventListener("change", handler);
-  }, [settings.themeMode, settings.colorTheme, settings.fontSizePercent]);
+  }, [settings.themeMode, settings.colorTheme, settings.fontSizePercent, visualOverride]);
+
+  const applyVisualOverride = useCallback(
+    (themeId: ThemeId, mode: ThemeMode) => {
+      setVisualOverride({ themeId, mode });
+    },
+    [],
+  );
+
+  const clearVisualOverride = useCallback(() => {
+    setVisualOverride(null);
+  }, []);
 
   // Persist settings to Firestore database
   const pushSettingsToDatabase = useCallback(
@@ -797,7 +845,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const resetSettingsOnLogout = useCallback(() => {
     const defaults = { ...DEFAULT_USER_SETTINGS, userId: "" };
     setSettings(defaults);
-    applyTokensToDocument(defaults.colorTheme, defaults.themeMode, defaults.fontSizePercent);
+    // Do NOT apply tokens directly here — the settings-change effect applies
+    // the right visuals (pre-auth light-peach override or the saved theme).
+    // Applying 'system' mode directly here raced with the pre-auth override
+    // and put the login screen into dark mode.
     if (typeof window !== "undefined") {
       try {
         const removeKeys: string[] = [];
@@ -841,6 +892,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         settings,
         isSyncing,
         syncError,
+        applyVisualOverride,
+        clearVisualOverride,
         setColorTheme,
         setThemeMode,
         setFontSizeScale,

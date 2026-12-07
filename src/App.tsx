@@ -282,7 +282,7 @@ import {
   type ChatViewMode,
   type UserSettingsDoc,
 } from "./theme/ThemeContext";
-import { THEME_DEFINITIONS, type ThemeId } from "./theme/palettes";
+import { THEME_DEFINITIONS, applyTokensToDocument, type ThemeId } from "./theme/palettes";
 import {
   CompanionAvatar as VectorCompanionAvatar,
   type CompanionAnimal,
@@ -1349,6 +1349,8 @@ function AppInner() {
     syncWithDatabase,
     resetSettingsOnLogout,
     retryPendingSync,
+    applyVisualOverride,
+    clearVisualOverride,
   } = useTheme();
   const theme = themeId as Theme;
   const setTheme = (newTheme: Theme) => {
@@ -1461,6 +1463,19 @@ function AppInner() {
     if (!currentUser?.uid) return;
     saveCachedConversations(conversations, currentUser.uid);
   }, [conversations, currentUser?.uid]);
+
+  // Login + onboarding screens always present in the light peach theme — the
+  // app's brand defaults — regardless of the device's dark-mode preference or
+  // any previously saved theme. Once the user is inside the app, their own
+  // saved theme takes over (clearing the override re-applies it).
+  const preAuthThemeForced = !authenticated || onboarding < 9;
+  useEffect(() => {
+    if (preAuthThemeForced) {
+      applyVisualOverride("peach", "light");
+    } else {
+      clearVisualOverride();
+    }
+  }, [preAuthThemeForced, applyVisualOverride, clearVisualOverride]);
 
   const isBottomNavVisible =
     authenticated &&
@@ -3804,6 +3819,13 @@ function AuthFlowContent({
   // STEP 5: pre-auth screens respect the persisted language (localStorage
   // via LanguageProvider, and profile preferredLanguage after sign-in sync).
   const { t, language } = useLanguage();
+  const { applyVisualOverride, clearVisualOverride } = useTheme();
+  // The auth flow renders OUTSIDE AppInner, so it owns the pre-auth visual
+  // override: always light peach here, clearing it when onboarding completes.
+  useEffect(() => {
+    applyVisualOverride("peach", "light");
+    return () => clearVisualOverride();
+  }, [applyVisualOverride, clearVisualOverride]);
   const [stage, setStage] = useState<"welcome" | "login" | "register" | "forgot" | "name" | "consent">("welcome");
   const [legal, setLegal] = useState<LegalDocumentId | null>(null);
   const [email, setEmail] = useState("");
