@@ -3069,7 +3069,7 @@ export function DigitalJournal({
                   : "Back to bookshelf"
               }
             >
-              <JournalIcon name="arrowLeft" size={17} decorative />
+              <JournalIcon name="chevronLeft" size={17} decorative />
             </button>
 
             <div className="open-book-title-group">
